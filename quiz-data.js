@@ -1,0 +1,114 @@
+/* Quiz questions, profiles and Week-1 preview content (all English).
+   General educational guidance only — no outcome/time-frame promises. */
+window.QUIZ = [
+  { key:"age", emoji:"🎂", title:"How old is your puppy right now?", hint:"This picks your age track: puppies change fast.",
+    opts:[ {v:"8-12w",em:"🍼",t:"8–12 weeks"}, {v:"12-16w",em:"🐶",t:"12–16 weeks"}, {v:"16w-6m",em:"🦴",t:"16 weeks – 6 months"} ] },
+  { key:"struggle", emoji:"😅", title:"What's making you the most tired right now?", hint:"Pick the one you'd fix first if you could.",
+    opts:[ {v:"potty",em:"💦",t:"Pee and poop in the house"}, {v:"biting",em:"🦈",t:"Biting & nipping (hello, land shark)"}, {v:"night",em:"🌙",t:"Crying at night or in the crate"}, {v:"barking",em:"🌪️",t:"Barking, zoomies & chaos"} ] },
+  { key:"alone", emoji:"🏠", title:"What does a normal weekday look like?", hint:"Your puppy's routine has to fit your real life.",
+    opts:[ {v:"always",em:"👨‍👩‍👧",t:"Someone's home most of the day"}, {v:"part",em:"⏰",t:"We're home part of the day"}, {v:"away",em:"💼",t:"Puppy is alone for long stretches"} ] },
+  { key:"home", emoji:"🚪", title:"Where do potty breaks happen?", hint:"Apartment pups and yard pups need slightly different routines.",
+    opts:[ {v:"apartment",em:"🏢",t:"Apartment / condo"}, {v:"yard",em:"🏡",t:"House with a yard"} ] },
+  { key:"size", emoji:"📏", title:"How big will your puppy be as an adult?", hint:"A rough guess is totally fine.",
+    opts:[ {v:"small",em:"🐩",t:"Small / toy",s:"Under ~25 lb (11 kg) adult"}, {v:"medium",em:"🐕",t:"Medium",s:"~25–55 lb (11–25 kg) adult"}, {v:"large",em:"🐕‍🦺",t:"Large / giant",s:"Over ~55 lb (25 kg) adult"} ] }
+];
+
+window.TRACKS = {
+  "8-12w":  { name:"Track A: 8–12 Weeks",
+              potty:"often every 1–2 hours while awake",
+              sleep:"Baby-stage pups need a lot of sleep, often way more than new owners expect.",
+              night:"puppies this age usually need at least one night potty trip, sometimes more" },
+  "12-16w": { name:"Track B: 12–16 Weeks",
+              potty:"frequently, with gaps getting a little longer as your puppy shows you they're ready",
+              sleep:"Biting often peaks around this age and teething may begin, so protecting naps matters even more.",
+              night:"many puppies this age need fewer night trips, and some start sleeping longer stretches" },
+  "16w-6m": { name:"Track C: 16 Weeks–6 Months",
+              potty:"on a schedule with longer gaps for many pups, but always after naps, meals and play",
+              sleep:"Teething plus \"I'm bored\" energy is common now, so mix naps with sniffing and chew time.",
+              night:"many puppies this age can sleep through, but every puppy is different" }
+};
+
+window.PROFILES = {
+  potty:   { emoji:"💦", name:"The Puddle Explorer",
+             tag:"Curious nose, tiny bladder, still mapping where \"the spot\" is.",
+             blurb:"Your puppy isn't being stubborn, and you're not failing. Their bladder is small and their mental map of your home is still a rough draft. Right now every room smells like a possible bathroom. What helps most isn't another hack. It's a boring, predictable rhythm: one spot, a steady clock, and a reward the second they finish outside.",
+             friction:"Your biggest trap: going outside, coming back in, and finding a puddle five minutes later. Week 1 fixes the routine around that moment.",
+             cta:"Get my full potty routine →" },
+  biting:  { emoji:"🦈", name:"The Little Shark",
+             tag:"All teeth, all energy, all love.",
+             blurb:"Those needle teeth on your hands, ankles and sleeves are normal. Puppies explore the world with their mouths. That's not aggression, and it doesn't mean you got a \"bad\" puppy. The goal isn't a puppy who never uses their mouth. It's a puppy who knows what's okay to bite, and a human who knows what to do in the moment instead of yelping, flapping and hoping.",
+             friction:"Your biggest trap: the evening \"witching hour.\" A lot of wild biting is an overtired puppy who needs a nap, not more play.",
+             cta:"Get my full biting plan →" },
+  night:   { emoji:"🦉", name:"The Night Owl Pup",
+             tag:"Big feelings when the lights go out.",
+             blurb:"Until now, your puppy slept in a warm pile of littermates. Now it's a new room, new smells and a box. Of course they cry. It isn't a sign something's wrong with your puppy, or with you. Nights tend to get easier with a predictable wind-down, a crate that feels like a den, and night potty trips so boring nobody wants to stay up.",
+             friction:"Your biggest trap: only using the crate at bedtime. Daytime crate practice is the part most people skip.",
+             cta:"Get my full night & crate routine →" },
+  barking: { emoji:"🌪️", name:"The Tiny Tornado",
+             tag:"Big voice, bigger personality.",
+             blurb:"Barking and zoomies are your puppy talking. They may need to potty, be bored or overtired, want attention, or have heard a noise. Yelling \"Quiet!\" just sounds like you're barking along. Find the reason, meet the need before the noisy time hits, and pay for the quiet moments. One step at a time.",
+             friction:"Your biggest trap: reacting to every bark. Calm, quiet moments are the ones that need your attention.",
+             cta:"Get my full calm-puppy plan →" }
+};
+
+/* helper copy that adapts to the answers */
+window.ADAPT = {
+  alone: {
+    always:{ t:"Someone's home most of the day", tip:"Lucky pup. You can follow the daily rhythm closely. Still build in short \"puppy alone\" moments with a chew (the plan covers this on Day 10), so being with you isn't the only way they know how to relax." },
+    part:  { t:"Home part of the day",           tip:"Plan who covers the gaps. Young puppies can't hold it for long, so line up a family member, neighbor or dog walker for midday potty breaks and company." },
+    away:  { t:"Alone for long stretches",       tip:"Young puppies shouldn't be alone for long stretches yet. Arrange a midday helper (family, neighbor, walker or daycare), and use the Daily Routine Chart to build the day around those breaks." }
+  },
+  home: {
+    apartment:{ t:"Apartment / condo", tip:"Use the same door-to-spot route every time, elevator or stairs included. Carrying a small pup to the spot is fine and saves hallway accidents." },
+    yard:     { t:"House with a yard", tip:"A yard only helps if you're out there too. Go out with your puppy every time, on leash, to the same corner, and reward right where they go." }
+  },
+  size: {
+    small:  { t:"Small / toy",    tip:"Tiny pups have tiny bladders. Lean toward more frequent potty trips, and watch for falls from couches and stairs." },
+    medium: { t:"Medium",         tip:"Medium pups usually fit the standard rhythm well. Plenty of chew options and short sessions go a long way." },
+    large:  { t:"Large / giant",  tip:"Big pups grow fast and their mouths get stronger every week, so the habits you shape now count. Keep play gentle on growing joints (no long runs or repetitive jumping), and ask your vet what exercise is right." }
+  }
+};
+
+/* Week 1 preview — 3 sample days per struggle. {potty} {sleep} {night} are filled from the age track. */
+window.WEEK1 = {
+  potty: [
+    { t:"Pick the spot, start the clock", time:"5 min setup",
+      step:"Choose ONE outdoor potty spot and start a Potty Log. Take your puppy there {potty}, plus right after naps, meals and play. Stand still, say \"Go potty\" once, and wait up to 5 minutes.",
+      why:"Same spot + steady rhythm = fewer guesses. The log shows your puppy's personal pattern fast." },
+    { t:"\"Yes!\" at the spot", time:"2 min, every trip",
+      step:"The second your puppy finishes, say \"Yes!\" and give a tiny treat right there, before you head back in. Nothing happened? Back inside to the crate or right next to you for 10–15 minutes, then try again.",
+      why:"A reward that lands within a second or two teaches \"this exact spot pays off.\" Potty first, fun second." },
+    { t:"Supervise or contain", time:"All day",
+      step:"If you can't watch your puppy, they're in the crate, pen or a puppy-safe area. Clean any accident with an enzyme cleaner and skip the scolding.",
+      why:"Most accidents happen when nobody's looking. Scolding teaches puppies to hide when they need to go, not to go outside." } ],
+  biting: [
+    { t:"Freeze, then swap", time:"Anytime",
+      step:"Keep a toy in every room (and your pocket). When teeth touch skin, freeze: hands still, quiet voice. Wiggle a toy on the floor and praise the second they grab it.",
+      why:"Moving hands are a game. Still hands are boring. You're not stopping mouthing, you're teaching what's okay to mouth." },
+    { t:"Spot the overtired shark", time:"Plan nap blocks",
+      step:"{sleep} Today, plan nap blocks in the crate or pen with a chew, especially before your puppy's usual bitey hour.",
+      why:"A lot of wild evening biting is a puppy who needs a nap, not more play." },
+    { t:"Pause, don't punish", time:"30–60 sec breaks",
+      step:"Still biting skin after the toy? Calm \"Oops,\" then stand up and turn away or step behind a gate for 30 seconds to 1 minute. Come back calmly with a toy.",
+      why:"Teeth on skin means the fun pauses. Teeth on the toy means the fun keeps going. No yelling, no nose taps." } ],
+  night: [
+    { t:"The evening wind-down", time:"Last 1–2 hours",
+      step:"Last big play 2 hours before bed, calm chew time in the last hour, final potty break about 10 minutes before bed. Then into the crate with a chew, lights low, crate next to your bed.",
+      why:"Rough play right before bed makes settling harder. A predictable routine tells their body it's sleep time." },
+    { t:"Make the crate a happy place", time:"A few minutes, daytime",
+      step:"Toss a treat into the crate, say \"Yes!\" as they go in, let them come right out. Repeat 5–10 times. Feed a meal in the crate and drop surprise treats inside for them to find.",
+      why:"If the crate only means \"you're leaving me,\" puppies dread it. Daytime crate fun is the part most people skip." },
+    { t:"Boring night trips", time:"As needed",
+      step:"Heads-up for your track: {night}. If they cry and might need to go, carry them out: lights low, few words, no play, then straight back to the crate with a chew. Ask your vet if you're unsure about timing.",
+      why:"Respond to real needs, but keep night trips dull, so nighttime means sleep and not party time." } ],
+  barking: [
+    { t:"Find the \"why\"", time:"Notes all day",
+      step:"For one day, jot down every bark: time, place and what happened right before (potty, boredom, being tired, wanting attention, a noise).",
+      why:"Barking always has a reason. Once you see your puppy's top two, you know what to plan for." },
+    { t:"Meet the need first", time:"2 min, before noisy times",
+      step:"Before the usual noisy time, run the 2-minute \"Sniff & Find\": scatter 10 treats or kibble on a towel or in the grass and let your puppy sniff them out. Then offer a chew.",
+      why:"Sniffing is calming and tiring for a puppy's brain. A puppy whose needs are met has less to bark about." },
+    { t:"Pay for the quiet", time:"Whenever it happens",
+      step:"Attention barking? Turn away and wait. The instant there's a pause, \"Yes!\" and a treat. A noise outside? Say a calm \"Thank you!\" and toss a treat behind them.",
+      why:"Yelling \"Quiet!\" sounds like you're barking too. Quiet that gets noticed shows up more often." } ]
+};

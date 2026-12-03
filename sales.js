@@ -1,0 +1,119 @@
+(function () {
+  var a = PP.load();
+  var qs = a ? PP.qs(a) : "";
+  var name = a && a.name ? PP.cleanName(a.name) : "";
+  var $ = function (id) { return document.getElementById(id); };
+  var struggle = a && window.PROFILES && PROFILES[a.struggle] ? a.struggle : "";
+  var you = name || "your puppy";              // "Max" or "your puppy"
+  var yourPoss = PP.possessive(name, "your puppy\u2019s");
+
+  function txt(el, t) { el.textContent = t; }
+
+  // Personalised reminder of the quiz result (name with clean fallback)
+  if (a && window.PROFILES && PROFILES[a.struggle]) {
+    var p = PROFILES[a.struggle], tr = TRACKS[a.age];
+    var box = $("yourPlan");
+    box.style.display = "block";
+    box.innerHTML = '<span class="planlabel" id="planLabel"></span><b>' + p.emoji + ' Your profile: ' + p.name + '</b><br><span class="small">Your plan starts with <b>' + tr.name + '</b>, with extra help for ' +
+      ({potty:"potty training",biting:"biting & nipping",night:"nights & the crate",barking:"barking & calm"})[a.struggle] + '. Your Week 1 preview is waiting inside.</span>';
+    txt($("planLabel"), "\uD83D\uDCCB " + PP.planTitle(name));
+    var eb = document.querySelector("#price .eyebrow"); if (eb) txt(eb, PP.planTitle(name));
+  }
+
+  // Name spots in the tonight block
+  document.querySelectorAll("[data-pname-lc]").forEach(function (el) { txt(el, you); });
+  document.querySelectorAll("[data-pposs]").forEach(function (el) { txt(el, yourPoss); });
+
+  /* ---------- Tonight's step 3: tailored to the main struggle ---------- */
+  var TONIGHT = {
+    potty: '<b>Set up the potty rhythm.</b> Open Day 2, "The Potty Routine," in <code>01-The-21-Day-Puppy-Plan.pdf</code>. Tonight, take ' + you + ' to one outdoor spot after eating, after play and one last time right before bed. Stand still, say "Go potty" as they start, then "Yes!" and a tiny treat the moment they finish.',
+    biting: '<b>Get ready for the bitey hour.</b> Open the Biting &amp; Nipping Guide in <code>03-Quick-Guides-Biting-Night-Troubleshooting.pdf</code>. Tonight, put a toy in every room and one in your pocket, and plan a nap with a chew before ' + yourPoss + ' usual bitey hour. When teeth touch skin: freeze, offer a toy, praise toy-biting.',
+    night: '<b>Run tonight\u2019s wind-down.</b> Open the Night &amp; Crate Routine in <code>03-Quick-Guides-Biting-Night-Troubleshooting.pdf</code>. Keep the last hour calm, take ' + you + ' for a final potty break about 10 minutes before bed, then into the crate with a chew, lights low, crate next to your bed. If they cry, ask "could they need to potty?" and keep any night trip quiet and boring.',
+    barking: '<b>Meet the need before the noisy time.</b> Open the troubleshooting guide in <code>03-Quick-Guides-Biting-Night-Troubleshooting.pdf</code>. Tonight, before ' + yourPoss + ' usual wild hour, scatter a few treats on a towel for a sniffing game and offer a chew. Plan ahead so you\u2019re not chasing the zoomies.',
+    none: '<b>Do Day 1: "Yes!" Means Something Good.</b> Open <code>01-The-21-Day-Puppy-Plan.pdf</code> and go to Day 1. Sit on the floor with 10 tiny treats, say "Yes!" in a happy voice and give a treat within one second. Do 10 repetitions, then stop.'
+  };
+  $("tonightStep3").innerHTML = TONIGHT[struggle || "none"];
+  if (struggle) {
+    var lead = $("tonightLead");
+    lead.innerHTML = 'Open the kit tonight and do three small things, matched to your biggest struggle. About ten minutes of setup and reading. It won\u2019t fix everything, but it gives ' + (name ? name + ' and you' : 'your puppy and you') + ' a calmer place to start.';
+  }
+
+  /* ---------- Order bump copy tailored to the struggle ---------- */
+  var BUMP = {
+    potty: { hook: 'Keep the \u201CAccident on the Rug\u201D card by the door.', text: 'Print these 20 Rescue Cards for the exact moment a puddle shows up. Card 2 tells you what to do in the next 60 seconds (a calm \u201COops!\u201D, carry ' + you + ' outside), the reaction that usually makes it worse (scolding), and when to call your vet. Cards 6 and 7 cover \u201CWon\u2019t Pee Outside\u201D and \u201CAccident in the Crate.\u201D', img: "kit-rescue-cards-1-2", cap: "Puppy Rescue Cards 1\u20132: Biting and Accident on the Rug" },
+    biting: { hook: 'Keep the \u201CMy Puppy Won\u2019t Stop Biting\u201D card on the fridge for when teeth come out.', text: 'Print these 20 Rescue Cards so the next 60 seconds are already planned: freeze, offer a toy, and a calm break if teeth still touch skin, plus what not to do and what to set up for next time. Cards 9 and 10 cover biting the kids and chewing the furniture.', img: "kit-rescue-cards-1-2", cap: "Puppy Rescue Cards 1\u20132: Biting and Accident on the Rug" },
+    night: { hook: 'Print these 20 Rescue Cards for the exact 3 AM crying moment.', text: 'Card 3, \u201CCrying at 3 AM,\u201D walks you through it: carry ' + you + ' out quietly, lights low, few words, no play, then straight back to the crate with a chew. Cards 7 and 8 cover accidents in the crate and barking in the pen.', img: "kit-rescue-cards-3-4", cap: "Puppy Rescue Cards 3\u20134: Crying at 3 AM and Evening Zoomies" },
+    barking: { hook: 'Keep the \u201CEvening Zoomies Gone Wild\u201D and \u201CNon-Stop Barking in the Pen\u201D cards where you can grab them.', text: 'Print these 20 Rescue Cards for the chaos hour: what to do in the next 60 seconds, the reaction that usually backfires, and how to make it less likely tomorrow. Card 4 covers evening zoomies, card 8 barking in the pen, card 16 leash pulling.', img: "kit-rescue-cards-3-4", cap: "Puppy Rescue Cards 3\u20134: Crying at 3 AM and Evening Zoomies" }
+  };
+  var bumpCap = "Puppy Rescue Cards (optional add-on): sample cut sheet";
+  var bumpImg = "kit-rescue-cards-1-2";
+  if (struggle && BUMP[struggle]) {
+    var B = BUMP[struggle];
+    $("bumpHook").hidden = false; txt($("bumpHook"), B.hook);
+    txt($("bumpText"), B.text);
+    bumpImg = B.img; bumpCap = B.cap;
+    $("bumpImg").src = "assets/previews/" + bumpImg + "-thumb.webp";
+    $("bumpImg").alt = bumpCap;
+  }
+
+  /* ---------- Peek Inside gallery + lightbox ---------- */
+  var PEEK = [
+    { src: "assets/previews/kit-day1-plan.webp", cap: "Day 1 of the 21-Day Plan \u00B7 01-The-21-Day-Puppy-Plan.pdf" },
+    { src: "assets/previews/kit-sample-tracker-pip.webp", cap: "Filled sample tracker (Pip) \u00B7 02-Printable-Trackers-and-Sample.pdf" },
+    { src: "assets/previews/kit-fridge-cheat-sheet.webp", cap: "Fridge Cheat Sheet \u00B7 04-Fridge-Cheat-Sheet.pdf" },
+    { src: "assets/previews/kit-rescue-cards-1-2.webp", cap: "Rescue Cards cut sheet \u00B7 optional add-on \u00B7 Puppy-Rescue-Cards.pdf" }
+  ];
+  var lb = $("lb"), lbImg = $("lbImg"), lbCap = $("lbCap"), list = PEEK, idx = 0, opener = null;
+  function paint() { lbImg.src = list[idx].src; lbImg.alt = list[idx].cap; txt(lbCap, list[idx].cap); $("lbPrev").hidden = $("lbNext").hidden = list.length < 2; }
+  function openLb(l, i, from) { list = l; idx = i; opener = from || null; paint(); lb.hidden = false; document.body.classList.add("lb-open"); $("lbClose").focus(); }
+  function closeLb() { lb.hidden = true; document.body.classList.remove("lb-open"); lbImg.removeAttribute("src"); if (opener) opener.focus(); }
+  function move(d) { idx = (idx + d + list.length) % list.length; paint(); }
+  document.querySelectorAll(".peek-btn").forEach(function (b) {
+    b.addEventListener("click", function () { openLb(PEEK, +b.dataset.i, b); });
+  });
+  $("bumpThumb").addEventListener("click", function () { openLb([{ src: "assets/previews/" + bumpImg + ".webp", cap: bumpCap }], 0, $("bumpThumb")); });
+  $("lbClose").addEventListener("click", closeLb);
+  $("lbPrev").addEventListener("click", function () { move(-1); });
+  $("lbNext").addEventListener("click", function () { move(1); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") closeLb();
+    else if (e.key === "ArrowLeft" && list.length > 1) move(-1);
+    else if (e.key === "ArrowRight" && list.length > 1) move(1);
+    else if (e.key === "Tab") {      // keep focus inside the dialog
+      var f = Array.prototype.filter.call(lb.querySelectorAll("button"), function (x) { return !x.hidden; });
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // Free sample audio: use the configured path
+  if (FUNNEL.FREE_AUDIO_MP3) $("salesAudio").setAttribute("src", FUNNEL.FREE_AUDIO_MP3);
+  $("salesAudio").addEventListener("play", function () { track("PlayFreeAudio", { content_name: "audio_01_sales" }); }, { once: true });
+
+  // Checkout link: Hotmart URL + quiz answers passed along (sck = Hotmart's custom tracking param; the puppy's name is NOT sent)
+  function checkoutUrl() {
+    var u = FUNNEL.HOTMART_CHECKOUT_URL;
+    var sep = u.indexOf("?") > -1 ? "&" : "?";
+    return u + (qs ? sep + "sck=" + encodeURIComponent("quiz:" + (a.age||"") + "|" + (a.struggle||"") + "|" + (a.alone||"") + "|" + (a.home||"") + "|" + (a.size||"")) : "");
+  }
+
+  document.querySelectorAll("a.cta").forEach(function (el) {
+    if (el.getAttribute("href") === "#price") return;          // scroll-only buttons
+    el.setAttribute("href", checkoutUrl());
+    el.addEventListener("click", function () {
+      // Meta Pixel: InitiateCheckout on CTA click
+      track("InitiateCheckout", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan" });
+    });
+  });
+
+  // Sticky mobile bar appears after the hero
+  var st = document.getElementById("sticky"), pr = document.getElementById("price");
+  function onScroll() {
+    var y = window.scrollY, r = pr.getBoundingClientRect();
+    var inPrice = r.top < window.innerHeight * .8 && r.bottom > 0;
+    st.classList.toggle("show", y > 500 && !inPrice);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();

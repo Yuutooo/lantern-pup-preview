@@ -1,0 +1,107 @@
+/* ==========================================================
+   FUNNEL CONFIG  — edit these before launch
+   ========================================================== */
+window.FUNNEL = {
+  BRAND: "Lantern Pup",
+  DOMAIN: "lanternpup.com",
+  PRICE_FRONT: 19,
+  PRICE_BUMP: 9,
+  PRICE_UPSELL: 37,
+
+  // TODO: paste the real Hotmart checkout link (USD product) here.
+  HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/REPLACE_WITH_REAL_CHECKOUT",
+  // TODO: Hotmart one-click upsell accept link (post-purchase page).
+  HOTMART_UPSELL_ACCEPT_URL: "https://pay.hotmart.com/REPLACE_WITH_UPSELL_LINK",
+  // Where to send people after the upsell decision / thank-you (Hotmart members area).
+  MEMBERS_AREA_URL: "https://hotmart.com/REPLACE_WITH_MEMBERS_AREA",
+
+  SUPPORT_EMAIL: "support@lanternpup.com",   // placeholder
+
+  // OPTIONAL lead capture (quiz result screen, "Free Starter Gift" card).
+  // Leave "" to only store the email in this browser's localStorage (key: pp_leads).
+  // When set, the email + quiz answers are POSTed as JSON (text/plain, no preflight) to this URL,
+  // e.g. a Make/Zapier/n8n webhook, an Apps Script web app, or your email tool's form endpoint.
+  // Sending the actual email (routine summary + Fridge Cheat Sheet) must be set up in that tool.
+  LEAD_WEBHOOK_URL: "",
+
+  // Free gift files (served from this folder; no purchase needed)
+  FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
+  FREE_AUDIO_MP3: "assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"
+};
+
+/* ----------------------------------------------------------
+   META PIXEL — PLACEHOLDER (disabled on purpose)
+   1) Replace PIXEL_ID, 2) uncomment the block below.
+   Standard events used by this funnel:
+     PageView        -> every page load (fires automatically with init)
+     Lead            -> quiz completed (index.html)
+     InitiateCheckout-> click on any "Get the plan" CTA (sales.html)
+   Purchase is sent server-side by Hotmart's Conversions API integration.
+   ---------------------------------------------------------- */
+/*
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'PIXEL_ID_PLACEHOLDER');
+fbq('track', 'PageView');
+*/
+
+/* Safe tracking helper: does nothing until the pixel above is enabled. */
+window.track = function (eventName, params) {
+  if (typeof window.fbq === "function") { window.fbq("track", eventName, params || {}); }
+  else if (window.console) { console.debug("[pixel placeholder]", eventName, params || {}); }
+};
+
+/* Shared helpers for quiz answers + optional puppy name (URL params, localStorage, sessionStorage) */
+window.PP = {
+  KEY: "pp_answers",
+  NAME_KEY: "pp_puppy_name",
+  LEADS_KEY: "pp_leads",
+  /* Clean a typed puppy name: letters/digits/space/apostrophe/hyphen/period only, max 20 chars. */
+  cleanName: function (v) {
+    v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
+    if (v && v === v.toLowerCase()) v = v.replace(/(^|[ \-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); });
+    return v;
+  },
+  getName: function () {
+    var p = new URLSearchParams(location.search);
+    if (p.has("name")) return this.cleanName(p.get("name"));
+    try { var s = sessionStorage.getItem(this.NAME_KEY); if (s != null) return this.cleanName(s); } catch (e) {}
+    try { var a = JSON.parse(localStorage.getItem(this.KEY)); if (a && a.name) return this.cleanName(a.name); } catch (e) {}
+    return "";
+  },
+  setName: function (n) {
+    n = this.cleanName(n);
+    try { if (n) sessionStorage.setItem(this.NAME_KEY, n); else sessionStorage.removeItem(this.NAME_KEY); } catch (e) {}
+    return n;
+  },
+  /* "Max" -> "Max's 21-Day Calm Routine"; "" -> "Your Puppy's 21-Day Calm Routine" */
+  planTitle: function (n) { return (n ? n + "\u2019s" : "Your Puppy\u2019s") + " 21-Day Calm Routine"; },
+  possessive: function (n, fallback) { return n ? n + "\u2019s" : (fallback || "Your puppy\u2019s"); },
+  save: function (a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
+  load: function () {
+    var p = new URLSearchParams(location.search), keys = ["age","struggle","alone","home","size"], a = {}, ok = false;
+    keys.forEach(function (k) { if (p.get(k)) { a[k] = p.get(k); ok = true; } });
+    if (ok && a.age && a.struggle) { var n = this.getName(); if (n) a.name = n; return a; }
+    try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; return s; } } catch (e) {}
+    return null;
+  },
+  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k]) o[k] = a[k]; }); return new URLSearchParams(o).toString(); }
+};
+
+/* Price + brand rendering: data-price / data-brand / data-domain / data-support */
+document.addEventListener("DOMContentLoaded", function () {
+  var map = { front: FUNNEL.PRICE_FRONT, bump: FUNNEL.PRICE_BUMP, upsell: FUNNEL.PRICE_UPSELL };
+  document.querySelectorAll("[data-price]").forEach(function (el) {
+    var v = map[el.getAttribute("data-price")];
+    if (v != null) el.textContent = el.getAttribute("data-price-fmt") === "num" ? v : "$" + v;
+  });
+  document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = FUNNEL.BRAND; });
+  document.querySelectorAll("[data-domain]").forEach(function (el) { el.textContent = FUNNEL.DOMAIN; });
+  document.querySelectorAll("[data-support]").forEach(function (el) {
+    el.textContent = FUNNEL.SUPPORT_EMAIL;
+    if (el.tagName === "A") el.setAttribute("href", "mailto:" + FUNNEL.SUPPORT_EMAIL);
+  });
+});

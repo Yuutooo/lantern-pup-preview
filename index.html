@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puppy Quiz: Get Your Puppy's Profile + a Free Week 1 Plan (60 sec)</title>
+<meta name="description" content="New puppy, total chaos? Answer 5 quick questions and get your puppy's profile plus a free Week 1 preview, built for your puppy's age. One clear step a day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="logo"><span class="dot">🐾</span> <span data-brand>Lantern Pup</span></div><div class="small">Free quiz · 60 sec</div></div></header>
+
+<main class="wrap">
+
+  <!-- 1. LANDING -->
+  <section class="hero center" id="intro">
+    <span class="eyebrow">For first-time puppy parents</span>
+    <h1>Too much puppy advice, not enough sleep? Get <span style="color:var(--brand)">one clear step a day.</span></h1>
+    <p class="lead">Answer 5 quick questions. Get your puppy's profile and a free Week 1 preview you can start today. It's matched to your puppy's age, with tips for your home and schedule.</p>
+    <svg class="hero-art" viewBox="0 0 200 180" role="img" aria-label="Cartoon puppy">
+      <ellipse cx="100" cy="168" rx="62" ry="8" fill="#000" opacity=".07"/>
+      <path d="M52 70c-22 6-30 40-12 58 8-2 16-14 18-26z" fill="#b9733a"/>
+      <path d="M148 70c22 6 30 40 12 58-8-2-16-14-18-26z" fill="#b9733a"/>
+      <circle cx="100" cy="92" r="58" fill="#e8a766"/>
+      <ellipse cx="100" cy="116" rx="34" ry="26" fill="#fbe3c4"/>
+      <circle cx="78" cy="84" r="9" fill="#2b2a33"/><circle cx="122" cy="84" r="9" fill="#2b2a33"/>
+      <circle cx="81" cy="81" r="3" fill="#fff"/><circle cx="125" cy="81" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="104" rx="11" ry="8" fill="#2b2a33"/>
+      <path d="M100 112v8m0 0c-6 8-18 6-20-2m20 2c6 8 18 6 20-2" stroke="#2b2a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M96 126c0 14 8 22 8 22s8-8 8-22z" fill="#ff7a8a" transform="translate(-4 -2)"/>
+    </svg>
+    <ul class="checks" style="text-align:left;max-width:420px;margin-left:auto;margin-right:auto">
+      <li>Built for puppies <b>8 weeks to 6 months</b></li>
+      <li>Steps matched to your puppy's age, with tips for your home and schedule</li>
+      <li>Free Week 1 preview, plus a printable Fridge Cheat Sheet and a 2-minute welcome audio. No email needed.</li>
+    </ul>
+    <button class="btn" id="startBtn">Find my puppy's profile →</button>
+    <p class="small" style="margin-top:12px">Takes under 60 seconds · No signup to see your result</p>
+  </section>
+
+  <!-- 2. QUIZ -->
+  <section id="quiz" aria-live="polite">
+    <div class="qmeta"><button id="backBtn" hidden>← Back</button><span id="qcount">Question 1 of 5</span></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="bar"></i></div>
+    <div id="qbody"></div>
+  </section>
+
+  <section id="analyzing"><div class="spinner">🐾</div><h2 style="margin-top:18px">Building your puppy's profile…</h2><p class="small">Matching your answers to your age track and Week 1 steps</p></section>
+
+  <!-- 3. RESULT -->
+  <section id="result">
+    <div class="profile" id="profileCard"></div>
+
+    <!-- FREE STARTER GIFT (before the paid offer) -->
+    <div class="gift" id="gift" aria-labelledby="giftTitle">
+      <span class="badge">Free · no purchase needed</span>
+      <h2 id="giftTitle">🎁 Your Free Starter Gift (No Purchase Needed)</h2>
+      <p class="small gift-sub" id="giftSub">Two small things from the full kit, yours to keep. No email needed to download or listen.</p>
+
+      <div class="gift-item">
+        <div class="gift-ico" aria-hidden="true">📄</div>
+        <div class="gift-body">
+          <h3>The Fridge Cheat Sheet</h3>
+          <p class="small" id="giftFridgeNote">One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge.</p>
+          <a class="btn alt dl" id="giftDownload" href="assets/free/04-Fridge-Cheat-Sheet.pdf" download="Lantern-Pup-Fridge-Cheat-Sheet.pdf">⬇ Download the Fridge Cheat Sheet (PDF)</a>
+          <p class="small" style="margin-top:6px">PDF · 1 page · US Letter · 36 KB</p>
+        </div>
+      </div>
+
+      <div class="gift-item">
+        <div class="gift-ico" aria-hidden="true">🎧</div>
+        <div class="gift-body">
+          <h3>Audio 01: Welcome. You're Doing Better Than You Think.</h3>
+          <p class="small">A calm, about 2-minute listen for the moment you need a deep breath. It's the first of the 7 short audio lessons in the kit.</p>
+          <div class="player"><audio id="giftAudio" controls preload="none" src="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Your browser can't play audio here. <a href="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Download the MP3</a>.</audio></div>
+        </div>
+      </div>
+
+      <div class="leadbox" id="leadBox">
+        <h3>Want us to email you your puppy's routine summary + this Fridge Cheat Sheet?</h3>
+        <form id="leadForm" novalidate>
+          <label class="sr" for="leadEmail">Email address</label>
+          <div class="lead-row">
+            <input id="leadEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" maxlength="120">
+            <button class="btn" type="submit" id="leadBtn">Email it to me</button>
+          </div>
+          <p class="small lead-err" id="leadErr" role="alert" hidden>Please enter a valid email address, or skip this. The downloads above work without it.</p>
+        </form>
+        <p class="small">Optional. We'll only use it for this and a few helpful puppy emails, and you can unsubscribe anytime. Not shared or sold.</p>
+        <p class="lead-ok" id="leadOk" role="status" hidden></p>
+      </div>
+    </div>
+    <div class="tips" id="tipsBox"></div>
+
+    <h2 style="margin-top:34px" id="week1Title">🗓️ Your free Week 1 preview</h2>
+    <p class="small">Three sample days from your <b id="trackName"></b>. One small step each. Read it, do it, done.</p>
+    <div class="days" id="dayCards"></div>
+    <div class="locked"><span>🔒</span><div>The full 21 days, your <span id="lockTrack"></span> notes on every page, the Biting &amp; Nipping Guide, the Night &amp; Crate Routine, 15 troubleshooting fixes, 5 printable trackers and 7 short audio lessons are inside the complete plan.</div></div>
+
+    <div class="card center" style="margin-top:26px">
+      <h2 style="font-size:1.35rem">Want the whole 21 days, mapped out?</h2>
+      <p class="small" style="margin-bottom:14px">One-time payment of <span data-price="front">$19</span>. No subscription. 30-day money-back guarantee.</p>
+      <a class="btn" id="ctaResult" href="sales.html">See my full plan →</a>
+      <button class="btn ghost" id="retake">Retake the quiz</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© <span data-brand>Lantern Pup</span>. General educational information for puppy owners, not veterinary advice.</p>
+    <p>Every puppy learns at their own pace. Results vary by puppy, home and consistency. If your puppy seems sick or in pain, contact your veterinarian.</p>
+    <p><a href="https://lanternpup.com/privacy">Privacy</a> • <a href="https://lanternpup.com/terms">Terms</a> • <a data-support href="mailto:support@lanternpup.com">Contact</a> <span class="small">(placeholder links)</span></p>
+  </div>
+</footer>
+
+<script src="quiz-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
