@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" role="img" aria-label="Cartoon puppy">
+  <ellipse cx="100" cy="168" rx="62" ry="8" fill="#000" opacity=".07"/>
+  <path d="M52 70c-22 6-30 40-12 58 8-2 16-14 18-26z" fill="#b9733a"/>
+  <path d="M148 70c22 6 30 40 12 58-8-2-16-14-18-26z" fill="#b9733a"/>
+  <circle cx="100" cy="92" r="58" fill="#e8a766"/>
+  <ellipse cx="100" cy="116" rx="34" ry="26" fill="#fbe3c4"/>
+  <circle cx="78" cy="84" r="9" fill="#2b2a33"/><circle cx="122" cy="84" r="9" fill="#2b2a33"/>
+  <circle cx="81" cy="81" r="3" fill="#fff"/><circle cx="125" cy="81" r="3" fill="#fff"/>
+  <ellipse cx="100" cy="104" rx="11" ry="8" fill="#2b2a33"/>
+  <path d="M100 112v8m0 0c-6 8-18 6-20-2m20 2c6 8 18 6 20-2" stroke="#2b2a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M96 126c0 14 8 22 8 22s8-8 8-22z" fill="#ff7a8a" transform="translate(-4 -2)"/>
+</svg>

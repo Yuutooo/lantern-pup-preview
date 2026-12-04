@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Pup · Daily Companion</title>
+<meta name="description" content="Your puppy's day, planned in seconds: today's schedule, a 10-minute calm timer, SOS rescue steps and gentle sound training.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lantern Pup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/Nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="companion.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><img src="icons/puppy.svg" alt="" width="30" height="30"><div>Lantern Pup<small>Daily Companion</small></div></div>
+    <span class="pupchip" id="pupChip" hidden></span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Companion sections">
+  <button class="tab" role="tab" id="tab-schedule" aria-controls="p-schedule" aria-selected="true" data-tab="schedule"><span class="ico" aria-hidden="true">🗓️</span>Today</button>
+  <button class="tab" role="tab" id="tab-timer" aria-controls="p-timer" aria-selected="false" data-tab="timer"><span class="ico" aria-hidden="true">⏱️</span>10-Min Calm</button>
+  <button class="tab sos" role="tab" id="tab-sos" aria-controls="p-sos" aria-selected="false" data-tab="sos"><span class="ico" aria-hidden="true">🆘</span>SOS</button>
+  <button class="tab" role="tab" id="tab-sounds" aria-controls="p-sounds" aria-selected="false" data-tab="sounds"><span class="ico" aria-hidden="true">🎧</span>Sounds</button>
+</nav>
+
+<main class="wrap">
+
+<!-- TAB 1: TODAY'S SCHEDULE -->
+<section class="panel on" id="p-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+  <span class="eyebrow">Today's schedule</span>
+  <h2>Your puppy's day, <em class="serif">planned for you.</em></h2>
+  <p class="lead">Three answers. We build a calm, realistic day: potty breaks, meals, naps and one 10-minute session. Tick things off as you go.</p>
+
+  <form class="card form" id="schedForm" autocomplete="off">
+    <div class="field">
+      <label for="pupName">Puppy's name</label>
+      <input id="pupName" name="name" type="text" maxlength="20" placeholder="e.g. Max" autocapitalize="words">
+    </div>
+    <div class="field">
+      <label id="ageLbl">Age</label>
+      <div class="seg" role="group" aria-labelledby="ageLbl" id="ageSeg">
+        <button type="button" data-age="a1" aria-pressed="true">8–12<br>weeks</button>
+        <button type="button" data-age="a2" aria-pressed="false">12–16<br>weeks</button>
+        <button type="button" data-age="a3" aria-pressed="false">16 wks–<br>6 months</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="wake">Wake-up time</label>
+        <input id="wake" type="time" value="06:30" step="300" required>
+      </div>
+      <div class="field">
+        <label for="slot">Your 10-min slot</label>
+        <select id="slot">
+          <option value="morning">Morning coffee</option>
+          <option value="midday">Midday break</option>
+          <option value="evening">Evening wind-down</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn block" type="submit" id="buildBtn">Build today's schedule →</button>
+  </form>
+
+  <div id="schedOut" hidden>
+    <div class="sched-head">
+      <div><h3 id="schedTitle">Today</h3><span class="small muted" id="schedSub"></span></div>
+      <button class="btn ghost" type="button" id="resetChecks" style="min-height:40px;padding:8px 12px;font-size:.85rem">Clear ticks</button>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="schedBar"></i></div>
+    <p class="small muted" id="schedCount" aria-live="polite"></p>
+    <ol class="timeline" id="timeline"></ol>
+    <div class="note" id="schedNote"></div>
+  </div>
+</section>
+
+<!-- TAB 2: 10-MIN CALM TIMER -->
+<section class="panel" id="p-timer" role="tabpanel" aria-labelledby="tab-timer">
+  <span class="eyebrow">10-minute calm session</span>
+  <h2>Press start. <em class="serif">We'll tell you what to do.</em></h2>
+  <p class="lead">No thinking needed. Follow the highlighted card. Short and happy beats long and perfect.</p>
+  <div class="card timer">
+    <div class="presets" role="group" aria-label="Session length">
+      <button type="button" data-min="2" aria-pressed="false">2 min</button>
+      <button type="button" data-min="5" aria-pressed="false">5 min</button>
+      <button type="button" data-min="10" aria-pressed="true">10 min</button>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+      <div class="clock"><b id="clock" role="timer" aria-live="off">10:00</b><span id="clockSub">Ready when you are</span></div>
+    </div>
+    <div class="controls">
+      <button class="btn" type="button" id="startBtn">▶ Start</button>
+      <button class="btn ghost" type="button" id="resetBtn">↺ Reset</button>
+    </div>
+  </div>
+  <div class="steps" id="steps">
+    <div class="step" data-phase="0"><div class="n" id="ph0">Min<br>0–2</div><div><h3>Settle &amp; Mark</h3><p>Sit on the floor. Treats in your pocket. Each time your pup looks at you or lies down calmly: say "Yes!" and drop a treat between their paws.</p></div></div>
+    <div class="step" data-phase="1"><div class="n" id="ph1">Min<br>2–7</div><div><h3>One Calm Skill</h3><p>Pick just one: sit, name game, "touch" your hand, or a mat settle. Tiny steps, lots of "Yes!". If they get bitey or wild, slow down and scatter treats to sniff.</p></div></div>
+    <div class="step" data-phase="2"><div class="n" id="ph2">Min<br>7–10</div><div><h3>End on a Win</h3><p>Ask for something easy they already know, reward big, and finish while they still want more. Then a chew or a nap.</p></div></div>
+  </div>
+  <div class="donebox" id="doneBox" role="status">🎉 Session done. That counts. Tick it off on <a href="#schedule" data-goto="schedule">today's schedule</a>.</div>
+</section>
+
+<!-- TAB 3: SOS -->
+<section class="panel" id="p-sos" role="tabpanel" aria-labelledby="tab-sos">
+  <span class="eyebrow" style="background:var(--rose-l);color:var(--rose)">SOS rescue</span>
+  <h2>Breathe. <em class="serif">Tap what's happening.</em></h2>
+  <p class="lead">A calm 30-second plan, right now. Positive, gentle, no yelling needed.</p>
+  <div class="sosgrid" id="sosGrid"></div>
+  <p class="small muted" style="margin-top:14px">If your puppy seems hurt, sick, ate something dangerous, or is breathing strangely, call your vet or an emergency vet now.</p>
+</section>
+
+<!-- TAB 4: SOUND DESENSITIZATION STUDIO -->
+<section class="panel" id="p-sounds" role="tabpanel" aria-labelledby="tab-sounds">
+  <span class="eyebrow">Sound studio</span>
+  <h2>Everyday noises, <em class="serif">made boring.</em></h2>
+  <p class="lead">A few quiet minutes a day helps your pup learn that thunder, doorbells and vacuums mean "treats", not "panic".</p>
+
+  <div class="card">
+    <h3>How to use it (3 lines)</h3>
+    <ol class="guide">
+      <li><i>1</i><span>Start at <b>10–15% volume</b>, during a meal or a chew.</span></li>
+      <li><i>2</i><span>Sound plays → <b>drop a treat</b>. Calm pup? Go up one rung next session.</span></li>
+      <li><i>3</i><span><b>Stop if your pup tenses up</b>: ears back, freezing, hiding. Go back a rung tomorrow.</span></li>
+    </ol>
+  </div>
+
+  <div class="card player" id="player" aria-live="polite">
+    <div class="now">
+      <button class="btn playbtn" type="button" id="playBtn" aria-label="Play">▶</button>
+      <div style="min-width:0"><b id="nowTitle">Pick a sound below</b><div class="small muted" id="nowSub">Tip: set your phone's own volume low first.</div></div>
+    </div>
+    <div class="ladder">
+      <div class="lbl"><label for="vol">Volume ladder</label><output id="volOut" for="vol">10%</output></div>
+      <input type="range" id="vol" min="10" max="100" step="5" value="10" aria-describedby="volHint">
+      <div class="rungs" aria-hidden="true"><span>10%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <p class="small muted" id="volHint" style="margin-top:4px">Each track remembers the last rung your pup handled calmly.</p>
+    </div>
+    <div class="prow">
+      <label class="toggle"><input type="checkbox" id="loopTgl" checked> Loop</label>
+      <span class="small muted" id="timeOut">0:00 / 0:00</span>
+    </div>
+  </div>
+
+  <div class="tracks" id="tracks" style="margin-top:14px"></div>
+  <audio id="audio" preload="metadata" playsinline></audio>
+</section>
+
+<p class="foot">Lantern Pup · General educational information for puppy owners, not veterinary advice.<br>Works offline once opened. Your info stays on this phone.</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="box">
+    <div class="bar"><h2 id="sheetTitle" style="font-size:1.35rem"></h2><button class="x" type="button" id="sheetClose" aria-label="Close">×</button></div>
+    <div class="breathe"><span class="dot" aria-hidden="true"></span><span>Slow breath. You've got 30 seconds.</span><span class="sec" id="sheetSec">0:30</span></div>
+    <ol class="do" id="sheetDo"></ol>
+    <div class="dont" id="sheetDont"></div>
+    <p class="next" id="sheetNext"></p>
+    <p class="help" id="sheetHelp"></p>
+    <button class="btn block" type="button" id="sheetOk" style="margin-top:14px">Okay, we're calmer ✓</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="companion.js"></script>
+</body>
+</html>
