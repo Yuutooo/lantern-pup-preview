@@ -15,7 +15,14 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 
 ## v4 additions (Hannah, anti-laziness, price anchor, value stack, upsell timeline)
 - Video: `assets/video/hannah-lantern-pup-guide.mp4` (the approved 12-second Part 1 only, 720x1280, 24 fps, audio ~-16 LUFS) and `hannah-poster.webp`. Source frames and the unused Part 2 clip stay off the public deploy.
-- sales.html: Hannah presenter block right under the H1 (video + transcript + "calm rhythm beats willpower" caption + honest note: not a vet/trainer, AI-created video), "Too tired to read?" 3-card block (audios / fridge sheet / Pip tracker), price-anchor compare card ($80-150 session vs $15-30/mo apps vs $19 one-time), itemized value stack (5 PDFs + 7 MP3 + Letter/A4), reassurance line next to every primary CTA, 3 AM line on the Order Bump.
+- sales.html: Hannah presenter block right under the H1 (video + transcript + "calm rhythm beats willpower" caption), "Too tired to read?" 3-card block (audios / fridge sheet / Pip tracker), price-anchor compare card ($80-150 session vs $15-30/mo apps vs $19 one-time), itemized value stack (5 PDFs + 7 MP3 + Letter/A4), reassurance line next to every primary CTA, 3 AM line on the Order Bump.
 - Micro-commitment: "When can you spare 10 calm minutes a day?" (morning / midday / evening) on the quiz result and on sales.html. Saved in URL `?time=`, sessionStorage `pp_time` and localStorage answers; not sent to Hotmart.
 - upsell.html: visual timeline Days 1-21 -> Months 2-3.
-- Not pushed to GitHub Pages yet.
+- Pushed to this GitHub Pages preview.
+
+## v5 (04/12/2026): qualify in the ad, sell in Hannah's post-quiz video
+- New video `assets/video/hannah-posquiz-result.mp4` (76 s, 720x1280, 24 fps, ~5.4 MB, burned-in captions) + poster `hannah-posquiz-poster.webp`.
+- index.html landing: every "free" removed. Copy matches the new ads: "The 60-second puppy check", "Find your puppy's routine", "Answer 5 quick questions. Get a Week 1 routine matched to your puppy's age."
+- Quiz: the optional last step also asks the 10-minute window (morning / midday / evening). Still 5 questions.
+- Result screen: Hannah video first (muted autoplay, "Tap for sound" restarts with audio), then the result + plan list + "$19, one time. No subscription. 30-day money-back guarantee." + "Start [Name]'s Day 1 →" (visible from the start; mobile also has a sticky $19 bar), then "[Name]'s Week 1 routine" (time picker, 10-minute rhythm for the chosen window + age track, Days 1–3, locked note that Days 4–21 are in the paid plan), then profile details, then the Fridge Cheat Sheet / Audio 01 / email capture collapsed at the bottom ("Two pages from the kit you can keep (no purchase needed)").
+- sales.html: visible "free" CTAs replaced with "Play a sample" and "Download this page". File paths under `assets/free/` are unchanged. The phrase "force-free trainer" is kept (it's a training term).

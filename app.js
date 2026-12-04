@@ -1,6 +1,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var step = 0, answers = {}, puppyName = "", lastName = "";
+  var step = 0, answers = {}, puppyName = "", lastName = "", pendingTime = "";
   var Q = window.QUIZ;
   var NAME_STEP = Q.length;            // optional last step, after the 5 questions
 
@@ -37,9 +37,18 @@
       '<p class="qhint">We\'ll use it to personalize your plan. Skip it if you\'d rather not say.</p>' +
       '<div class="namebox"><label class="sr" for="puppyName">Puppy\'s name</label>' +
       '<input id="puppyName" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="e.g. Max" value="' + esc(lastName) + '">' +
-      '<button class="btn" id="nameGo" type="button">See my puppy\'s profile →</button>' +
+      '<p class="tp-q q-time-q" id="qTimeQ">When can you spare 10 calm minutes a day? <span class="opt-tag">(optional)</span></p>' +
+      '<div class="time-opts" id="qTimeOpts" role="group" aria-labelledby="qTimeQ">' + timeBtns(pendingTime) + '</div>' +
+      '<button class="btn" id="nameGo" type="button">See my puppy\'s routine →</button>' +
       '<button class="btn ghost" id="nameSkip" type="button">Skip this step</button></div></div>';
     $("puppyName").focus({ preventScroll: true });
+  }
+
+  function timeBtns(sel) {
+    return Object.keys(PP.TIMES).map(function (k) {
+      var T = PP.TIMES[k], on = k === sel;
+      return '<button type="button" class="time-opt' + (on ? ' sel' : '') + '" data-t="' + k + '" aria-pressed="' + on + '"><span aria-hidden="true">' + T.emoji + '</span>' + T.label + '</button>';
+    }).join('');
   }
 
   function pick(v) {
@@ -55,6 +64,7 @@
     puppyName = PP.setName(raw);
     lastName = puppyName;
     if (puppyName) answers.name = puppyName; else delete answers.name;
+    if (pendingTime && PP.setTime(pendingTime)) answers.time = pendingTime;
     finish();
   }
 
@@ -68,26 +78,25 @@
     setTimeout(function () { renderResult(answers); }, 1300);
   }
 
+  var STRUGGLE_TXT = { potty: "potty accidents", biting: "biting", night: "nights in the crate", barking: "barking" };
+
   function renderResult(a) {
     var p = PROFILES[a.struggle], tr = TRACKS[a.age];
     puppyName = a.name ? PP.cleanName(a.name) : "";
-    var who = PP.possessive(puppyName, "Your puppy\u2019s");
-    $("profileCard").innerHTML =
-      '<div class="big">' + p.emoji + '</div><span class="eyebrow" style="margin:12px 0 0">' + esc(puppyName ? puppyName + "\u2019s profile" : "Your puppy\u2019s profile") + '</span>' +
-      '<h1>' + p.name + '</h1><p style="font-weight:700;color:var(--teal)">' + p.tag + '</p>' +
-      '<p class="lead" style="font-size:1rem">' + p.blurb + '</p>' +
-      (p.friction ? '<p class="friction">' + p.friction + '</p>' : '') +
-      '<p class="planlabel">📋 ' + esc(PP.planTitle(puppyName)) + '</p>' +
-      '<div class="chips"><span class="chip">🎂 ' + labelFor("age", a.age) + '</span><span class="chip">🏠 ' + (ADAPT.alone[a.alone] || {}).t + '</span><span class="chip">' + (ADAPT.home[a.home] || {}).t + '</span><span class="chip">📏 ' + (ADAPT.size[a.size] || {}).t + '</span></div>';
-    var tips = '';
-    [ADAPT.alone[a.alone], ADAPT.home[a.home], ADAPT.size[a.size]].forEach(function (x) { if (x) tips += '<div class="card"><b>' + x.t + ':</b> ' + x.tip + '</div>'; });
-    $("tipsBox").innerHTML = tips;
-    $("trackName").textContent = tr.name;
+    var poss = PP.possessive(puppyName, "Your puppy\u2019s");
+    var possLow = PP.possessive(puppyName, "your puppy\u2019s");
+
+    /* 1. result + offer, right under the video */
+    $("resEyebrow").textContent = "Your result: " + p.name;
+    $("resTitle").textContent = poss + " plan is ready";
+    $("resIntro").textContent = "Based on your answers, the hardest part right now is " + (STRUGGLE_TXT[a.struggle] || "the daily chaos") + ". That\u2019s common with puppies, and it\u2019s easier when you know the one thing to do today.";
+    var cta = "Start " + possLow + " Day 1 \u2192";
+    ["ctaResult", "ctaResult2"].forEach(function (id) { $(id).textContent = cta; });
+
+    /* 2. Week 1 routine preview (age track + 10-minute window) */
+    $("week1Title").textContent = "\uD83D\uDDD3\uFE0F " + poss + " Week 1 routine";
+    $("week1Sub").textContent = "Matched to " + possLow + " age (" + tr.name + "). Here\u2019s how Week 1 starts: Days 1 to 3 are below.";
     $("lockTrack").textContent = tr.name;
-    $("week1Title").textContent = "🗓️ " + (puppyName ? puppyName + "\u2019s free Week 1 preview" : "Your free Week 1 preview");
-    $("giftTitle").textContent = "🎁 Your Free Starter Gift (No Purchase Needed)";
-    $("giftSub").textContent = (puppyName ? "Made for " + puppyName + "\u2019s first days. " : "") + "Two small things from the full kit, yours to keep. No email needed to download or listen.";
-    $("giftFridgeNote").textContent = "One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge" + (puppyName ? ", then write " + puppyName + "\u2019s name in the \u201CPuppy\u201D box at the top." : ".");
     var days = WEEK1[a.struggle], h = '';
     days.forEach(function (d, i) {
       h += '<article class="day"><span class="tag">Day ' + (i + 1) + '</span><span class="time">⏱ ' + d.time + '</span><h3>' + d.t + '</h3>' +
@@ -95,14 +104,55 @@
     });
     $("dayCards").innerHTML = h;
     $("dayCards").className = "days three";
+
+    /* 3. profile details, lower on the page */
+    $("profileCard").innerHTML =
+      '<div class="big">' + p.emoji + '</div><span class="eyebrow" style="margin:12px 0 0">' + esc(puppyName ? puppyName + "\u2019s profile" : "Your puppy\u2019s profile") + '</span>' +
+      '<h2 class="profile-h">' + p.name + '</h2><p style="font-weight:700;color:var(--teal)">' + p.tag + '</p>' +
+      '<p class="lead" style="font-size:1rem">' + p.blurb + '</p>' +
+      (p.friction ? '<p class="friction">' + p.friction + '</p>' : '') +
+      '<div class="chips"><span class="chip">🎂 ' + labelFor("age", a.age) + '</span><span class="chip">🏠 ' + (ADAPT.alone[a.alone] || {}).t + '</span><span class="chip">' + (ADAPT.home[a.home] || {}).t + '</span><span class="chip">📏 ' + (ADAPT.size[a.size] || {}).t + '</span></div>';
+    var tips = '';
+    [ADAPT.alone[a.alone], ADAPT.home[a.home], ADAPT.size[a.size]].forEach(function (x) { if (x) tips += '<div class="card"><b>' + x.t + ':</b> ' + x.tip + '</div>'; });
+    $("tipsBox").innerHTML = tips;
+    $("giftFridgeNote").textContent = "One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge" + (puppyName ? ", then write " + puppyName + "\u2019s name in the \u201CPuppy\u201D box at the top." : ".");
+
     var t0 = a.time && PP.TIMES[a.time] ? a.time : PP.getTime();
     if (t0) { answers.time = t0; a.time = t0; }
+    current = a;
     paintTime(t0);
-    $("ctaResult").href = "sales.html?" + PP.qs(a);
-    $("ctaResult").textContent = p.cta || "See my full plan →";
+    setCtaHref(PP.qs(a));
     show("result");
-    document.querySelector(".wrap").classList.add("res");
+    document.querySelectorAll(".wrap").forEach(function (w) { w.classList.add("res"); });
+    var st = $("resSticky"); st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky");
+    startVideo();
   }
+
+  var current = null;
+  function setCtaHref(qs) { ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = "sales.html?" + qs; }); }
+
+  /* ---------- Result video: muted autoplay, "Tap for sound" restarts with audio ---------- */
+  var vid = $("resultVideo"), soundBtn = $("soundBtn"), vidPrimed = false, vidSound = false;
+  function primeVideo() { if (vidPrimed) return; vidPrimed = true; vid.preload = "auto"; try { vid.load(); } catch (e) {} }
+  function startVideo() {
+    primeVideo();
+    vidSound = false; vid.muted = true; vid.controls = false; soundBtn.hidden = false;
+    soundBtn.innerHTML = '<span aria-hidden="true">🔊</span> Tap for sound';
+    try { vid.currentTime = 0; } catch (e) {}
+    var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
+  function playWithSound() {
+    vidSound = true; vid.muted = false; vid.controls = true; soundBtn.hidden = true;
+    try { vid.currentTime = 0; } catch (e) {}
+    var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+    track("ResultVideoSoundOn", { content_name: "hannah_result" });
+  }
+  soundBtn.addEventListener("click", playWithSound);
+  vid.addEventListener("click", function () { if (!vidSound) playWithSound(); });
+  vid.addEventListener("ended", function () {
+    track("ResultVideoEnded", { content_name: vidSound ? "sound" : "muted" });
+    if (!vidSound) { soundBtn.hidden = false; soundBtn.innerHTML = '<span aria-hidden="true">▶</span> Watch with sound'; }
+  });
 
   /* ---------- Micro-commitment: "When can you spare 10 calm minutes a day?" ---------- */
   function paintTime(t) {
@@ -110,8 +160,20 @@
       var on = b.dataset.t === t; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     var ok = $("timeOk");
-    if (t && PP.TIMES[t]) { ok.hidden = false; ok.textContent = "Got it. Your plan is built around your " + PP.TIMES[t].label + " window: " + PP.TIMES[t].tip + " Just 10 minutes, then close it."; }
+    if (t && PP.TIMES[t]) { ok.hidden = false; ok.textContent = "Got it. Your routine is built around your " + PP.TIMES[t].label + " window. You can change it anytime."; }
     else { ok.hidden = true; ok.textContent = ""; }
+    $("resWindow").textContent = t && PP.TIMES[t] ? "Fits your " + PP.TIMES[t].label + " window: 10 minutes a day" : "Fits the 10 calm minutes you pick each day";
+    paintRhythm(t);
+  }
+  function paintRhythm(t) {
+    var a = current; if (!a || !TRACKS[a.age]) return;
+    var tr = TRACKS[a.age], T = PP.TIMES[t];
+    var head = T ? T.emoji + " Your 10 minutes: " + T.label : "⏰ Your 10 minutes a day";
+    $("rhythm").innerHTML =
+      '<h3>' + esc(head) + '</h3>' +
+      (T ? '<p class="small rh-tip">' + esc(T.tip) + '</p>' : '<p class="small rh-tip">Pick a time above and your routine is built around it.</p>') +
+      '<ol class="rh-steps"><li>Open today’s page and read the one step</li><li>Do the main exercise with your puppy</li><li>Run the 2-minute routine</li><li>Tick today’s quick check-in</li></ol>' +
+      '<p class="rh-age"><b>For ' + esc(tr.name) + ':</b> potty breaks ' + esc(tr.potty) + '. At night, ' + esc(tr.night) + '.</p>';
   }
   function initTime() {
     $("timeOpts").addEventListener("click", function (e) {
@@ -124,18 +186,18 @@
       paintTime(t);
       var qs2 = PP.qs(answers);
       history.replaceState(null, "", "?" + qs2 + "#result");
-      $("ctaResult").href = "sales.html?" + qs2;
+      setCtaHref(qs2);
       track("TimeWindowChosen", { content_name: t });
     });
   }
 
-  /* ---------- Free gift: wiring + optional email lead capture ---------- */
+  /* ---------- Kit extras (bottom of result): wiring + optional email lead capture ---------- */
   function initGift() {
     var F = window.FUNNEL || {};
     if (F.FREE_FRIDGE_PDF) $("giftDownload").setAttribute("href", F.FREE_FRIDGE_PDF);
     if (F.FREE_AUDIO_MP3) $("giftAudio").setAttribute("src", F.FREE_AUDIO_MP3);
-    $("giftDownload").addEventListener("click", function () { track("DownloadFreeGift", { content_name: "fridge_cheat_sheet" }); });
-    $("giftAudio").addEventListener("play", function () { track("PlayFreeAudio", { content_name: "audio_01_welcome" }); }, { once: true });
+    $("giftDownload").addEventListener("click", function () { track("DownloadKitExtra", { content_name: "fridge_cheat_sheet" }); });
+    $("giftAudio").addEventListener("play", function () { track("PlayKitAudio", { content_name: "audio_01_welcome" }); }, { once: true });
 
     var form = $("leadForm");
     form.addEventListener("submit", function (e) {
@@ -149,7 +211,7 @@
       var lead = {
         email: email, puppyName: a.name || "", age: a.age || "", struggle: a.struggle || "", alone: a.alone || "", home: a.home || "", size: a.size || "",
         profile: (PROFILES[a.struggle] || {}).name || "", track: (TRACKS[a.age] || {}).name || "",
-        gift: "fridge-cheat-sheet+audio-01", source: "quiz-result", ts: new Date().toISOString()
+        gift: "fridge-cheat-sheet+audio-01", source: "quiz-result-extras", ts: new Date().toISOString()
       };
       // 1) always keep a local copy (dedupe by email)
       try {
@@ -161,7 +223,7 @@
       if (url) {
         try { fetch(url, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(lead) }).catch(function () {}); } catch (err) {}
       }
-      track("EmailCaptured", { content_name: "free_gift" });
+      track("EmailCaptured", { content_name: "kit_extras" });
       form.hidden = true;
       var ok2 = $("leadOk");
       ok2.hidden = false;
@@ -174,15 +236,26 @@
     $("leadEmail").addEventListener("input", function () { $("leadErr").hidden = true; this.removeAttribute("aria-invalid"); });
   }
 
-  $("startBtn").onclick = function () { step = 0; answers = {}; show("quiz"); renderQ(); };
+  $("startBtn").onclick = function () { step = 0; answers = {}; pendingTime = PP.getTime(); show("quiz"); renderQ(); primeVideo(); };
   $("backBtn").onclick = function () { if (step > 0) { if (step === NAME_STEP) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
   $("qbody").addEventListener("click", function (e) {
     var b = e.target.closest(".opt"); if (b) { pick(b.dataset.v); return; }
+    var tb = e.target.closest("#qTimeOpts .time-opt");
+    if (tb) {
+      pendingTime = pendingTime === tb.dataset.t ? "" : tb.dataset.t;
+      document.querySelectorAll("#qTimeOpts .time-opt").forEach(function (b) { var on = b.dataset.t === pendingTime; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      return;
+    }
     if (e.target.closest("#nameGo")) submitName(false);
     else if (e.target.closest("#nameSkip")) submitName(true);
   });
   $("qbody").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "puppyName") { e.preventDefault(); submitName(false); } });
-  $("retake").onclick = function () { lastName = puppyName; history.replaceState(null, "", location.pathname); document.querySelector(".wrap").classList.remove("res"); step = 0; answers = {}; show("quiz"); renderQ(); };
+  $("retake").onclick = function () {
+    lastName = puppyName; pendingTime = (current && current.time) || ""; history.replaceState(null, "", location.pathname);
+    document.querySelectorAll(".wrap").forEach(function (w) { w.classList.remove("res"); }); try { vid.pause(); } catch (e) {}
+    var st = $("resSticky"); st.classList.remove("show"); st.hidden = true; document.body.classList.remove("has-sticky");
+    step = 0; answers = {}; show("quiz"); renderQ();
+  };
 
   initGift();
   initTime();

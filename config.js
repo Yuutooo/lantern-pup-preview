@@ -17,7 +17,7 @@ window.FUNNEL = {
 
   SUPPORT_EMAIL: "support@lanternpup.com",   // placeholder
 
-  // OPTIONAL lead capture (quiz result screen, "Free Starter Gift" card).
+  // OPTIONAL lead capture (quiz result screen, kit extras at the bottom).
   // Leave "" to only store the email in this browser's localStorage (key: pp_leads).
   // When set, the email + quiz answers are POSTed as JSON (text/plain, no preflight) to this URL,
   // e.g. a Make/Zapier/n8n webhook, an Apps Script web app, or your email tool's form endpoint.

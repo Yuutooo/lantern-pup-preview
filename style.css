@@ -364,3 +364,50 @@ body.lb-open{overflow:hidden}
   .vtl-node:not(:last-child)::before{display:none}
 }
 .presenter-wrap{margin:18px 0 22px;text-align:left}
+
+/* ---------- v5: result screen = Hannah video first, then result + offer, then Week 1 routine ---------- */
+#result{padding-top:14px}
+.vsl-grid{display:grid;gap:16px}
+.vsl{display:flex;justify-content:center}
+.vsl-frame{position:relative;width:min(100%,calc(58vh * 9 / 16));aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#e9dfd2;box-shadow:var(--shadow)}
+.vsl-frame video{display:block;width:100%;height:100%;object-fit:cover;background:#e9dfd2;cursor:pointer}
+.vsl-sound{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;background:rgba(20,18,24,.78);color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.vsl-sound span{font-size:1.15rem}
+.vsl-sound:hover{background:rgba(20,18,24,.9)}
+.vsl-sound:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.vsl-sound[hidden]{display:none}
+.res-offer{text-align:left}
+.res-offer .eyebrow{margin-bottom:8px}
+.res-h1{font-size:clamp(1.5rem,5.6vw,2.1rem);line-height:1.15;margin:0 0 8px}
+.res-intro{font-size:1.02rem;margin-bottom:12px}
+.res-h2{font-size:1.08rem;margin:4px 0 0}
+.res-list{margin:10px 0 14px;font-size:.97rem}
+.res-price{margin:0 0 12px;font-size:1rem}
+.res-micro{margin-top:10px;text-align:center}
+.week1{margin-top:30px}
+.week1>h2{font-size:clamp(1.35rem,5vw,1.8rem)}
+.week1 .timepick{margin-top:14px;border-width:1px}
+.week1 .timepick h3{font-size:clamp(1.02rem,4vw,1.2rem);margin:0 0 4px}
+.rhythm{margin-top:14px}
+.rhythm h3{font-size:1.1rem;margin-bottom:2px}
+.rh-tip{margin-bottom:8px}
+.rh-steps{margin:6px 0 10px 20px;display:grid;gap:4px;font-size:.95rem}
+.rh-age{background:var(--teal-l);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.res-cta2{margin-top:20px}
+#result .profile{margin-top:30px}
+.profile-h{font-size:clamp(1.5rem,5vw,2rem);margin:10px 0 6px}
+.q-time-q{margin:6px 0 0;text-align:center}
+#qTimeOpts{margin:0 0 6px}
+.extras{margin-top:26px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:0 16px}
+.extras>summary{cursor:pointer;padding:14px 0;font-weight:700;color:var(--muted);font-size:.95rem}
+.extras[open]>summary{border-bottom:1px solid var(--line)}
+.extras-body{padding:4px 0 16px}
+.extras .leadbox{border-style:dashed}
+.res-sticky[hidden]{display:none}
+body.has-sticky{padding-bottom:84px}
+.res-sticky .btn{flex:1}
+@media(min-width:760px){
+  .vsl-grid{grid-template-columns:auto 1fr;gap:34px;align-items:start}
+  .vsl-frame{width:calc(min(78vh,640px) * 9 / 16)}
+  body.has-sticky{padding-bottom:0}
+}
