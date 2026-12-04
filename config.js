@@ -24,10 +24,29 @@ window.FUNNEL = {
   // Sending the actual email (routine summary + Fridge Cheat Sheet) must be set up in that tool.
   LEAD_WEBHOOK_URL: "",
 
+  // OPTIONAL Microsoft Clarity (session recordings + heatmaps). Leave "" until you
+  // create a free project at https://clarity.microsoft.com and paste the Project ID.
+  // The loader below injects the official Clarity script only when this is non-empty.
+  CLARITY_PROJECT_ID: "",
+
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
   FREE_AUDIO_MP3: "assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"
 };
+
+/* Microsoft Clarity — loads ONLY when FUNNEL.CLARITY_PROJECT_ID is a non-empty string.
+   Empty by default: zero network requests, zero console errors. */
+(function () {
+  var id = (window.FUNNEL && typeof window.FUNNEL.CLARITY_PROJECT_ID === "string")
+    ? window.FUNNEL.CLARITY_PROJECT_ID.trim()
+    : "";
+  if (!id) return;
+  (function (c, l, a, r, i, t, y) {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+  })(window, document, "clarity", "script", id);
+})();
 
 /* ----------------------------------------------------------
    META PIXEL — PLACEHOLDER (disabled on purpose)
