@@ -95,10 +95,38 @@
     });
     $("dayCards").innerHTML = h;
     $("dayCards").className = "days three";
+    var t0 = a.time && PP.TIMES[a.time] ? a.time : PP.getTime();
+    if (t0) { answers.time = t0; a.time = t0; }
+    paintTime(t0);
     $("ctaResult").href = "sales.html?" + PP.qs(a);
     $("ctaResult").textContent = p.cta || "See my full plan →";
     show("result");
     document.querySelector(".wrap").classList.add("res");
+  }
+
+  /* ---------- Micro-commitment: "When can you spare 10 calm minutes a day?" ---------- */
+  function paintTime(t) {
+    document.querySelectorAll("#timeOpts .time-opt").forEach(function (b) {
+      var on = b.dataset.t === t; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var ok = $("timeOk");
+    if (t && PP.TIMES[t]) { ok.hidden = false; ok.textContent = "Got it. Your plan is built around your " + PP.TIMES[t].label + " window: " + PP.TIMES[t].tip + " Just 10 minutes, then close it."; }
+    else { ok.hidden = true; ok.textContent = ""; }
+  }
+  function initTime() {
+    $("timeOpts").addEventListener("click", function (e) {
+      var b = e.target.closest(".time-opt"); if (!b) return;
+      var t = PP.setTime(b.dataset.t); if (!t) return;
+      var cur = PP.load() || {};
+      Object.keys(cur).forEach(function (k) { if (answers[k] == null) answers[k] = cur[k]; });
+      answers.time = t;
+      PP.save(answers);
+      paintTime(t);
+      var qs2 = PP.qs(answers);
+      history.replaceState(null, "", "?" + qs2 + "#result");
+      $("ctaResult").href = "sales.html?" + qs2;
+      track("TimeWindowChosen", { content_name: t });
+    });
   }
 
   /* ---------- Free gift: wiring + optional email lead capture ---------- */
@@ -157,6 +185,7 @@
   $("retake").onclick = function () { lastName = puppyName; history.replaceState(null, "", location.pathname); document.querySelector(".wrap").classList.remove("res"); step = 0; answers = {}; show("quiz"); renderQ(); };
 
   initGift();
+  initTime();
 
   // Meta Pixel: PageView fires from the base code in config.js once enabled.
   // Returning visitor / shared link with params -> go straight to result

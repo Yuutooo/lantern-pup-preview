@@ -53,6 +53,17 @@
   <section id="result">
     <div class="profile" id="profileCard"></div>
 
+    <div class="timepick" id="timePick" role="group" aria-labelledby="timeQ">
+      <h2 id="timeQ">⏰ One quick tap: when can you spare 10 calm minutes a day?</h2>
+      <p class="small">Your plan is one short page a day. Pick the moment that fits your life, and we'll build around it.</p>
+      <div class="time-opts" id="timeOpts">
+        <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
+        <button type="button" class="time-opt" data-t="midday" aria-pressed="false"><span aria-hidden="true">🥪</span>Midday break</button>
+        <button type="button" class="time-opt" data-t="evening" aria-pressed="false"><span aria-hidden="true">🌙</span>Evening wind-down</button>
+      </div>
+      <p class="time-ok" id="timeOk" role="status" hidden></p>
+    </div>
+
     <!-- FREE STARTER GIFT (before the paid offer) -->
     <div class="gift" id="gift" aria-labelledby="giftTitle">
       <span class="badge">Free · no purchase needed</span>

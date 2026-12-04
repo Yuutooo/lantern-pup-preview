@@ -12,3 +12,10 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 - upsell.html: Days 1-21 -> Weeks 4-12 bridge, personalised line, 2 real Roadmap page previews.
 - Previews were rendered with `pdftoppm -r 130` from the v2 US Letter PDFs (Day 1 = plan p.10, sample tracker = trackers p.1, fridge = p.1, Rescue Cards = p.3 and p.4, Roadmap = p.2 and p.5), converted to WebP (full + thumb).
 - Before launch: privacy/terms links are still placeholders; the email consent copy in index.html should match your real email policy.
+
+## v4 additions (Hannah, anti-laziness, price anchor, value stack, upsell timeline)
+- Video: `assets/video/hannah-lantern-pup-guide.mp4` (the approved 12-second Part 1 only, 720x1280, 24 fps, audio ~-16 LUFS) and `hannah-poster.webp`. Source frames and the unused Part 2 clip stay off the public deploy.
+- sales.html: Hannah presenter block right under the H1 (video + transcript + "calm rhythm beats willpower" caption + honest note: not a vet/trainer, AI-created video), "Too tired to read?" 3-card block (audios / fridge sheet / Pip tracker), price-anchor compare card ($80-150 session vs $15-30/mo apps vs $19 one-time), itemized value stack (5 PDFs + 7 MP3 + Letter/A4), reassurance line next to every primary CTA, 3 AM line on the Order Bump.
+- Micro-commitment: "When can you spare 10 calm minutes a day?" (morning / midday / evening) on the quiz result and on sales.html. Saved in URL `?time=`, sessionStorage `pp_time` and localStorage answers; not sent to Hotmart.
+- upsell.html: visual timeline Days 1-21 -> Months 2-3.
+- Not pushed to GitHub Pages yet.

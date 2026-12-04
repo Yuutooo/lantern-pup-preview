@@ -20,6 +20,32 @@
     var eb = document.querySelector("#price .eyebrow"); if (eb) txt(eb, PP.planTitle(name));
   }
 
+  /* ---------- Micro-commitment: reflect (or ask for) the 10-minute window ---------- */
+  function paintTime(t) {
+    document.querySelectorAll("#timeOpts .time-opt").forEach(function (b) {
+      var on = b.dataset.t === t; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var ok = $("timeOk");
+    if (t && PP.TIMES[t]) { ok.hidden = false; ok.textContent = "\u23F0 Built around your " + PP.TIMES[t].label + " window \u2014 just 10 minutes, then close it. " + PP.TIMES[t].tip; }
+    else { ok.hidden = true; ok.textContent = ""; }
+  }
+  var chosenTime = PP.getTime();
+  paintTime(chosenTime);
+  $("timeOpts").addEventListener("click", function (e) {
+    var b = e.target.closest(".time-opt"); if (!b) return;
+    var t = PP.setTime(b.dataset.t); if (!t) return;
+    chosenTime = t; paintTime(t);
+    var cur = PP.load();
+    if (cur) {
+      cur.time = t; PP.save(cur);
+      history.replaceState(null, "", "?" + PP.qs(cur));
+    } else {
+      var sp = new URLSearchParams(location.search); sp.set("time", t);
+      history.replaceState(null, "", "?" + sp.toString());
+    }
+    track("TimeWindowChosen", { content_name: t });
+  });
+
   // Name spots in the tonight block
   document.querySelectorAll("[data-pname-lc]").forEach(function (el) { txt(el, you); });
   document.querySelectorAll("[data-pposs]").forEach(function (el) { txt(el, yourPoss); });

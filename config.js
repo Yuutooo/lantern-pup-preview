@@ -59,6 +59,25 @@ window.PP = {
   KEY: "pp_answers",
   NAME_KEY: "pp_puppy_name",
   LEADS_KEY: "pp_leads",
+  TIME_KEY: "pp_time",
+  /* Micro-commitment: "When can you spare 10 calm minutes a day?" */
+  TIMES: {
+    morning: { label: "Morning coffee", emoji: "\u2615", tip: "Open today\u2019s page while the coffee brews." },
+    midday: { label: "Midday break", emoji: "\uD83E\uDD6A", tip: "Do today\u2019s page on your lunch break." },
+    evening: { label: "Evening wind-down", emoji: "\uD83C\uDF19", tip: "Do today\u2019s page after dinner, then close it." }
+  },
+  getTime: function () {
+    var T = this.TIMES, p = new URLSearchParams(location.search);
+    if (p.has("time")) return T[p.get("time")] ? p.get("time") : "";
+    try { var s = sessionStorage.getItem(this.TIME_KEY); if (s && T[s]) return s; } catch (e) {}
+    try { var a = JSON.parse(localStorage.getItem(this.KEY)); if (a && a.time && T[a.time]) return a.time; } catch (e) {}
+    return "";
+  },
+  setTime: function (t) {
+    if (!this.TIMES[t]) return "";
+    try { sessionStorage.setItem(this.TIME_KEY, t); } catch (e) {}
+    return t;
+  },
   /* Clean a typed puppy name: letters/digits/space/apostrophe/hyphen/period only, max 20 chars. */
   cleanName: function (v) {
     v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
@@ -84,8 +103,8 @@ window.PP = {
   load: function () {
     var p = new URLSearchParams(location.search), keys = ["age","struggle","alone","home","size"], a = {}, ok = false;
     keys.forEach(function (k) { if (p.get(k)) { a[k] = p.get(k); ok = true; } });
-    if (ok && a.age && a.struggle) { var n = this.getName(); if (n) a.name = n; return a; }
-    try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; return s; } } catch (e) {}
+    if (ok && a.age && a.struggle) { var n = this.getName(); if (n) a.name = n; var t = this.getTime(); if (t) a.time = t; return a; }
+    try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; var t2 = this.getTime(); if (t2) s.time = t2; else delete s.time; return s; } } catch (e) {}
     return null;
   },
   qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k]) o[k] = a[k]; }); return new URLSearchParams(o).toString(); }

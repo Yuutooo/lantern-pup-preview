@@ -17,13 +17,72 @@
   <div class="wrap">
     <span class="eyebrow">For puppies 8 weeks to 6 months</span>
     <h1>You don't need more puppy advice. You need <span style="color:var(--brand)">one clear step a day.</span></h1>
+    <p class="lazy-strip"><b>1 short page a day</b><i aria-hidden="true">·</i><b>10 minutes</b><i aria-hidden="true">·</i><b>built for exhausted puppy owners</b></p>
+    <p class="small lazy-sub">You never read the whole kit at once. Open today's page, do it, close it.</p>
+    <!-- HANNAH: HUMAN PRESENTER -->
+    <div id="hannah" class="presenter-wrap">
+<div class="presenter">
+      <div class="pv-media">
+        <video id="hannahVideo" controls playsinline preload="metadata" poster="assets/video/hannah-poster.webp" width="360" height="640" aria-describedby="hannahCaption">
+          <source src="assets/video/hannah-lantern-pup-guide.mp4" type="video/mp4">
+          Your browser can't play this video. <a href="assets/video/hannah-lantern-pup-guide.mp4">Download the video</a>.
+        </video>
+      </div>
+      <div class="pv-text">
+        <span class="badge">Meet your guide</span>
+        <h2>A quick note from Hannah, your Lantern Pup guide</h2>
+        <p class="small" id="hannahCaption" style="font-size:1rem"><b>Why a calm daily rhythm beats willpower:</b> when you're tired, motivation is the first thing to run out. A small page you do at the same time each day takes the deciding out of it, and puppies tend to settle more easily when their day is predictable. You don't need to be perfect. You just need to show up for 10 minutes.</p>
+        <details class="transcript" id="hannahTranscript">
+          <summary>Read the transcript</summary>
+          <p>"If your new puppy has you exhausted, take a breath. You do not need a huge training manual—just one calm page a day, ten minutes, and a simple sheet on your fridge."</p>
+        </details>
+        <p class="small pv-note">Hannah is your Lantern Pup guide. She's not a veterinarian or a certified trainer, and this plan doesn't replace either.</p>
+      </div>
+    </div>
+    </div>
     <p class="lead">TikTok says one thing, Reddit says another, and your puppy is chewing the baseboard. The 21-Day Puppy Plan cuts through it with one short, positive-reinforcement step each day, plus notes for your puppy's age, so you always know what to do today and can stop second-guessing.</p>
     <div class="card your-plan" id="yourPlan" style="text-align:left"></div>
+    <div class="timeline-pick" id="timePick" role="group" aria-labelledby="timeQ">
+      <p class="tp-q" id="timeQ">When can you spare 10 calm minutes a day?</p>
+      <div class="time-opts" id="timeOpts">
+        <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
+        <button type="button" class="time-opt" data-t="midday" aria-pressed="false"><span aria-hidden="true">🥪</span>Midday break</button>
+        <button type="button" class="time-opt" data-t="evening" aria-pressed="false"><span aria-hidden="true">🌙</span>Evening wind-down</button>
+      </div>
+      <p class="time-ok" id="timeOk" role="status" hidden></p>
+    </div>
     <div style="margin:22px 0 8px"><a class="btn cta" href="#price">Yes, give me the plan (<span data-price="front">$19</span> one-time)</a></div>
-    <p class="small">One-time payment · No subscription · 30-day money-back guarantee</p>
+    <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
   </div>
 </section>
 
+<!-- TOO TIRED TO READ? -->
+<section class="lazy-sec" id="lazy">
+  <div class="wrap wide">
+    <h2 class="center">Too tired to read? Good. You don't have to.</h2>
+    <p class="lead center">The kit is built for the version of you that's running on four hours of sleep.</p>
+    <div class="lazy-grid">
+      <div class="lazy-card">
+        <div class="lazy-art" aria-hidden="true">🎧</div>
+        <h3>Too tired to read? Hit play.</h3>
+        <p>7 audio companions, about 2 minutes each. Listen while making coffee or walking your pup.</p>
+        <a class="small lazy-link" href="#audioBox">Play a free sample ↓</a>
+      </div>
+      <div class="lazy-card">
+        <img src="assets/previews/kit-fridge-cheat-sheet-thumb.webp" width="560" height="725" loading="lazy" alt="The one-page Fridge Cheat Sheet">
+        <h3>Fridge Cheat Sheet</h3>
+        <p>Stick it on the fridge so the whole household follows the same rhythm without opening an app.</p>
+        <a class="small lazy-link" href="assets/free/04-Fridge-Cheat-Sheet.pdf" download="Lantern-Pup-Fridge-Cheat-Sheet.pdf" data-free-link>Download this one page free</a>
+      </div>
+      <div class="lazy-card">
+        <img src="assets/previews/kit-sample-tracker-pip-thumb.webp" width="560" height="725" loading="lazy" alt="Filled-in sample tracker for a made-up puppy named Pip, showing simple checkmarks">
+        <h3>Filled sample tracker (Pip)</h3>
+        <p>Just quick checkmarks. No journaling, no app setup.</p>
+        <a class="small lazy-link" href="#peek">See the real page ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- TONIGHT'S 10-MINUTE RESET -->
 <section class="tonight-sec" id="tonight-sec">
@@ -63,7 +122,7 @@
     <h2 class="center">How it works</h2>
     <div class="steps">
       <div class="card"><h3>Find your age track</h3><p class="small" style="font-size:.95rem">Track A (8–12 weeks), Track B (12–16 weeks) or Track C (16 weeks–6 months). Same exercises for everyone, with notes on every page for how to do them at your puppy's age.</p></div>
-      <div class="card"><h3>Do today's one step</h3><p class="small" style="font-size:.95rem">Each day is one page with a goal, a main exercise (2–4 sessions of just 1–3 minutes), a 2-minute routine, the most common mistake to avoid, and a quick check-in.</p></div>
+      <div class="card"><h3>Do today's one step</h3><p class="small" style="font-size:.95rem">Each day is one short page (you never read the whole kit at once) with a goal, a main exercise (2–4 sessions of just 1–3 minutes), a 2-minute routine, the most common mistake to avoid, and a quick check-in.</p></div>
       <div class="card"><h3>Track, repeat, adjust</h3><p class="small" style="font-size:.95rem">Log what's happening on the printable trackers. If a day isn't clicking, repeat it tomorrow. The plan is built for that. One step a day, not one deadline a day.</p></div>
     </div>
   </div>
@@ -98,11 +157,11 @@
       </figure>
       <figure class="peek-item">
         <button type="button" class="peek-btn" data-i="1" aria-label="Zoom: filled sample tracker for Pip"><img src="assets/previews/kit-sample-tracker-pip-thumb.webp" width="560" height="725" loading="lazy" alt="Filled-in sample Potty Log and Daily Routine Chart for a made-up puppy named Pip"></button>
-        <figcaption><b>Filled sample tracker (Pip)</b><span>See what a real day looks like, then print the blank trackers.</span></figcaption>
+        <figcaption><b>Filled sample tracker (Pip)</b><span>Just quick checkmarks. No journaling, no app setup.</span></figcaption>
       </figure>
       <figure class="peek-item">
         <button type="button" class="peek-btn" data-i="2" aria-label="Zoom: the Fridge Cheat Sheet"><img src="assets/previews/kit-fridge-cheat-sheet-thumb.webp" width="560" height="725" loading="lazy" alt="The one-page Fridge Cheat Sheet with potty breaks by age track, a 2-minute routine checklist, biting and crate reminders"></button>
-        <figcaption><b>Fridge Cheat Sheet</b><span>One printable page for today and this week. Also free on the quiz result page.</span></figcaption>
+        <figcaption><b>Fridge Cheat Sheet</b><span>Stick it on the fridge so the whole household follows the same rhythm without opening an app.</span></figcaption>
       </figure>
       <figure class="peek-item">
         <button type="button" class="peek-btn" data-i="3" aria-label="Zoom: Puppy Rescue Cards cut sheet"><img src="assets/previews/kit-rescue-cards-1-2-thumb.webp" width="560" height="725" loading="lazy" alt="Puppy Rescue Cards cut sheet: two cards with Right Now, Don't, Next Time and Get Help If sections"></button>
@@ -111,8 +170,8 @@
     </div>
 
     <div class="audio-box" id="audioBox">
-      <h3>🎧 7 short audio companions</h3>
-      <p class="small">About 2 minutes each, for when your hands are full. Play the first one right here.</p>
+      <h3>🎧 Too tired to read? Hit play.</h3>
+      <p class="small">7 audio companions, about 2 minutes each. Listen while making coffee or walking your pup. Play the first one right here.</p>
       <ol class="audio-list">
         <li class="sample"><div class="al-row"><span class="n">1</span><span class="t">Welcome. You're Doing Better Than You Think.</span><span class="d">1:56</span><span class="free">Free sample</span></div>
           <div class="player"><audio id="salesAudio" controls preload="none" src="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Your browser can't play audio here.</audio></div></li>
@@ -160,25 +219,31 @@
     <div class="price-box">
       <span class="eyebrow">The complete plan</span>
       <div class="price"><sup>$</sup><span data-price="front" data-price-fmt="num">19</span></div>
-      <p class="small">One-time payment · instant digital access · no subscription</p>
-      <ul class="stack">
-        <li>Quick-Start Guide: your first 24 hours</li>
-        <li>The 21-Day Plan with Track A/B/C age notes</li>
-        <li>The Biting &amp; Nipping Guide</li>
-        <li>The Night &amp; Crate Routine</li>
-        <li>15 "If X, do Y" troubleshooting fixes</li>
-        <li>5 printable trackers</li>
-        <li>7 short audio lessons</li>
+      <p class="small">One-time payment · instant digital access · zero subscriptions</p>
+      <p class="stack-title">Everything in the <span data-price="front">$19</span> kit</p>
+      <p class="small stack-sub">5 focused PDFs + 7 MP3 audios + US Letter &amp; A4 printable formats</p>
+      <ul class="vstack">
+        <li><span class="vs-ico" aria-hidden="true">🚀</span><div><b>Quick-Start Guide</b><span>Your first 24 hours, day-one checklist and "when to call your vet." <i>PDF 1 of 5</i></span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">📅</span><div><b>The 21-Day Puppy Plan</b><span>One short page a day, with Track A/B/C notes for your puppy's age. <i>PDF 2 of 5</i></span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">🖨️</span><div><b>Printable Trackers + filled sample (Pip)</b><span>5 trackers. Just quick checkmarks. <i>PDF 3 of 5</i></span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">🛠️</span><div><b>Quick Guides: Biting · Night &amp; Crate · Troubleshooting</b><span>Biting &amp; Nipping Guide, Night &amp; Crate Routine, 15 "If X, do Y" fixes. <i>PDF 4 of 5</i></span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">🧊</span><div><b>Fridge Cheat Sheet</b><span>One page the whole household can follow. <i>PDF 5 of 5</i></span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">🎧</span><div><b>7 audio companions (MP3)</b><span>About 2 minutes each, for when you're too tired to read. Audio scripts PDF included.</span></div></li>
+        <li><span class="vs-ico" aria-hidden="true">📄</span><div><b>US Letter &amp; A4 printable formats</b><span>Every PDF is included in both sizes, so it prints right wherever you are.</span></div></li>
       </ul>
       <div class="fit" aria-label="Where $19 fits">
         <p class="fit-title">Where <span data-price="front">$19</span> fits</p>
-        <div class="fit-row"><b>Puppy classes &amp; private trainers:</b> great for hands-on help, and usually a much bigger investment.</div>
-        <div class="fit-row"><b>Free videos &amp; forums:</b> free, but endless, and they often contradict each other.</div>
-        <div class="fit-row"><b>The 21-Day Puppy Plan:</b> <span data-price="front">$19</span> once, a clear order of steps you can start today.</div>
+        <div class="compare">
+          <div class="cmp-col"><span class="cmp-what">1 private trainer session</span><span class="cmp-price">$80&ndash;$150</span><span class="cmp-note">per session</span></div>
+          <div class="cmp-col"><span class="cmp-what">Monthly puppy apps</span><span class="cmp-price">$15&ndash;$30<small>/mo</small></span><span class="cmp-note">recurring subscription</span></div>
+          <div class="cmp-col best"><span class="cmp-flag">Lantern Pup</span><span class="cmp-price"><span data-price="front">$19</span></span><span class="cmp-note"><b>one-time payment</b><br>zero subscriptions</span></div>
+        </div>
+        <p class="small cmp-foot">Typical US prices; they vary by city and app. Hands-on trainers are great for what a plan can't do, and this plays nicely with a class later.</p>
       </div>
       <p class="small" style="margin-bottom:14px">This plan doesn't replace a trainer or your vet. It's a clear, affordable place to start, and it plays nicely with a puppy class later.</p>
       <a class="btn cta" id="ctaMain" href="#">Get the plan (<span data-price="front">$19</span>)</a>
-      <p class="small" style="margin-top:12px">🔒 Secure checkout via Hotmart · 30-day money-back guarantee</p>
+      <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
+      <p class="small" style="margin-top:8px">🔒 Secure checkout via Hotmart</p>
     </div>
 
     <!-- ORDER BUMP PREVIEW (copy tailored to the quiz struggle by sales.js) -->
@@ -188,6 +253,7 @@
         <button type="button" class="bump-thumb" id="bumpThumb" aria-label="Zoom: Puppy Rescue Cards page"><img id="bumpImg" src="assets/previews/kit-rescue-cards-1-2-thumb.webp" width="560" height="725" loading="lazy" alt="Puppy Rescue Cards cut sheet"></button>
         <div>
           <h3>Puppy Rescue Cards (<span data-price="bump">$9</span>)</h3>
+          <p class="bump-tired">For the 3 AM moments when you're too tired to think straight: grab the card, follow the steps.</p>
           <p class="bump-hook" id="bumpHook" hidden></p>
           <p class="small" id="bumpText" style="font-size:.93rem">20 printable cards for the "help, RIGHT NOW" moments: a biting spree, an accident on the rug, 3 a.m. crying, a stolen sock, a growl, a puppy who ate something they shouldn't. Each card shows what to do in the next 60 seconds, the reaction that usually makes it worse, and when to call your vet.</p>
           <p class="small" style="font-size:.88rem;margin-top:8px">You'll see it as a checkbox at checkout, so there's no need to decide now.</p>
@@ -258,8 +324,9 @@
 <section class="tint center">
   <div class="wrap">
     <h2>Your puppy doesn't need a perfect owner. Just a clear next step.</h2>
-    <p class="lead">One clear step a day. <span data-price="front">$19</span> one-time. 30-day money-back guarantee.</p>
+    <p class="lead">One short page a day. 10 minutes. <span data-price="front">$19</span> one-time.</p>
     <div style="margin-top:20px"><a class="btn cta" href="#price">Start Day 1 today (<span data-price="front">$19</span>)</a></div>
+    <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
   </div>
 </section>
 
@@ -271,7 +338,7 @@
   </div>
 </footer>
 
-<div class="sticky" id="sticky"><div class="p"><span data-price="front">$19</span><div class="small" style="font-weight:400">one-time</div></div><a class="btn cta" href="#">Get the plan</a></div>
+<div class="sticky" id="sticky"><div class="p"><span data-price="front">$19</span><div class="small" style="font-weight:400">one-time · no subscription</div></div><a class="btn cta" href="#">Get the plan</a></div>
 
 
 <!-- LIGHTBOX -->
