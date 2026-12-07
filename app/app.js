@@ -33,9 +33,13 @@
     (/Snapchat/i.test(UA) && "Snapchat") || (/Pinterest/i.test(UA) && "Pinterest") || (/LinkedInApp/i.test(UA) && "LinkedIn") || (/Twitter/i.test(UA) && "X") || (/MicroMessenger/i.test(UA) && "WeChat") ||
     (/\bLine\//i.test(UA) && "LINE") || (isAndroid && /; wv\)/.test(UA) && "this app") || (isIOS && !/Safari/.test(UA) && "this app") || "";
   var iosOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(UA);
+  /* iPhone, not the real Safari app (in-app browsers, Safari view, Chrome...): Add to Home Screen is missing or unreliable there */
+  var needsSafari = isIOS && !isStandaloneNow() && (!!inAppName || iosOtherBrowser || typeof navigator.standalone === "undefined");
+  var inAppBanner = needsSafari || (isAndroid && !!inAppName);
+  function isStandaloneNow() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
   function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
   var deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; if (cur === "install") render(); });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; if (cur === "install") render(); else updateBars(); });
   window.addEventListener("appinstalled", function () { deferredPrompt = null; toast("Installed! Find Lantern Pup on your Home screen."); });
 
   /* ---------- content tables ---------- */
@@ -125,6 +129,56 @@
   function focusDays() { var f = S.plan && FOCUS[S.plan.problem]; return f ? f.days : []; }
   function daysLeft() { var used = Math.floor((Date.now() - S.firstOpen) / 86400000); return Math.max(0, C.ASK_HANNAH_DAYS - used); }
 
+  /* Link that rebuilds this plan anywhere (works in Safari, another phone, a computer) */
+  function magicLink() {
+    var base = location.origin + location.pathname, p = S.plan; if (!p) return base;
+    var q = new URLSearchParams(); if (p.name) q.set("name", p.name); q.set("age", p.age); q.set("struggle", p.problem); if (p.time) q.set("time", p.time);
+    return base + "?" + q.toString();
+  }
+  function copyText(txt, okMsg) {
+    var done = function () { toast(okMsg || "Link copied"); };
+    function fallback() {
+      try { var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); var ok = document.execCommand("copy"); ta.remove(); if (ok) return done(); } catch (e) {}
+      window.prompt("Copy this link:", txt);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  }
+  function installTrigger() { return !!(S.watched["lesson-1"] || S.done[1] || (S.checks[1] && S.checks[1].some(Boolean))); }
+  function updateBars() {
+    var ib = $("#inappBar"), nb = $("#instBar"); if (!ib || !nb) return;
+    var standalone = isStandalone(), route = cur;
+    var showIn = inAppBanner && !standalone && !(S.inappOff && Date.now() - S.inappOff < 3 * 86400000);
+    ib.hidden = !showIn;
+    if (showIn) ib.innerHTML = '<div class="tx"><b>\ud83d\udcf2 To install, open this in ' + (isIOS ? "Safari" : "Chrome") + '</b><span>' +
+      (isIOS ? 'Tap <b>\u2022\u2022\u2022</b> or <b>Share</b>, then <b>\u201cOpen in Safari\u201d</b>.' : 'Tap <b>\u22ee</b>, then <b>\u201cOpen in Chrome\u201d</b>.') +
+      '</span></div><div class="bb"><button type="button" data-act="copy">Copy link</button><button type="button" data-act="how">How?</button><button type="button" class="x" data-act="x" aria-label="Dismiss">\u2715</button></div>';
+    var showNudge = !standalone && !inAppBanner && !S.nudgeOff && installTrigger() && route !== "install" && route !== "setup" && route !== "watch";
+    nb.hidden = !showNudge;
+    if (showNudge) nb.innerHTML = '<div class="tx"><b>\ud83d\udcf2 Add this app to your Home Screen</b><span>One tap to open, full screen, works offline.</span></div><div class="bb">' +
+      (deferredPrompt ? '<button type="button" class="go" data-act="install">Install</button>' : '<button type="button" class="go" data-act="how">Show me how</button>') + '<button type="button" data-act="later">Not now</button></div>';
+    document.body.classList.toggle("hasNudge", showNudge);
+  }
+  function barClick(e) {
+    var b = e.target.closest && e.target.closest("[data-act]"); if (!b) return; var a = b.dataset.act;
+    if (a === "copy") copyText(magicLink(), isIOS ? "Link copied. Paste it in Safari." : "Link copied. Paste it in Chrome.");
+    else if (a === "how") go("#/install");
+    else if (a === "x") { S.inappOff = Date.now(); save(); updateBars(); }
+    else if (a === "later") { S.nudgeOff = 1; save(); updateBars(); }
+    else if (a === "install" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function () { deferredPrompt = null; updateBars(); }); }
+  }
+
+  /* Animated 3-tap demo (pure HTML/CSS, no video): Share -> Add to Home Screen -> Add */
+  function installDemo() {
+    var shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6.5A1.500 1.500 0 005 11.500v8A1.500 1.500 0 006.500 21h11a1.500 1.500 0 001.500-1.500v-8A1.500 1.500 0 0017.500 10H16"/><path d="M12 15V3M8 6.500L12 3l4 3.500"/></svg>';
+    var page = '<div class="dm-page"><div class="dm-h">\ud83d\udc3e Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div>';
+    return '<div class="dm" role="img" aria-label="Animation of the three taps: Share, then Add to Home Screen, then Add"><div class="dm-phone">' +
+      '<div class="dm-scene dm-a">' + page + '<div class="dm-bar"><i>\u2039</i><i>\u203a</i><span class="dm-url">lanternpup.com</span><b class="dm-share">' + shareSvg + '</b><i>\u2022\u2022\u2022</i></div><span class="dm-tap t1"></span></div>' +
+      '<div class="dm-scene dm-b">' + page + '<div class="dm-dim"></div><div class="dm-sheet"><div class="dm-grab"></div><div class="dm-row">Copy <em>\u29c9</em></div><div class="dm-row">Add to Bookmarks <em>\ud83d\udd16</em></div><div class="dm-row hl">Add to Home Screen <em>\u2795</em></div><div class="dm-row">Find on Page <em>\ud83d\udd0d</em></div></div><span class="dm-tap t2"></span></div>' +
+      '<div class="dm-scene dm-c">' + page + '<div class="dm-dim hard"></div><div class="dm-dlg"><div class="dm-dtop"><span>Cancel</span><b>Add to Home Screen</b><span class="dm-addb">Add</span></div><div class="dm-dbody"><img src="icons/icon-192.png" alt="" width="46" height="46"><div><small>Name</small><div class="dm-name">Lantern Pup</div></div></div></div><span class="dm-tap t3"></span></div>' +
+      '<div class="dm-scene dm-d"><div class="dm-home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="dm-app"><img src="icons/icon-192.png" alt="" width="48" height="48"><small>Lantern Pup</small></div></div><div class="dm-done">\u2705 Done!</div></div>' +
+      '</div><ol class="dm-chips"><li><b>1</b> Share</li><li><b>2</b> Add to Home Screen</li><li><b>3</b> Add</li></ol></div>';
+  }
+
   /* ---------- icons ---------- */
   var IC = {
     share: '<svg viewBox="0 0 36 36" fill="none" stroke="#1f9d8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15H9.5A1.5 1.5 0 008 16.5v13A1.5 1.5 0 009.5 31h17a1.5 1.5 0 001.5-1.5v-13a1.5 1.5 0 00-1.5-1.5H24"/><path d="M18 22V5M12.5 10.5L18 5l5.500 5.500"/></svg>',
@@ -170,14 +224,15 @@
   }
   function bindDay(n) {
     $$("#checks input").forEach(function (el) {
-      el.addEventListener("change", function () { var a = S.checks[n] || []; a[+el.dataset.i] = el.checked; S.checks[n] = a; save(); if (el.checked) activity(); });
+      el.addEventListener("change", function () { var a = S.checks[n] || []; a[+el.dataset.i] = el.checked; S.checks[n] = a; save(); if (el.checked) { activity(); updateBars(); } });
     });
     var db = $("#doneBtn"); if (db) db.addEventListener("click", function () {
       S.done[n] = Date.now(); if (S.current === n) S.current = Math.min(21, n + 1); activity(); save();
       toast(n === 21 ? "21 days complete! \ud83c\udf89" : "Day " + n + " complete \ud83c\udf89"); render();
       window.scrollTo(0, 0);
     });
-    $("#repBtn").addEventListener("click", function () {
+    var sb = $("#startBtn"); if (sb) sb.addEventListener("click", function () { $("#exBody").hidden = false; sb.hidden = true; var d2 = $("#doneBtn"); if (d2) d2.hidden = false; $("#exBody").scrollIntoView({ block: "start" }); window.scrollBy(0, -70); });
+    var rb = $("#repBtn"); if (rb) rb.addEventListener("click", function () {
       delete S.done[n]; S.checks[n] = []; S.repeats[n] = (S.repeats[n] || 0) + 1; S.current = n; activity(); save();
       toast("Repeating Day " + n + ". No rush."); render(); window.scrollTo(0, 0);
     });
@@ -185,22 +240,42 @@
 
   VIEWS.today = function () {
     var p = S.plan, n = S.current || 1, f = FOCUS[p.problem], pr = probObj(p.problem), a = ageObj(p.age), tk = TRACKS[a.tr];
+    var d = dayData(n), done = !!S.done[n], ch = S.checks[n] || [], L = DAY2LESSON[n], les = LESSONS[L - 1], tkk = track(), trNote = d.tracks[tkk] || "";
     var pct = Math.round(nDone() / 21 * 100), circ = 2 * Math.PI * 32;
-    var h = '<div class="hello"><div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#f3e6d4" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="#ff7a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"/></svg><b>' + nDone() + '<small style="font-size:.6rem;font-weight:700;color:#6b6877">/21</small></b></div><div><h1>' + esc(p.name ? "Hi, " + p.name + "\u2019s human!" : "Hi there!") + "</h1><p>" + (nDone() >= 21 ? "All 21 days done. Amazing." : "Day " + n + " of 21 is ready. No deadlines.") + "</p></div></div>";
-    h += '<div class="stats"><div class="stat"><b>' + nDone() + "</b><span>days done</span></div><div class=\"stat\"><b>" + streak() + "</b><span>day streak</span></div><div class=\"stat\"><b>" + Object.keys(S.repeats).reduce(function (t, k) { return t + S.repeats[k]; }, 0) + "</b><span>repeats</span></div></div>";
-    if (!isStandalone() && !S.nudgeOff) h += '<div class="card sun"><b>\ud83d\udcf2 Put this app on your Home Screen</b><p class="small">One tap to open, full screen, works offline for your plan.</p><a class="btn teal mt" href="#/install" style="font-size:.95rem;padding:11px">Show me how</a><button class="linkbtn" id="nudgeOff" type="button">Not now</button></div>';
-    h += '<div class="card tint"><span class="pill">\u2605 Your plan</span><h2 style="margin-top:8px">' + esc(pr.short) + " \u00b7 " + esc(tk.name.split(" \u00b7 ")[0]) + "</h2><p>" + esc(f.text) + '</p><div class="chips">';
-    f.days.forEach(function (d) { h += '<a class="chip" href="#/day/' + d + '">\u2605 Day ' + d + "</a>"; });
+    var h = '<div class="hello"><div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#f3e6d4" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="#ff7a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"/></svg><b>' + nDone() + '<small style="font-size:.6rem;font-weight:700;color:#6b6877">/21</small></b></div><div><h1>' + esc(p.name ? "Hi, " + p.name + "\u2019s human!" : "Hi there!") + "</h1><p>" + (nDone() >= 21 ? "All 21 days done. Amazing." : "Day " + n + " of 21. No deadlines.") + "</p></div></div>";
+    /* the one thing to do */
+    h += '<div class="card donow"><span class="pill brand">' + (done ? "Today is done" : "Do this now") + '</span><div class="dayhead mt"><div class="daybadge' + (done ? " done" : "") + '"><div><small>Day</small><b>' + n + '</b></div></div><div><h2 style="margin:0">' + esc(d.title) + "</h2></div></div>";
+    if (S.repeats[n]) h += '<p class="small" style="margin-top:8px">You\u2019ve repeated this day ' + S.repeats[n] + "\u00d7. Repeating is how it sticks.</p>";
+    h += '<p class="goal">\ud83c\udfaf ' + esc(d.goal) + "</p>";
+    h += '<h3 class="exh">\ud83d\udc15 ' + esc(d.exerciseTitle) + '</h3><p class="small">Short sessions, about ' + esc(tk.sess) + " each.</p>";
+    if (!done) {
+      h += '<div id="exBody" hidden><div class="rich">' + d.exercise + "</div>" + (trNote ? '<div class="track"><b>' + (p.age === "adult" ? "Track C pace" : esc(tk.name.split(" \u00b7 ")[0])) + ":</b> " + trNote + "</div>" : "") + "</div>";
+      h += '<button class="btn mt" id="startBtn" type="button">\u25b6 Start Day ' + n + '</button><button class="btn mt" id="doneBtn" type="button" hidden>I did it: mark Day ' + n + " complete \u2713</button>";
+    } else {
+      h += '<div class="card tint" style="margin:12px 0 0;box-shadow:none"><b>Day ' + n + ' is done. Nice work!</b><p class="small">' + (n < 21 ? "Ready when you are, no rush." : "You finished the whole plan.") + "</p></div>" + (n < 21 ? '<a class="btn mt" href="#/day/' + (n + 1) + '">Go to Day ' + (n + 1) + " \u2192</a>" : '<a class="btn mt" href="#/certificate">\ud83c\udf89 Get the certificate</a>');
+    }
+    if (les.file) h += '<a class="btn ghost mt" href="#/watch/lesson-' + L + '">\u25b6 Watch Lesson ' + L + ": " + esc(les.t) + "</a>";
+    h += "</div>";
+    h += '<div class="card rose slim"><b>\ud83c\udd98 Something happening right now?</b>' + sosBar() + "</div>";
+    /* everything else, folded away */
+    h += '<h2 class="mt2 more-h">More for today</h2>';
+    h += "<details><summary>\u23f1\ufe0f 2-minute routine: " + esc(d.routineTitle) + '</summary><div class="rich">' + d.routine + "</div></details>";
+    h += '<details><summary>\u26a0\ufe0f Mistake to skip</summary><div class="rich">' + d.mistake + "</div></details>";
+    h += "<details><summary>\u2705 " + esc(d.checkinTitle === "Quick check-in" ? "Quick check-in" : "Check-in: " + d.checkinTitle) + '</summary><div class="rich"><ul class="checks" id="checks">';
+    d.checkin.forEach(function (c, i) { h += '<li><label><input type="checkbox" data-i="' + i + '"' + (ch[i] ? " checked" : "") + '><span class="box">' + IC.check + "</span><span>" + c + "</span></label></li>"; });
+    h += "</ul>" + (d.checkinNote || "") + "</div></details>";
+    if (d.next) h += "<details><summary>\ud83c\udf1f What\u2019s next?</summary><div class=\"rich\">" + d.next + "</div></details>";
+    h += "<details><summary>\u2605 Your plan: " + esc(pr.short) + " \u00b7 " + esc(tk.name.split(" \u00b7 ")[0]) + '</summary><div class="rich"><p>' + esc(f.text) + '</p><div class="chips">';
+    f.days.forEach(function (dd) { h += '<a class="chip" href="#/day/' + dd + '">\u2605 Day ' + dd + "</a>"; });
     h += '<a class="chip" href="#/guide/' + f.guide + '">\ud83d\udcd8 ' + esc(guideById(f.guide).title) + "</a>";
     h += '<a class="chip" href="#/watch/lesson-' + f.lesson + '">\u25b6 Lesson ' + f.lesson + (LESSONS[f.lesson - 1].file ? "" : " (soon)") + "</a>";
     if (f.sos) h += '<a class="chip" href="#/sos">\ud83c\udd98 SOS help</a>';
-    h += '</div><details><summary>' + esc(tk.name) + "</summary><div class=\"rich\"><p><b>Big picture:</b> " + esc(tk.pic) + "</p><p><b>Session length:</b> " + esc(tk.sess) + "</p><p><b>Focus:</b> " + esc(tk.focus) + "</p><p><b>Watch for:</b> " + esc(tk.watch) + "</p>" + (p.age === "adult" ? "<p class=\"small\" style=\"margin-top:8px\">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>" : "") + "</div></details>";
-    if (p.time && TIMES[p.time]) h += '<p class="small mt">' + TIMES[p.time][0] + " You picked your " + TIMES[p.time][1] + ". " + TIMES[p.time][2] + "</p>";
-    h += "</div>";
-    h += '<div class="card rose"><b>\ud83c\udd98 Something happening right now?</b>' + sosBar() + "</div>";
-    h += '<h2 class="mt2" style="margin-bottom:0">Today\u2019s card</h2>' + dayCard(n, true);
-    h += '<p class="center mt"><a class="linkbtn" href="#/days">See all 21 days</a></p>';
-    return { title: "Lantern Pup", tab: "today", html: h, after: function () { bindDay(n); var nb = $("#nudgeOff"); if (nb) nb.onclick = function () { S.nudgeOff = 1; save(); render(); }; } };
+    h += "</div><p class=\"mt\"><b>" + esc(tk.name) + ":</b> " + esc(tk.pic) + " Sessions: " + esc(tk.sess) + ". Watch for: " + esc(tk.watch) + ".</p>" + (p.age === "adult" ? "<p class=\"small\" style=\"margin-top:8px\">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>" : "") +
+      (p.time && TIMES[p.time] ? '<p class="small mt">' + TIMES[p.time][0] + " You picked your " + TIMES[p.time][1] + ". " + TIMES[p.time][2] + "</p>" : "") + "</div></details>";
+    h += '<details><summary>\ud83d\udcca My progress</summary><div class="rich"><div class="stats"><div class="stat"><b>' + nDone() + "</b><span>days done</span></div><div class=\"stat\"><b>" + streak() + "</b><span>day streak</span></div><div class=\"stat\"><b>" + Object.keys(S.repeats).reduce(function (t, k) { return t + S.repeats[k]; }, 0) + "</b><span>repeats</span></div></div></div></details>";
+    h += '<p class="small center mt2">Every puppy learns at their own pace. Repeat a day if it doesn\u2019t click.</p>';
+    h += '<p class="center"><a class="linkbtn" href="#/days">See all 21 days</a>' + '<button class="linkbtn" id="repBtn" type="button">\u21bb Repeat this day</button></p>';
+    return { title: "Lantern Pup", tab: "today", html: h, after: function () { bindDay(n); } };
   };
   function sosBar() {
     var h = '<div class="sosbar">';
@@ -262,7 +337,8 @@
       h += '<div class="card"><h3>Practice what you watched</h3><div class="chips">' + ds.map(function (d) { return '<a class="chip" href="#/day/' + d + '">Day ' + d + "</a>"; }).join("") + "</div></div>";
       var nx = LESSONS[it.n]; if (nx) h += '<a class="btn ghost mt" href="#/watch/lesson-' + nx.n + '">Next: Lesson ' + nx.n + (nx.file ? "" : " (coming soon)") + " \u2192</a>";
     } else h += '<p class="small mt">Every dog is different. If something feels off with your dog\u2019s health, call your vet.</p>';
-    return { title: kind === "lesson" ? "Lesson " + it.n : "SOS help", tab: "lessons", back: "#/lessons", html: h, after: function () { var v = $("#vid"); if (v) v.addEventListener("ended", function () { S.watched[id] = 1; save(); toast("Lesson watched \u2713"); }); } };
+    return { title: kind === "lesson" ? "Lesson " + it.n : "SOS help", tab: "lessons", back: "#/lessons", html: h, after: function () { var v = $("#vid"); if (v) { var mark = function () { if (S.watched[id]) return; S.watched[id] = 1; save(); toast("Lesson watched \u2713"); updateBars(); };
+      v.addEventListener("ended", mark); v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime / v.duration > 0.9) mark(); }); } } };
   };
 
   VIEWS.products = function (cat) {
@@ -420,7 +496,7 @@
       it("#/family", "\ud83d\udc6a", "Family bonus", "House rules sheet") +
       it("#/guides", "\ud83d\udcd8", "Quick guides", "Biting, night and crate, 15 common problems") +
       it("#/certificate", "\ud83c\udf93", "Certificate", S.done[21] ? "Ready. Make yours" : "Unlocks when Day 21 is done") +
-      it("#/install", "\ud83d\udcf2", inst ? "Installed on this device \u2713" : "Add to Home Screen", inst ? "You\u2019re using the app" : "Step-by-step help") +
+      it("#/install", "\ud83d\udcf2", inst ? "Installed on this device \u2713" : "Install on your phone", inst ? "You\u2019re using the app" : "Add to Home Screen \u00b7 10 seconds, no App Store") +
       "</ul>" +
       '<div class="card"><h3>My plan</h3><p>' + esc(p.name || "Your dog") + " \u00b7 " + esc(a.t) + " \u00b7 " + esc(pr.short) + '</p><a class="btn ghost mt" href="#/setup">Change my plan</a><p class="small mt">Plan code: <span class="code">' + esc(planCode()) + '</span></p></div>' +
       '<div class="card"><h3>Reset</h3><p class="small">Clears your check-offs and streak on this phone. Your plan stays.</p><button class="btn ghost mt" id="reset" type="button">Reset my progress</button></div>' +
@@ -455,27 +531,28 @@
   function step(n, ico, txt, sm) { return '<li class="step"><span class="n">' + n + '</span><span class="ico">' + ico + "</span><p>" + txt + (sm ? "<small>" + sm + "</small>" : "") + "</p></li>"; }
   var installTab = null;
   VIEWS.install = function () {
-    var inst = isStandalone(), os = installTab || (isAndroid ? "android" : "ios"), first = !S.installSeen;
+    var inst = isStandalone(), os = installTab || (isAndroid ? "android" : "ios"), back = S.plan ? "#/more" : "#/setup";
     var h = '<div class="center">' + PAW + "</div>";
     if (inst) {
       h += '<div class="card tint center"><div class="bigok">\u2705</div><h1>You\u2019re all set!</h1><p>Lantern Pup is installed on this device. Open it from your Home Screen any time.</p></div><a class="btn mt" href="#/today">Continue \u2192</a>';
-      S.installSeen = true; save();
-      return { title: "Add to Home Screen", tab: "more", back: "#/more", noTabs: false, html: h };
+      return { title: "Install", tab: S.plan ? "more" : null, noTabs: !S.plan, back: back, html: h };
     }
-    h += '<h1 class="center">Put Lantern Pup on your Home Screen</h1><p class="center small" style="margin-top:6px">It opens like a real app: one tap, full screen, and your plan works offline. No App Store needed.</p>';
-    if (inAppName) {
-      var m = inAppName === "this app" ? "this app\u2019s browser" : inAppName + "\u2019s browser";
-      h += '<div class="card rose"><h2>\u26a0\ufe0f First, open this page in ' + (isIOS ? "Safari" : "Chrome") + '</h2><p>You\u2019re inside ' + esc(m) + ', which can\u2019t add apps to your Home Screen.</p><ul class="steps">' +
-        (isIOS ? step(1, IC.dotsH + "", "Tap the <b>\u2022\u2022\u2022</b> menu, or the <b>compass</b> icon at the bottom right", "") + step(2, IC.compass, "Choose <b>Open in Safari</b>", "") :
+    h += '<h1 class="center">Put Lantern Pup on your Home Screen</h1><p class="center small" style="margin-top:6px">Optional, and takes about 10 seconds. It opens like a real app: one tap, full screen, and your plan works offline. No App Store needed. You can also keep using it right here in the browser.</p>';
+    if (inAppBanner) {
+      var m = inAppName === "this app" ? "this app\u2019s browser" : inAppName ? inAppName + "\u2019s browser" : (isIOS ? "a browser that" : "a browser that");
+      h += '<div class="card rose"><h2>\u26a0\ufe0f First, open this page in ' + (isIOS ? "Safari" : "Chrome") + '</h2><p>' + (inAppName ? "You\u2019re inside " + esc(m) + ", which" : "This browser") + " can\u2019t reliably add apps to your Home Screen.</p><ul class=\"steps\">" +
+        (isIOS ? step(1, IC.dotsH, "Tap <b>\u2022\u2022\u2022</b> or <b>Share</b> (or the <b>compass</b> icon at the bottom right)", "") + step(2, IC.compass, "Choose <b>Open in Safari</b>", "Your plan comes with you through the link below.") :
           step(1, IC.dots, "Tap the <b>\u22ee</b> menu at the top right", "") + step(2, IC.compass, "Choose <b>Open in Chrome</b> (or <b>Open in browser</b>)", "")) +
-        '</ul><button class="btn ghost mt" id="copyLink" type="button">Copy the link instead</button></div>';
+        '</ul><button class="btn ghost mt" id="copyLink" type="button">Copy the link, then paste it in ' + (isIOS ? "Safari" : "Chrome") + "</button></div>";
     }
     h += '<div class="seg" role="tablist"><button type="button" role="tab" data-os="ios" aria-selected="' + (os === "ios") + '">iPhone</button><button type="button" role="tab" data-os="android" aria-selected="' + (os === "android") + '">Android</button></div>';
     if (os === "ios") {
-      h += '<ol class="steps">' + step(1, IC.share, "Tap the <b>Share</b> button in Safari", "The square with an arrow, at the bottom. Don\u2019t see it? Tap <b>\u2022\u2022\u2022</b> first.") +
+      h += installDemo();
+      h += '<ol class="steps">' + step(1, IC.share, "Tap the <b>Share</b> button in Safari", "The square with an arrow. Don\u2019t see it? Tap <b>\u2022\u2022\u2022</b> first.") +
         step(2, IC.plus, "Scroll down and tap <b>Add to Home Screen</b>", "You may need to scroll the menu.") +
         step(3, IC.add, "Tap <b>Add</b> at the top right", "If you see \u201cOpen as Web App\u201d, leave it on.") +
         step(4, IC.home, "Open <b>Lantern Pup</b> from your Home Screen", "Look for the little puppy icon.") + "</ol>";
+      h += '<div class="card sun"><h3>\ud83e\udded No \u201cAdd to Home Screen\u201d in the menu?</h3><p class="small">If the Share menu shows <b>\u201cOpen in Safari\u201d</b> and not \u201cAdd to Home Screen\u201d, you\u2019re in a built-in browser (an app, an email, a chat or a Safari view). Tap <b>Open in Safari</b> first, then do the steps again. Or copy the link and paste it into Safari.</p><button class="btn ghost mt" id="copyLink2" type="button">Copy link for Safari</button></div>';
       if (iosOtherBrowser) h += '<p class="small center mt">You\u2019re using another browser on iPhone. <b>Safari</b> works most reliably for this.</p>';
     } else {
       if (deferredPrompt) h += '<button class="btn mt" id="installNow" type="button">\ud83d\udcf2 Install the app</button><p class="small center mt">or follow the steps below</p>';
@@ -484,13 +561,12 @@
         step(3, IC.home, "Open <b>Lantern Pup</b> from your Home screen", "Samsung Internet: tap the \u2261 menu, then <b>Add page to</b> \u2192 <b>Home screen</b>.") + "</ol>";
     }
     if (!isIOS && !isAndroid && !inAppName) h += '<p class="small center mt">On a computer? Open this page on your phone for the best experience.</p>';
-    if (S.plan) h += '<div class="card"><h3>Your plan code</h3><p class="small">After installing, the app opens fresh. Tap \u201cI have a plan code\u201d and paste this to skip setup.</p><p class="mt"><span class="code">' + esc(planCode()) + '</span></p></div>';
-    h += '<div class="mt2">' + (S.plan ? '<a class="btn ghost" href="#/today" id="skipInst">' + (first ? "I\u2019ll do this later, continue in the browser" : "Back to the app") + "</a>" : '<a class="btn ghost" href="#/setup" id="skipInst">I\u2019ll do this later, continue</a>') + "</div>";
-    return { title: "Add to Home Screen", tab: first ? null : "more", back: first ? null : "#/more", noTabs: first, html: h, after: function () {
+    if (S.plan) h += '<div class="card"><h3>Your plan code</h3><p class="small">The Home Screen app starts fresh on iPhone. Tap \u201cI have a plan code\u201d there and paste this to skip setup.</p><p class="mt"><span class="code">' + esc(planCode()) + '</span></p></div>';
+    h += '<div class="mt2"><a class="btn ghost" href="' + (S.plan ? "#/today" : "#/setup") + '">' + (S.plan ? "Back to the app" : "Continue in the browser") + "</a></div>";
+    return { title: "Add to Home Screen", tab: S.plan ? "more" : null, back: back, noTabs: !S.plan, html: h, after: function () {
       $$(".seg button").forEach(function (b) { b.addEventListener("click", function () { installTab = b.dataset.os; render(); }); });
       var ni = $("#installNow"); if (ni) ni.addEventListener("click", function () { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function () { deferredPrompt = null; render(); }); });
-      var cl = $("#copyLink"); if (cl) cl.addEventListener("click", function () { var u = location.origin + location.pathname; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Link copied. Paste it in Safari."); }, function () { window.prompt("Copy this link:", u); }); });
-      var sk = $("#skipInst"); if (sk) sk.addEventListener("click", function (e) { e.preventDefault(); S.installSeen = true; save(); go(S.plan ? "#/today" : "#/setup"); });
+      ["#copyLink", "#copyLink2"].forEach(function (id) { var cl = $(id); if (cl) cl.addEventListener("click", function () { copyText(magicLink(), "Link copied. Paste it in " + (isIOS ? "Safari." : "Chrome.")); }); });
     } };
   };
 
@@ -500,9 +576,7 @@
   function render() {
     var r = parse(), name = r[0], arg = r[1];
     if (!VIEWS[name]) name = "today";
-    var standalone = isStandalone();
-    if (!S.plan && name !== "setup" && name !== "install") name = standalone || S.installSeen ? "setup" : "install";
-    else if (S.plan && !standalone && !S.installSeen && name !== "install" && name !== "setup") name = "install";
+    if (!S.plan && name !== "setup" && name !== "install") name = "setup";   /* no install wall: the app works in the browser from the first tap */
     cur = name;
     var v = VIEWS[name](arg); curArgs = [arg];
     var main = $("#view"); main.innerHTML = v.html;
@@ -512,6 +586,7 @@
     $$("#tabs a").forEach(function (a) { a.classList.toggle("on", a.dataset.tab === v.tab); if (a.dataset.tab === v.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#tabs").classList.toggle("hide", !!v.noTabs); document.body.classList.toggle("noTabs", !!v.noTabs);
     if (v.after) v.after();
+    updateBars();
     if (!(name === "products" && arg)) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);
@@ -519,6 +594,7 @@
   /* ---------- boot ---------- */
   importPlan();
   if (S.plan && !location.hash) history.replaceState(null, "", location.pathname + "#/today");
+  var ibEl = $("#inappBar"), nbEl = $("#instBar"); if (ibEl) ibEl.addEventListener("click", barClick); if (nbEl) nbEl.addEventListener("click", barClick);
   render();
   if (window.matchMedia) { var mq = matchMedia("(display-mode: standalone)"); if (mq.addEventListener) mq.addEventListener("change", render); }
   if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });

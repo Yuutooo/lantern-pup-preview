@@ -411,3 +411,19 @@ body.has-sticky{padding-bottom:84px}
   .vsl-frame{width:calc(min(78vh,640px) * 9 / 16)}
   body.has-sticky{padding-bottom:0}
 }
+
+
+/* ===== Inside the app: real screenshots in an iPhone frame (HTML/CSS mockup) ===== */
+#inside-app .phones{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 6px 18px;margin:12px -18px 0;padding-left:18px;padding-right:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#inside-app .phones::-webkit-scrollbar{display:none}
+.phone{flex:none;width:224px;scroll-snap-align:center;text-align:center}
+.phone figcaption{margin-top:14px;font-size:.88rem;color:var(--muted);line-height:1.35}
+.phone figcaption b{display:block;color:var(--ink);font-size:.98rem}
+.iph{position:relative;background:#1c1c22;border-radius:40px;padding:9px;box-shadow:0 22px 44px rgba(60,40,20,.28),inset 0 0 0 2px #3a3a44}
+.iph::before{content:"";position:absolute;left:-3px;top:96px;width:3px;height:30px;background:#2c2c34;border-radius:2px 0 0 2px;box-shadow:0 46px 0 #2c2c34}
+.iph::after{content:"";position:absolute;right:-3px;top:130px;width:3px;height:58px;background:#2c2c34;border-radius:0 2px 2px 0}
+.iph img{width:100%;height:auto;border-radius:32px;display:block;background:#fff}
+.app-pts{list-style:none;display:grid;gap:8px;max-width:520px;margin:12px auto 0}
+.app-pts li{display:flex;gap:10px;align-items:flex-start;font-size:.97rem}
+.app-pts li::before{content:"✓";flex:none;background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;font-size:.8rem;display:grid;place-items:center;font-weight:800;margin-top:2px}
+@media (min-width:900px){#inside-app .phones{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:36px 24px;overflow:visible;margin:12px 0 0;padding:26px 0 8px}.phone{width:240px}}

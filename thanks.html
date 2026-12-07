@@ -1,13 +1,137 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>You're in — Lantern Pup</title><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css"><script src="config.js"></script></head>
-<body><main class="wrap center" style="padding:60px 18px">
-<div style="font-size:4rem">🎉</div><h1>You're in!</h1>
-<p class="lead">Check your email for your access details. Start with the Quick-Start Guide, then Day 1. One clear step a day.</p>
-<p style="margin:24px 0"><a class="btn" id="go" href="#">Open my plan</a></p>
-<p class="small">Questions? Email <a id="mail" data-support href="mailto:support@lanternpup.com">support@lanternpup.com</a></p>
-<p class="small" style="margin-top:20px">General educational information — not veterinary advice.</p>
+<title>You're in! Open your 21-Day Plan: Lantern Pup</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="install-demo.css">
+<style>
+.ty-hero{padding:34px 0 10px}
+.ty-big{font-size:1.25rem;padding:20px 22px;margin-top:18px}
+.ty-sub{color:var(--muted);margin-top:8px}
+.ty-made{display:inline-block;background:var(--teal-l);color:#167a6f;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px;margin-top:12px}
+.ty-pick{margin-top:16px;text-align:left}
+.ty-pick label{display:block;font-weight:700;margin-top:12px}
+.ty-pick input,.ty-pick select{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-top:5px}
+.ty-qr{display:grid;gap:14px;justify-items:center;text-align:center}
+.ty-qr #qr{width:210px;height:210px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.ty-qr #qr svg{width:100%;height:100%}
+.ty-steps{list-style:none;display:grid;gap:10px;margin:16px 0 4px;text-align:left;counter-reset:t}
+.ty-steps li{counter-increment:t;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ty-steps li::before{content:counter(t);flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+.ty-steps small{display:block;color:var(--muted);font-size:.85rem}
+.ty-note{background:#fff3d1;border:1px solid #f6e2a7;border-radius:14px;padding:12px 14px;margin-top:14px;text-align:left;font-size:.93rem}
+.ty-copy{margin-top:12px}
+@media (min-width:760px){.ty-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
+</style>
+<script src="config.js"></script></head>
+<body>
+<header class="top"><div class="wrap"><div class="logo"><span class="dot">🐾</span> <span data-brand>Lantern Pup</span></div><a class="small" id="mailTop" href="#">Need help?</a></div></header>
+
+<main>
+<section class="ty-hero center"><div class="wrap">
+  <div style="font-size:3.4rem" aria-hidden="true">🎉</div>
+  <h1 id="tyTitle">You're in! Your plan is ready.</h1>
+  <p class="lead" id="tyLead">Your 21-Day app is ready to use. It works right in your browser, on iPhone and Android. There's no store download and nothing to install first.</p>
+  <a class="btn ty-big" id="openApp" href="app/">Open my 21-Day Plan</a>
+  <p class="ty-sub small" id="tyHint">One tap, and your plan is built for you.</p>
+  <div id="tyMade" class="ty-made" hidden></div>
+
+  <!-- shown only when we can't find the quiz answers on this device -->
+  <div class="card ty-pick" id="tyPick" hidden>
+    <h3>Tell us about your dog (20 seconds)</h3>
+    <p class="small">We couldn't find your quiz answers on this device. Pick these and the button above builds your plan.</p>
+    <label for="pName">Your dog's name (optional)</label><input id="pName" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="For example, Max">
+    <label for="pAge">How old is your dog?</label>
+    <select id="pAge"><option value="">Choose…</option><option value="8-12w">8–12 weeks</option><option value="12-16w">12–16 weeks</option><option value="16w-6m">16 weeks – 6 months</option><option value="adult">Past the puppy stage (young adult dog, not senior)</option></select>
+    <label for="pStruggle">What's making you the most tired?</label>
+    <select id="pStruggle"><option value="">Choose…</option><option value="potty">Pee and poop in the house</option><option value="biting">Biting &amp; nipping</option><option value="night">Crying at night or in the crate</option><option value="barking">Barking, zoomies &amp; chaos</option></select>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="ty-two">
+    <div class="card ty-qr" id="qrCard">
+      <h3>On a computer? Scan with your phone</h3>
+      <div id="qr" role="img" aria-label="QR code that opens your 21-Day Plan"></div>
+      <p class="small">Point your phone camera at the code. Your plan opens already set up.</p>
+      <button class="btn alt ty-copy" id="copyLink" type="button" style="font-size:1rem;padding:13px 16px">Copy my plan link</button>
+      <p class="small" id="copyOk" role="status" hidden>Link copied. Paste it into your phone's browser.</p>
+    </div>
+    <div class="card center">
+      <h3>Want it on your Home Screen? 3 taps</h3>
+      <p class="small">Optional. Do it after you open the plan.</p>
+      <div class="dm" role="img" aria-label="Animation of the three taps: Share, then Add to Home Screen, then Add"><div class="dm-phone">
+        <div class="dm-scene dm-a"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-bar"><i>‹</i><i>›</i><span class="dm-url">lanternpup.com</span><b class="dm-share"><svg viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6.5A1.5 1.5 0 005 11.5v8A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5v-8A1.5 1.5 0 0017.5 10H16"/><path d="M12 15V3M8 6.5L12 3l4 3.5"/></svg></b><i>•••</i></div><span class="dm-tap t1"></span></div>
+        <div class="dm-scene dm-b"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim"></div><div class="dm-sheet"><div class="dm-grab"></div><div class="dm-row">Copy <em>⧉</em></div><div class="dm-row">Add to Bookmarks <em>🔖</em></div><div class="dm-row hl">Add to Home Screen <em>➕</em></div><div class="dm-row">Find on Page <em>🔍</em></div></div><span class="dm-tap t2"></span></div>
+        <div class="dm-scene dm-c"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim hard"></div><div class="dm-dlg"><div class="dm-dtop"><span>Cancel</span><b>Add to Home Screen</b><span class="dm-addb">Add</span></div><div class="dm-dbody"><img src="app/icons/icon-192.png" alt="" width="46" height="46"><div><small>Name</small><div class="dm-name">Lantern Pup</div></div></div></div><span class="dm-tap t3"></span></div>
+        <div class="dm-scene dm-d"><div class="dm-home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="dm-app"><img src="app/icons/icon-192.png" alt="" width="48" height="48"><small>Lantern Pup</small></div></div><div class="dm-done">✅ Done!</div></div>
+      </div><ol class="dm-chips"><li><b>1</b> Share</li><li><b>2</b> Add to Home Screen</li><li><b>3</b> Add</li></ol></div>
+      <ol class="ty-steps">
+        <li><div><b>Tap Share</b><small>The square with an arrow in Safari. Don't see it? Tap ••• first.</small></div></li>
+        <li><div><b>Tap "Add to Home Screen"</b><small>Scroll the menu if you need to.</small></div></li>
+        <li><div><b>Tap "Add"</b><small>Top right. Now Lantern Pup is on your Home Screen.</small></div></li>
+      </ol>
+      <div class="ty-note"><b>Only see "Open in Safari"?</b> You're in a built-in browser (an email, a chat or another app). Tap <b>Open in Safari</b> first, then do the 3 taps again. On Android, use the ⋮ menu and tap <b>Install app</b>.</div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap center">
+  <h2 style="font-size:1.3rem">Your kit downloads and your email</h2>
+  <p class="small" style="font-size:.98rem">The printable PDFs and audio lessons come in your confirmation email, with the same "Open my 21-Day Plan" button. If you don't see it in a few minutes, check Spam or Promotions.</p>
+  <p style="margin:18px 0 6px"><a class="btn alt" id="members" href="#" style="font-size:1rem">Open my kit downloads</a></p>
+  <p class="small" style="margin-top:14px">Questions? Email <a id="mail" data-support href="mailto:support@lanternpup.com">support@lanternpup.com</a></p>
+  <p class="small" style="margin-top:14px">Works for puppies and young adult dogs (not senior dogs). Every puppy learns at their own pace. General educational information, not veterinary advice.</p>
+</div></section>
 </main>
-<script>document.getElementById("go").href=FUNNEL.MEMBERS_AREA_URL;document.getElementById("mail").textContent=FUNNEL.SUPPORT_EMAIL;document.getElementById("mail").href="mailto:"+FUNNEL.SUPPORT_EMAIL;</script>
+
+<script src="assets/qrcode.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var AGES = { "8-12w": 1, "12-16w": 1, "16w-6m": 1, "adult": 1 }, STR = { potty: 1, biting: 1, night: 1, barking: 1 };
+  var appBase = new URL("app/", location.href).href;
+  var A = null;                                   /* {name, age, struggle, time} */
+  function fromQuiz() {
+    try { var a = PP.load(); if (a && AGES[a.age] && STR[a.struggle]) return { name: PP.getName() || a.name || "", age: a.age, struggle: a.struggle, time: a.time || PP.getTime() || "" }; } catch (e) {}
+    return null;
+  }
+  function link() {
+    if (!A) return appBase;
+    var q = new URLSearchParams(); if (A.name) q.set("name", A.name); q.set("age", A.age); q.set("struggle", A.struggle); if (A.time) q.set("time", A.time);
+    return appBase + "?" + q.toString();
+  }
+  var AGE_T = { "8-12w": "8\u201312 weeks", "12-16w": "12\u201316 weeks", "16w-6m": "16 weeks \u2013 6 months", "adult": "young adult dog" };
+  var STR_T = { potty: "Potty routine", biting: "Biting and nipping", night: "Nights and the crate", barking: "Barking and zoomies" };
+  function drawQR(url) {
+    try { var qr = qrcode(0, "M"); qr.addData(url); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+    catch (e) { $("qr").textContent = url; }
+  }
+  function refresh() {
+    var u = link(); $("openApp").href = u; drawQR(u);
+    if (A) {
+      var n = A.name; $("tyTitle").textContent = n ? "You're in! " + n + "'s plan is ready." : "You're in! Your plan is ready.";
+      $("tyMade").hidden = false; $("tyMade").textContent = "Built from your quiz: " + (n ? n + " \u00b7 " : "") + AGE_T[A.age] + " \u00b7 " + STR_T[A.struggle];
+      $("tyHint").textContent = "One tap, and your plan is already built for you.";
+    } else { $("tyMade").hidden = true; $("tyHint").textContent = "Tap the button, or pick your dog's details below to build the plan in one tap."; }
+  }
+  A = fromQuiz();
+  $("tyPick").hidden = !!A;
+  if (!A) {
+    var upd = function () {
+      var age = $("pAge").value, st = $("pStruggle").value;
+      A = (AGES[age] && STR[st]) ? { name: PP.cleanName($("pName").value), age: age, struggle: st, time: "" } : null; refresh();
+    };
+    ["pName", "pAge", "pStruggle"].forEach(function (id) { $(id).addEventListener("input", upd); $(id).addEventListener("change", upd); });
+  }
+  refresh();
+  $("copyLink").addEventListener("click", function () {
+    var u = link(), ok = function () { $("copyOk").hidden = false; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { window.prompt("Copy this link:", u); });
+    else window.prompt("Copy this link:", u);
+  });
+  $("members").href = FUNNEL.MEMBERS_AREA_URL;
+  $("mail").textContent = FUNNEL.SUPPORT_EMAIL; $("mail").href = "mailto:" + FUNNEL.SUPPORT_EMAIL; $("mailTop").href = "mailto:" + FUNNEL.SUPPORT_EMAIL;
+  if (window.track) track("ThankYouView", { has_quiz: !!A });
+})();
+</script>
 </body></html>

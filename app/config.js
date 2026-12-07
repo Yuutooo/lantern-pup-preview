@@ -1,6 +1,6 @@
 /* Lantern Pup companion app: settings you can change without touching app.js */
 window.LP_CONFIG = {
-  VERSION: "1.0.0-preview",
+  VERSION: "1.1.0-preview",
 
   /* Ask Hannah chat. Leave EMPTY until the chat service is ready: the app then shows a
      "coming online soon" state and makes NO network calls (zero cost).
