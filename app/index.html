@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Pup · The 21-Day Puppy Plan</title>
+<meta name="description" content="Your 21-day companion: today's step, video lessons, SOS help and product picks, all in one place.">
+<meta name="theme-color" content="#fff8ef">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lantern Pup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="fonts/Nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top" id="top">
+  <button class="back" id="backBtn" type="button" aria-label="Back" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div class="brand"><span class="paw" aria-hidden="true">🐾</span><b id="topTitle">Lantern Pup</b></div>
+  <span class="top-r" id="topRight"></span>
+</header>
+
+<main id="view" tabindex="-1"><noscript><p style="padding:24px">This app needs JavaScript. Please turn it on and reload.</p></noscript></main>
+
+<nav class="tabs" id="tabs" aria-label="Main">
+  <a href="#/today" data-tab="today"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg><span>Today</span></a>
+  <a href="#/lessons" data-tab="lessons"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" class="cut"/></svg><span>Lessons</span></a>
+  <a href="#/products" data-tab="products"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 016 0" class="line"/></svg><span>Products</span></a>
+  <a href="#/ask" data-tab="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-8l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg><span>Ask Hannah</span></a>
+  <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg><span>More</span></a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-only" id="certPrint"></div>
+
+<script src="config.js"></script>
+<script src="data/content.js"></script>
+<script src="data/products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
