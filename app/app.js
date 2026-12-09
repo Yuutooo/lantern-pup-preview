@@ -38,8 +38,10 @@
   var inAppBanner = needsSafari || (isAndroid && !!inAppName);
   function isStandaloneNow() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
   function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+  function wantsGuide() { return !isStandalone() && !S.guideOff; }
+  function cleanSearch() { if (location.search && window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.hash); }
   var deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; if (cur === "install") render(); else updateBars(); });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; if (cur === "install" || cur === "start") render(); else updateBars(); });
   window.addEventListener("appinstalled", function () { deferredPrompt = null; toast("Installed! Find Lantern Pup on your Home screen."); });
 
   /* ---------- content tables ---------- */
@@ -113,7 +115,7 @@
       } catch (e) {}
     }
     if (imported) S.imported = true;
-    if (q.toString() && window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+    if (!wantsGuide()) cleanSearch();
     save();
   }
   function track() { var a = S.plan && ageObj(S.plan.age); return a ? a.tr : "C"; }
@@ -147,12 +149,12 @@
   function updateBars() {
     var ib = $("#inappBar"), nb = $("#instBar"); if (!ib || !nb) return;
     var standalone = isStandalone(), route = cur;
-    var showIn = inAppBanner && !standalone && !(S.inappOff && Date.now() - S.inappOff < 3 * 86400000);
+    var showIn = inAppBanner && !standalone && route !== "start" && !(S.inappOff && Date.now() - S.inappOff < 3 * 86400000);
     ib.hidden = !showIn;
     if (showIn) ib.innerHTML = '<div class="tx"><b>\ud83d\udcf2 To install, open this in ' + (isIOS ? "Safari" : "Chrome") + '</b><span>' +
       (isIOS ? 'Tap <b>\u2022\u2022\u2022</b> or <b>Share</b>, then <b>\u201cOpen in Safari\u201d</b>.' : 'Tap <b>\u22ee</b>, then <b>\u201cOpen in Chrome\u201d</b>.') +
       '</span></div><div class="bb"><button type="button" data-act="copy">Copy link</button><button type="button" data-act="how">How?</button><button type="button" class="x" data-act="x" aria-label="Dismiss">\u2715</button></div>';
-    var showNudge = !standalone && !inAppBanner && !S.nudgeOff && installTrigger() && route !== "install" && route !== "setup" && route !== "watch";
+    var showNudge = !standalone && !inAppBanner && !S.nudgeOff && installTrigger() && route !== "install" && route !== "setup" && route !== "watch" && route !== "start";
     nb.hidden = !showNudge;
     if (showNudge) nb.innerHTML = '<div class="tx"><b>\ud83d\udcf2 Add this app to your Home Screen</b><span>One tap to open, full screen, works offline.</span></div><div class="bb">' +
       (deferredPrompt ? '<button type="button" class="go" data-act="install">Install</button>' : '<button type="button" class="go" data-act="how">Show me how</button>') + '<button type="button" data-act="later">Not now</button></div>';
@@ -165,6 +167,10 @@
     else if (a === "x") { S.inappOff = Date.now(); save(); updateBars(); }
     else if (a === "later") { S.nudgeOff = 1; save(); updateBars(); }
     else if (a === "install" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function () { deferredPrompt = null; updateBars(); }); }
+  }
+  function dismissGuide() {
+    S.guideOff = 1; save(); cleanSearch();
+    go(S.plan ? "#/today" : "#/setup");
   }
 
   /* Animated 3-tap demo (pure HTML/CSS, no video): Share -> Add to Home Screen -> Add */
@@ -562,11 +568,62 @@
     }
     if (!isIOS && !isAndroid && !inAppName) h += '<p class="small center mt">On a computer? Open this page on your phone for the best experience.</p>';
     if (S.plan) h += '<div class="card"><h3>Your plan code</h3><p class="small">The Home Screen app starts fresh on iPhone. Tap \u201cI have a plan code\u201d there and paste this to skip setup.</p><p class="mt"><span class="code">' + esc(planCode()) + '</span></p></div>';
-    h += '<div class="mt2"><a class="btn ghost" href="' + (S.plan ? "#/today" : "#/setup") + '">' + (S.plan ? "Back to the app" : "Continue in the browser") + "</a></div>";
+    var contLabel = S.guideOff ? (S.plan ? "Back to the app" : "Continue in the browser") : "Continue in browser for now";
+    h += '<div class="mt2"><button type="button" class="' + (S.guideOff ? "btn ghost" : "linkbtn continue-web") + '" id="continueBrowser">' + contLabel + "</button></div>";
     return { title: "Add to Home Screen", tab: S.plan ? "more" : null, back: back, noTabs: !S.plan, html: h, after: function () {
       $$(".seg button").forEach(function (b) { b.addEventListener("click", function () { installTab = b.dataset.os; render(); }); });
       var ni = $("#installNow"); if (ni) ni.addEventListener("click", function () { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function () { deferredPrompt = null; render(); }); });
       ["#copyLink", "#copyLink2"].forEach(function (id) { var cl = $(id); if (cl) cl.addEventListener("click", function () { copyText(magicLink(), "Link copied. Paste it in " + (isIOS ? "Safari." : "Chrome.")); }); });
+      var cb = $("#continueBrowser"); if (cb) cb.addEventListener("click", dismissGuide);
+    } };
+  };
+
+  /* First open in a browser tab: friendly full-screen install guide, before lesson 1. Never shown in standalone. */
+  VIEWS.start = function () {
+    var h = '<div class="guide" id="installGuide"><div class="center">' + PAW + "</div>";
+    h += '<h1 class="center">Add Lantern Pup to your Home Screen</h1>';
+    h += '<p class="center guide-lead">Your daily plans and Hannah\u2019s lessons, one tap away.</p>';
+    if (inAppBanner) {
+      var m = inAppName === "this app" ? "this app\u2019s browser" : inAppName ? inAppName + "\u2019s browser" : "this browser";
+      h += '<div class="card rose"><h2>First, open this in ' + (isIOS ? "Safari" : "Chrome") + "</h2><p>" +
+        (inAppName ? "You\u2019re inside " + esc(m) + ", which" : "This browser") + " can\u2019t add apps to your Home Screen.</p><ol class=\"steps\">" +
+        (isIOS ? step(1, IC.dotsH, "Tap <b>\u2022\u2022\u2022</b> or <b>Share</b>", "Or the compass icon at the bottom right.") + step(2, IC.compass, "Tap <b>Open in Safari</b>", "Your plan comes with you through the link below.") :
+          step(1, IC.dots, "Tap the <b>\u22ee</b> menu at the top right", "") + step(2, IC.compass, "Tap <b>Open in Chrome</b> (or <b>Open in browser</b>)", "")) +
+        '</ol><button class="btn ghost mt" id="copyLink" type="button">Copy the link, then paste it in ' + (isIOS ? "Safari" : "Chrome") + "</button></div>";
+      if (isIOS) h += '<p class="center small mt">Once Safari opens, add it in 3 taps:</p>';
+    }
+    if (isIOS) {
+      h += installDemo();
+      h += '<ol class="steps">' + step(1, IC.share, "Tap the <b>Share</b> button" + (inAppBanner ? " in Safari" : ""), inAppBanner ? "The square with an arrow." : "The square with an arrow at the bottom of Safari.") +
+        step(2, IC.plus, "Tap <b>Add to Home Screen</b>", "Scroll the menu if you need to.") +
+        step(3, IC.add, "Tap <b>Add</b> at the top right", "Then open the puppy icon on your Home Screen.") + "</ol>";
+    } else if (isAndroid) {
+      if (deferredPrompt) h += '<button class="btn mt" id="installNow" type="button">\ud83d\udcf2 Install the app</button><p class="small center mt">or add it in two taps:</p>';
+      h += '<ol class="steps">' + step(1, IC.dots, "Tap the <b>\u22ee</b> menu at the top right of Chrome", "") +
+        step(2, IC.install, "Tap <b>Install app</b> (or <b>Add to Home screen</b>)", "Then tap <b>Install</b>.") +
+        step(3, IC.home, "Open <b>Lantern Pup</b> from your Home screen", "") + "</ol>";
+    } else {
+      h += '<div class="card sun center"><h2>Open this on your phone</h2><p>Add Lantern Pup from Safari or Chrome on your phone so it lives on your Home Screen.</p>';
+      h += '<button class="btn ghost mt" id="copyLink" type="button">Copy my plan link</button></div>';
+      var deskOs = installTab || "ios";
+      h += '<div class="seg" role="tablist"><button type="button" role="tab" data-os="ios" aria-selected="' + (deskOs === "ios") + '">iPhone</button><button type="button" role="tab" data-os="android" aria-selected="' + (deskOs === "android") + '">Android</button></div>';
+      if (deskOs === "android") {
+        h += '<ol class="steps">' + step(1, IC.dots, "Tap the <b>\u22ee</b> menu at the top right of Chrome", "") +
+          step(2, IC.install, "Tap <b>Install app</b> (or <b>Add to Home screen</b>)", "Then tap <b>Install</b>.") + "</ol>";
+      } else {
+        h += installDemo();
+        h += '<ol class="steps">' + step(1, IC.share, "Tap the <b>Share</b> button in Safari", "The square with an arrow.") +
+          step(2, IC.plus, "Tap <b>Add to Home Screen</b>", "Scroll the menu if you need to.") +
+          step(3, IC.add, "Tap <b>Add</b> at the top right", "") + "</ol>";
+      }
+    }
+    if (S.plan) h += '<div class="card"><h3>Your plan code</h3><p class="small">On iPhone, the Home Screen app starts fresh. Tap \u201cI have a plan code\u201d there and paste this to skip setup.</p><p class="mt"><span class="code">' + esc(planCode()) + '</span></p></div>';
+    h += '<button type="button" class="linkbtn continue-web" id="continueBrowser">Continue in browser for now</button></div>';
+    return { title: "Add to Home Screen", tab: null, noTabs: true, html: h, after: function () {
+      $$(".seg button").forEach(function (b) { b.addEventListener("click", function () { installTab = b.dataset.os; render(); }); });
+      var ni = $("#installNow"); if (ni) ni.addEventListener("click", function () { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function () { deferredPrompt = null; render(); }); });
+      var cl = $("#copyLink"); if (cl) cl.addEventListener("click", function () { copyText(magicLink(), "Link copied. Paste it in " + (isIOS ? "Safari." : "Chrome.")); });
+      var cb = $("#continueBrowser"); if (cb) cb.addEventListener("click", dismissGuide);
     } };
   };
 
@@ -576,7 +633,8 @@
   function render() {
     var r = parse(), name = r[0], arg = r[1];
     if (!VIEWS[name]) name = "today";
-    if (!S.plan && name !== "setup" && name !== "install") name = "setup";   /* no install wall: the app works in the browser from the first tap */
+    if (!S.plan && name !== "setup" && name !== "install" && name !== "start") name = "setup";
+    if (wantsGuide() && name !== "install") name = "start";
     cur = name;
     var v = VIEWS[name](arg); curArgs = [arg];
     var main = $("#view"); main.innerHTML = v.html;
@@ -593,7 +651,7 @@
 
   /* ---------- boot ---------- */
   importPlan();
-  if (S.plan && !location.hash) history.replaceState(null, "", location.pathname + "#/today");
+  if (S.plan && !location.hash) history.replaceState(null, "", location.pathname + location.search + "#/today");
   var ibEl = $("#inappBar"), nbEl = $("#instBar"); if (ibEl) ibEl.addEventListener("click", barClick); if (nbEl) nbEl.addEventListener("click", barClick);
   render();
   if (window.matchMedia) { var mq = matchMedia("(display-mode: standalone)"); if (mq.addEventListener) mq.addEventListener("change", render); }

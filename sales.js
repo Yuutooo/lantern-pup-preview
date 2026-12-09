@@ -118,15 +118,23 @@
   if (FUNNEL.FREE_AUDIO_MP3) $("salesAudio").setAttribute("src", FUNNEL.FREE_AUDIO_MP3);
   $("salesAudio").addEventListener("play", function () { track("PlayFreeAudio", { content_name: "audio_01_sales" }); }, { once: true });
 
-  // Checkout link: Hotmart URL + quiz answers passed along (sck = Hotmart's custom tracking param; the puppy's name is NOT sent)
+  // Checkout link: Hotmart URL + any params the funnel already has in the page URL (utm, quiz, etc.).
+  // The puppy's name is never sent. Hotmart's own "off" param is left as-is.
   function checkoutUrl() {
-    var u = FUNNEL.HOTMART_CHECKOUT_URL;
-    var sep = u.indexOf("?") > -1 ? "&" : "?";
-    return u + (qs ? sep + "sck=" + encodeURIComponent("quiz:" + (a.age||"") + "|" + (a.struggle||"") + "|" + (a.alone||"") + "|" + (a.home||"") + "|" + (a.size||"")) : "");
+    var u = new URL(FUNNEL.HOTMART_CHECKOUT_URL, location.href);
+    try {
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (!v || k === "off" || k === "name") return;
+        if (!u.searchParams.has(k)) u.searchParams.set(k, v);
+      });
+    } catch (e) {}
+    if (qs && !u.searchParams.has("sck")) {
+      u.searchParams.set("sck", "quiz:" + (a.age || "") + "|" + (a.struggle || "") + "|" + (a.alone || "") + "|" + (a.home || "") + "|" + (a.size || ""));
+    }
+    return u.toString();
   }
 
   document.querySelectorAll("a.cta").forEach(function (el) {
-    if (el.getAttribute("href") === "#price") return;          // scroll-only buttons
     el.setAttribute("href", checkoutUrl());
     el.addEventListener("click", function () {
       // Meta Pixel: InitiateCheckout on CTA click
@@ -134,12 +142,22 @@
     });
   });
 
-  // Sticky mobile bar appears after the hero
-  var st = document.getElementById("sticky"), pr = document.getElementById("price");
-  function onScroll() {
-    var y = window.scrollY, r = pr.getBoundingClientRect();
-    var inPrice = r.top < window.innerHeight * .8 && r.bottom > 0;
-    st.classList.toggle("show", y > 500 && !inPrice);
+  // Sticky mobile bar: shows only after the first CTA has scrolled off the top,
+  // hides while the price box or the final CTA is on screen, and while the lightbox is open.
+  var st = $("sticky"), first = $("ctaFirst"), seen = {}, firstGone = false;
+  function upd() {
+    var on = firstGone && !seen.price && !seen.finalCta && lb.hidden;
+    st.classList.toggle("show", on); st.setAttribute("aria-hidden", on ? "false" : "true");
+    st.querySelector("a").tabIndex = on ? 0 : -1;
   }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { firstGone = !e.isIntersecting && e.boundingClientRect.bottom < 0; }); upd();
+    }).observe(first);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; }); upd();
+    });
+    ["price", "finalCta"].forEach(function (id) { if ($(id)) io.observe($(id)); });
+    new MutationObserver(upd).observe(lb, { attributes: true, attributeFilter: ["hidden"] });
+  }
 })();

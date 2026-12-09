@@ -112,7 +112,7 @@ details p{margin-top:8px;color:var(--muted);font-size:.95rem}
 .vet ul{margin:8px 0 8px 20px;font-size:.95rem}
 footer{padding:30px 0 110px;font-size:.8rem;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
 footer p{margin-top:8px}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;z-index:20;display:flex;gap:12px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.06);transform:translateY(110%);transition:transform .25s}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));min-height:56px;justify-content:space-between;z-index:20;display:flex;gap:12px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.06);transform:translateY(110%);transition:transform .25s}
 .sticky.show{transform:none}
 .sticky .btn{padding:12px 16px;font-size:1rem;box-shadow:0 4px 0 var(--brand-d)}
 .sticky .p{font-weight:800;white-space:nowrap}

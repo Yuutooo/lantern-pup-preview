@@ -1,6 +1,6 @@
 /* Lantern Pup service worker: caches the app shell + text content so the plan works offline.
    Videos, audio and PDFs are never intercepted (they stream from the network; iOS needs raw Range requests). */
-var VERSION = "lp-app-v2";
+var VERSION = "lp-app-v3";
 var CORE = ["./", "index.html", "app.css", "app.js", "config.js", "data/content.js", "data/products.js", "manifest.webmanifest",
   "fonts/Nunito.woff", "fonts/Outfit.woff", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "posters/lesson-01.jpg", "posters/lesson-02.jpg", "posters/lesson-03.jpg", "posters/sos-pee-right-now.jpg"];

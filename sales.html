@@ -50,7 +50,7 @@
       </div>
       <p class="time-ok" id="timeOk" role="status" hidden></p>
     </div>
-    <div style="margin:22px 0 8px"><a class="btn cta" href="#price">Yes, give me the plan (<span data-price="front">$19</span> one-time)</a></div>
+    <div style="margin:22px 0 8px"><a class="btn cta" id="ctaFirst" href="#price">Yes, give me the plan (<span data-price="front">$19</span> one-time)</a></div>
     <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
   </div>
 </section>
@@ -349,7 +349,7 @@
 </section>
 
 <!-- FINAL CTA -->
-<section class="tint center">
+<section class="tint center" id="finalCta">
   <div class="wrap">
     <h2>Your puppy doesn't need a perfect owner. Just a clear next step.</h2>
     <p class="lead">One short page a day. 10 minutes. <span data-price="front">$19</span> one-time.</p>
@@ -366,7 +366,7 @@
   </div>
 </footer>
 
-<div class="sticky" id="sticky"><div class="p"><span data-price="front">$19</span><div class="small" style="font-weight:400">one-time · no subscription</div></div><a class="btn cta" href="#">Get the plan</a></div>
+<div class="sticky" id="sticky" aria-hidden="true"><div class="p"><span data-price="front">$19</span> · one-time<div class="small" style="font-weight:400">no subscription</div></div><a class="btn cta" href="#" tabindex="-1">Get the plan</a></div>
 
 
 <!-- LIGHTBOX -->

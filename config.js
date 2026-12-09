@@ -8,8 +8,8 @@ window.FUNNEL = {
   PRICE_BUMP: 9,
   PRICE_UPSELL: 37,
 
-  // TODO: paste the real Hotmart checkout link (USD product) here.
-  HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/REPLACE_WITH_REAL_CHECKOUT",
+  // Front-end offer checkout (US$19). Keep as a draft product until Gustavo confirms going live.
+  HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq",
   // TODO: Hotmart one-click upsell accept link (post-purchase page).
   HOTMART_UPSELL_ACCEPT_URL: "https://pay.hotmart.com/REPLACE_WITH_UPSELL_LINK",
   // Where to send people after the upsell decision / thank-you (Hotmart members area).

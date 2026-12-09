@@ -15,6 +15,7 @@
 .ty-qr #qr{width:210px;height:210px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .ty-qr #qr svg{width:100%;height:100%}
 .ty-steps{list-style:none;display:grid;gap:10px;margin:16px 0 4px;text-align:left;counter-reset:t}
+.ty-steps[hidden]{display:none}
 .ty-steps li{counter-increment:t;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .ty-steps li::before{content:counter(t);flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
 .ty-steps small{display:block;color:var(--muted);font-size:.85rem}
@@ -30,7 +31,7 @@
 <section class="ty-hero center"><div class="wrap">
   <div style="font-size:3.4rem" aria-hidden="true">🎉</div>
   <h1 id="tyTitle">You're in! Your plan is ready.</h1>
-  <p class="lead" id="tyLead">Your 21-Day app is ready to use. It works right in your browser, on iPhone and Android. There's no store download and nothing to install first.</p>
+  <p class="lead" id="tyLead">Your 21-Day app is ready. Add it to your Home Screen so your daily plans and Hannah's lessons are one tap away. It works on iPhone and Android, with no App Store download.</p>
   <a class="btn ty-big" id="openApp" href="app/">Open my 21-Day Plan</a>
   <p class="ty-sub small" id="tyHint">One tap, and your plan is built for you.</p>
   <div id="tyMade" class="ty-made" hidden></div>
@@ -56,21 +57,26 @@
       <button class="btn alt ty-copy" id="copyLink" type="button" style="font-size:1rem;padding:13px 16px">Copy my plan link</button>
       <p class="small" id="copyOk" role="status" hidden>Link copied. Paste it into your phone's browser.</p>
     </div>
-    <div class="card center">
-      <h3>Want it on your Home Screen? 3 taps</h3>
-      <p class="small">Optional. Do it after you open the plan.</p>
+    <div class="card center" id="tyInstall">
+      <h3>Put it on your Home Screen</h3>
+      <p class="small" id="tyInstallLead">Your daily plans and Hannah's lessons, one tap away.</p>
       <div class="dm" role="img" aria-label="Animation of the three taps: Share, then Add to Home Screen, then Add"><div class="dm-phone">
         <div class="dm-scene dm-a"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-bar"><i>‹</i><i>›</i><span class="dm-url">lanternpup.com</span><b class="dm-share"><svg viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6.5A1.5 1.5 0 005 11.5v8A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5v-8A1.5 1.5 0 0017.5 10H16"/><path d="M12 15V3M8 6.5L12 3l4 3.5"/></svg></b><i>•••</i></div><span class="dm-tap t1"></span></div>
         <div class="dm-scene dm-b"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim"></div><div class="dm-sheet"><div class="dm-grab"></div><div class="dm-row">Copy <em>⧉</em></div><div class="dm-row">Add to Bookmarks <em>🔖</em></div><div class="dm-row hl">Add to Home Screen <em>➕</em></div><div class="dm-row">Find on Page <em>🔍</em></div></div><span class="dm-tap t2"></span></div>
         <div class="dm-scene dm-c"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim hard"></div><div class="dm-dlg"><div class="dm-dtop"><span>Cancel</span><b>Add to Home Screen</b><span class="dm-addb">Add</span></div><div class="dm-dbody"><img src="app/icons/icon-192.png" alt="" width="46" height="46"><div><small>Name</small><div class="dm-name">Lantern Pup</div></div></div></div><span class="dm-tap t3"></span></div>
         <div class="dm-scene dm-d"><div class="dm-home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="dm-app"><img src="app/icons/icon-192.png" alt="" width="48" height="48"><small>Lantern Pup</small></div></div><div class="dm-done">✅ Done!</div></div>
       </div><ol class="dm-chips"><li><b>1</b> Share</li><li><b>2</b> Add to Home Screen</li><li><b>3</b> Add</li></ol></div>
-      <ol class="ty-steps">
+      <ol class="ty-steps" id="tyIosSteps">
         <li><div><b>Tap Share</b><small>The square with an arrow in Safari. Don't see it? Tap ••• first.</small></div></li>
         <li><div><b>Tap "Add to Home Screen"</b><small>Scroll the menu if you need to.</small></div></li>
-        <li><div><b>Tap "Add"</b><small>Top right. Now Lantern Pup is on your Home Screen.</small></div></li>
+        <li><div><b>Tap "Add"</b><small>Top right. Then open the puppy icon on your Home Screen.</small></div></li>
       </ol>
-      <div class="ty-note"><b>Only see "Open in Safari"?</b> You're in a built-in browser (an email, a chat or another app). Tap <b>Open in Safari</b> first, then do the 3 taps again. On Android, use the ⋮ menu and tap <b>Install app</b>.</div>
+      <ol class="ty-steps" id="tyAndSteps" hidden>
+        <li><div><b>Tap the ⋮ menu</b><small>Top right of Chrome.</small></div></li>
+        <li><div><b>Tap "Install app" or "Add to Home screen"</b><small>Then tap Install.</small></div></li>
+        <li><div><b>Open Lantern Pup</b><small>Look for the puppy icon on your Home screen.</small></div></li>
+      </ol>
+      <div class="ty-note" id="tyInAppNote"><b>Only see "Open in Safari"?</b> You're in a built-in browser (an email, a chat or another app). Tap <b>Open in Safari</b> first, then do the 3 taps again. On Android, use the ⋮ menu and tap <b>Install app</b> or <b>Add to Home screen</b>.</div>
     </div>
   </div>
 </div></section>
@@ -129,6 +135,15 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { window.prompt("Copy this link:", u); });
     else window.prompt("Copy this link:", u);
   });
+  (function showInstallSteps() {
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var ios = $("tyIosSteps"), and = $("tyAndSteps"), note = $("tyInAppNote");
+    if (!ios || !and) return;
+    if (isAndroid && !isIOS) { ios.hidden = true; and.hidden = false; if (note) note.innerHTML = "<b>On Android:</b> use the <b>⋮</b> menu, then tap <b>Install app</b> or <b>Add to Home screen</b>."; }
+    else { ios.hidden = false; and.hidden = true; }
+  })();
   $("members").href = FUNNEL.MEMBERS_AREA_URL;
   $("mail").textContent = FUNNEL.SUPPORT_EMAIL; $("mail").href = "mailto:" + FUNNEL.SUPPORT_EMAIL; $("mailTop").href = "mailto:" + FUNNEL.SUPPORT_EMAIL;
   if (window.track) track("ThankYouView", { has_quiz: !!A });

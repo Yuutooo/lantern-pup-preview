@@ -298,4 +298,8 @@ details .stats{margin-top:6px}
 @keyframes dmC3{0%,53%{background:#f1ece5;color:var(--muted)}56%,80%{background:var(--brand);color:#fff}83%,100%{background:#f1ece5;color:var(--muted)}}
 @media (prefers-reduced-motion:reduce){.dm-tap,.dm-sheet,.dm-dlg,.dm-app{display:none}.dm-chips li{background:#f1ece5!important;color:var(--muted)!important}}
 
+
+/* first-open install guide */
+.guide-lead{font-size:1.05rem;color:var(--ink);font-weight:700;margin-top:8px;line-height:1.35}
+.continue-web{display:block;width:100%;text-align:center;margin-top:22px;padding:14px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
