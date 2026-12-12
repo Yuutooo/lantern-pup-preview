@@ -112,3 +112,27 @@ window.WEEK1 = {
       step:"Attention barking? Turn away and wait. The instant there's a pause, \"Yes!\" and a treat. A noise outside? Say a calm \"Thank you!\" and toss a treat behind them.",
       why:"Yelling \"Quiet!\" sounds like you're barking too. Quiet that gets noticed shows up more often." } ]
 };
+
+/* Ad angles: the ad link carries ?a=nights|biting|overwhelmed|potty.
+   The quiz headline repeats the ad's pain, that pain is listed first in question 2,
+   and the angle is carried to the sales page and to the checkout (sck). No ?a= keeps the default headline. */
+window.ANGLES = {
+  nights:      { struggle: "night",  h1: "Puppy crying in the crate at night?", h1b: "Find a calm bedtime routine.",
+                 sub: "Answer 5 quick questions. Get a Week 1 routine for your puppy's age, starting with tonight's wind-down." },
+  biting:      { struggle: "biting", h1: "Does your puppy bite you more than anyone else?", h1b: "Find out why, and what to do today.",
+                 sub: "Answer 5 quick questions. Get a Week 1 routine for your puppy's age, with kind steps for the bitey hour." },
+  overwhelmed: { struggle: "",       h1: "New puppy, running on empty?", h1b: "You're not doing it wrong.",
+                 sub: "The first weeks are hard for a lot of owners. Answer 5 quick questions and get one clear step a day for your puppy's age." },
+  potty:       { struggle: "potty",  h1: "Peeing right after coming back inside?", h1b: "Find your puppy's potty rhythm.",
+                 sub: "Answer 5 quick questions. Get a Week 1 potty routine matched to your puppy's age and your home." }
+};
+
+/* Sales page H1, first part, by the struggle picked in the quiz (or the ad's angle).
+   Rest of the H1: "You're not doing it wrong. You just need one clear step a day."
+   No struggle and no angle -> the general pain-first H1 written in sales.html. */
+window.SALES_H1 = {
+  potty:   "Puddles right after going outside?",
+  biting:  "Hands, ankles, sleeves?",
+  night:   "Crying at 2 a.m.?",
+  barking: "Barking and zoomies all evening?"
+};

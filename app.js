@@ -3,6 +3,9 @@
   var step = 0, answers = {}, puppyName = "", lastName = "", pendingTime = "";
   var Q = window.QUIZ;
   var NAME_STEP = Q.length;            // optional last step, after the 5 questions
+  var ANGLE = PP.getAngle(), ANG = ANGLE ? window.ANGLES[ANGLE] : null;   // ad angle (?a=); the headline is swapped inline in index.html
+  PP.carry();                                                             // remember the ad's utm_* params for the sales page
+  function withCarry(qs) { var c = PP.carry(); return qs + (c ? (qs ? "&" : "") + c : ""); }
 
   function show(id) { ["intro","quiz","analyzing","result"].forEach(function (s) { $(s).style.display = (s === id ? "block" : "none"); }); window.scrollTo({top:0}); }
   function fill(s, a) {
@@ -19,7 +22,11 @@
     $("bar").style.width = ((step) / Q.length * 100) + "%";
     $("backBtn").hidden = step === 0;
     var h = '<div class="slide"><div class="qemoji">' + q.emoji + '</div><h2 class="qtitle">' + q.title + '</h2><p class="qhint">' + q.hint + '</p><div class="opts">';
-    q.opts.forEach(function (o) {
+    var opts = q.opts;
+    if (q.key === "struggle" && ANG && ANG.struggle) {   // the ad's pain goes first
+      opts = q.opts.filter(function (o) { return o.v === ANG.struggle; }).concat(q.opts.filter(function (o) { return o.v !== ANG.struggle; }));
+    }
+    opts.forEach(function (o) {
       h += '<button class="opt' + (answers[q.key] === o.v ? ' sel' : '') + '" data-v="' + o.v + '"><span class="em">' + o.em + '</span><span>' + o.t + (o.s ? '<small>' + o.s + '</small>' : '') + '</span></button>';
     });
     h += '</div></div>';
@@ -72,9 +79,9 @@
     PP.save(answers);
     show("analyzing");
     // Meta Pixel: Lead on quiz complete
-    track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age });
+    track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age, angle: ANGLE || "none" });
     var qs = PP.qs(answers);
-    history.replaceState(null, "", "?" + qs + "#result");
+    history.replaceState(null, "", "?" + withCarry(qs) + "#result");
     setTimeout(function () { renderResult(answers); }, 1300);
   }
 
@@ -129,7 +136,7 @@
   }
 
   var current = null;
-  function setCtaHref(qs) { ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = "sales.html?" + qs; }); }
+  function setCtaHref(qs) { ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = "sales.html?" + withCarry(qs); }); }
 
   /* ---------- Result video: muted autoplay, "Tap for sound" restarts with audio ---------- */
   var vid = $("resultVideo"), soundBtn = $("soundBtn"), vidPrimed = false, vidSound = false;
@@ -185,7 +192,7 @@
       PP.save(answers);
       paintTime(t);
       var qs2 = PP.qs(answers);
-      history.replaceState(null, "", "?" + qs2 + "#result");
+      history.replaceState(null, "", "?" + withCarry(qs2) + "#result");
       setCtaHref(qs2);
       track("TimeWindowChosen", { content_name: t });
     });

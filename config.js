@@ -118,6 +118,43 @@ window.PP = {
   /* "Max" -> "Max's 21-Day Calm Routine"; "" -> "Your Puppy's 21-Day Calm Routine" */
   planTitle: function (n) { return (n ? n + "\u2019s" : "Your Puppy\u2019s") + " 21-Day Calm Routine"; },
   possessive: function (n, fallback) { return n ? n + "\u2019s" : (fallback || "Your puppy\u2019s"); },
+  /* ---------- Ad angle (?a=) + ad params carried from the quiz to the sales page ---------- */
+  ANGLE_KEY: "pp_angle",
+  UTM_KEY: "pp_utm",
+  getAngle: function () {
+    var A = window.ANGLES || {}, v = new URLSearchParams(location.search).get("a");
+    if (v && Object.prototype.hasOwnProperty.call(A, v)) { try { sessionStorage.setItem(this.ANGLE_KEY, v); } catch (e) {} return v; }
+    try { var s = sessionStorage.getItem(this.ANGLE_KEY); if (s && Object.prototype.hasOwnProperty.call(A, s)) return s; } catch (e) {}
+    return "";
+  },
+  /* "a=nights&utm_source=..." : the angle + any utm_* params from the ad link (remembered for this tab) */
+  carry: function () {
+    var o = new URLSearchParams(), u = {};
+    try { u = JSON.parse(sessionStorage.getItem(this.UTM_KEY) || "{}") || {}; } catch (e) { u = {}; }
+    new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_[a-z_]{1,20}$/.test(k) && v) u[k] = v.slice(0, 100); });
+    try { sessionStorage.setItem(this.UTM_KEY, JSON.stringify(u)); } catch (e) {}
+    var a = this.getAngle(); if (a) o.set("a", a);
+    Object.keys(u).forEach(function (k) { o.set(k, u[k]); });
+    return o.toString();
+  },
+  /* Quiz landing: headline + subtitle for the ad's angle. Called inline right after the hero (no flash). */
+  applyAngle: function () {
+    var k = this.getAngle(), A = k && window.ANGLES ? window.ANGLES[k] : null;
+    var h = document.getElementById("introH1"), s = document.getElementById("introSub");
+    if (!A || !h || !s) return;
+    h.textContent = A.h1 + " ";
+    var sp = document.createElement("span"); sp.style.color = "var(--brand)"; sp.textContent = A.h1b; h.appendChild(sp);
+    s.textContent = A.sub;
+  },
+  /* Sales page: H1 with the pain picked in the quiz (or the ad's angle). Called inline right after the H1. */
+  applySalesH1: function () {
+    var S = window.SALES_H1 || {}, a = this.load(), k = a && S[a.struggle] ? a.struggle : "";
+    if (!k) { var g = this.getAngle(), A = g && window.ANGLES ? window.ANGLES[g] : null; if (A && S[A.struggle]) k = A.struggle; }
+    var h = document.getElementById("salesH1");
+    if (!k || !h) return;
+    h.textContent = S[k] + " You're not doing it wrong. ";
+    var sp = document.createElement("span"); sp.style.color = "var(--brand)"; sp.textContent = "You just need one clear step a day."; h.appendChild(sp);
+  },
   save: function (a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
   load: function () {
     var p = new URLSearchParams(location.search), keys = ["age","struggle","alone","home","size"], a = {}, ok = false;

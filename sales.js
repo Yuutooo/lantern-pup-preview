@@ -6,6 +6,7 @@
   var struggle = a && window.PROFILES && PROFILES[a.struggle] ? a.struggle : "";
   var you = name || "your puppy";              // "Max" or "your puppy"
   var yourPoss = PP.possessive(name, "your puppy\u2019s");
+  var angle = PP.getAngle();                   // ad angle (?a=), carried from the quiz
 
   function txt(el, t) { el.textContent = t; }
 
@@ -129,7 +130,9 @@
       });
     } catch (e) {}
     if (qs && !u.searchParams.has("sck")) {
-      u.searchParams.set("sck", "quiz:" + (a.age || "") + "|" + (a.struggle || "") + "|" + (a.alone || "") + "|" + (a.home || "") + "|" + (a.size || ""));
+      u.searchParams.set("sck", "quiz:" + (a.age || "") + "|" + (a.struggle || "") + "|" + (a.alone || "") + "|" + (a.home || "") + "|" + (a.size || "") + (angle ? "|a=" + angle : ""));
+    } else if (angle && !u.searchParams.has("sck")) {
+      u.searchParams.set("sck", "a=" + angle);
     }
     return u.toString();
   }
@@ -138,7 +141,7 @@
     el.setAttribute("href", checkoutUrl());
     el.addEventListener("click", function () {
       // Meta Pixel: InitiateCheckout on CTA click
-      track("InitiateCheckout", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan" });
+      track("InitiateCheckout", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: angle || "none" });
     });
   });
 
