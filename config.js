@@ -108,7 +108,7 @@ window.track = function (eventName, params) {
     window.fbq(META_STANDARD[eventName] ? "track" : "trackCustom", eventName, params);
   }
   if (typeof window.gtag === "function") { window.gtag("event", eventName, params); }
-  if (typeof window.fbq !== "function" && typeof window.gtag !== "function" && window.console) { console.debug("[tracking off]", eventName, params); }
+  if (typeof window.fbq !== "function" && window.console) { console.debug("[pixel placeholder]", eventName, params); }
 };
 /* trackGA(): detail events for GA4 only (scroll, time, sections, media), kept out of Meta. */
 window.trackGA = function (eventName, params) {
