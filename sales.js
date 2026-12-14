@@ -119,8 +119,8 @@
   if (FUNNEL.FREE_AUDIO_MP3) $("salesAudio").setAttribute("src", FUNNEL.FREE_AUDIO_MP3);
   $("salesAudio").addEventListener("play", function () { track("PlaySampleAudio", { content_name: "audio_01_sales" }); }, { once: true });
 
-  // Name of the "buy button clicked" event. One place, so it can be renamed (e.g. ClickBuy) in one line.
-  var BUY_EVENT = "InitiateCheckout";
+  // "Buy button clicked" event (event map approved 2026-12-14: ClickBuy; Hotmart itself fires InitiateCheckout when the checkout opens).
+  var BUY_EVENT = "ClickBuy";
 
   // sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
   // e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent.
