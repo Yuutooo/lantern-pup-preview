@@ -128,7 +128,28 @@
     track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age, angle: ANGLE || "none" });
     var qs = PP.qs(answers);
     history.replaceState(null, "", "?" + withCarry(qs) + "#result");
-    setTimeout(function () { renderResult(answers); }, 1300);
+    buildScreen(answers, function () { renderResult(answers); });
+  }
+
+  /* "Building [Name]'s plan…": 3 short steps tick off in about 3.4 s, then the result.
+     The steps only describe what the page does with the answers (no numbers, no promises).
+     With prefers-reduced-motion nothing moves: the steps are all shown at once. */
+  var STRUGGLE_FOCUS = { potty: "potty training", biting: "biting", night: "calm nights", barking: "barking" };
+  function buildScreen(a, done) {
+    var nm = a.name ? PP.cleanName(a.name) : "";
+    $("buildTitle").textContent = "Building " + PP.possessive(nm, "your puppy\u2019s") + " plan\u2026";
+    var tr = TRACKS[a.age], items = document.querySelectorAll("#buildSteps li");
+    var txt = [
+      "Matching your answers to " + (tr ? "the " + tr.name.replace(/^Track [A-C]: /, "").toLowerCase() + " track" : "the right age track"),
+      "Choosing the Week 1 focus: " + (STRUGGLE_FOCUS[a.struggle] || "the daily routine"),
+      "Fitting it into 10 minutes a day"
+    ];
+    items.forEach(function (li, i) { li.querySelector(".bs-t").textContent = txt[i]; li.classList.remove("on"); });
+    try { primeVideo(); } catch (e) {}
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { items.forEach(function (li) { li.classList.add("on"); }); setTimeout(done, 3000); return; }
+    items.forEach(function (li, i) { setTimeout(function () { li.classList.add("on"); }, 700 + i * 900); });
+    setTimeout(done, 3400);
   }
 
   var STRUGGLE_TXT = { potty: "potty accidents", biting: "biting", night: "nights in the crate", barking: "barking" };

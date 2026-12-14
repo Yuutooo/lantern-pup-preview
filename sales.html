@@ -24,11 +24,24 @@
     <p class="reassure hero-trust"><span><b data-price="front">$29</b> one-time</span><span>No subscription, no auto-renew</span><span>30-day money-back guarantee</span></p>
     <p class="lazy-strip"><b>1 short page a day</b><i aria-hidden="true">·</i><b>10 minutes</b><i aria-hidden="true">·</i><b>built for exhausted puppy owners</b></p>
     <p class="small lazy-sub">You never read the whole kit at once. Open today's page, do it, close it.</p>
+    <div class="card your-plan" id="yourPlan" style="text-align:left"></div>
+    <div class="card plan-built" id="planBuilt" hidden></div>
+    <div class="timeline-pick" id="timePick" role="group" aria-labelledby="timeQ">
+      <p class="tp-q" id="timeQ">When can you spare 10 calm minutes a day?</p>
+      <div class="time-opts" id="timeOpts">
+        <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
+        <button type="button" class="time-opt" data-t="midday" aria-pressed="false"><span aria-hidden="true">🥪</span>Midday break</button>
+        <button type="button" class="time-opt" data-t="evening" aria-pressed="false"><span aria-hidden="true">🌙</span>Evening wind-down</button>
+      </div>
+      <p class="time-ok" id="timeOk" role="status" hidden></p>
+    </div>
+    <div style="margin:22px 0 8px"><a class="btn cta" id="ctaFirst" href="#price">Yes, give me the plan (<span data-price="front">$29</span> one-time)</a></div>
+    <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
     <!-- HANNAH: HUMAN PRESENTER -->
     <div id="hannah" class="presenter-wrap">
 <div class="presenter">
       <div class="pv-media">
-        <video id="hannahVideo" controls playsinline preload="metadata" poster="assets/video/hannah-poster.webp" width="360" height="640" aria-describedby="hannahCaption">
+        <video id="hannahVideo" controls playsinline preload="none" poster="assets/video/hannah-poster.webp" width="360" height="640" aria-describedby="hannahCaption">
           <source src="assets/video/hannah-lantern-pup-guide.mp4" type="video/mp4">
           Your browser can't play this video. <a href="assets/video/hannah-lantern-pup-guide.mp4">Download the video</a>.
         </video>
@@ -45,19 +58,6 @@
     </div>
     </div>
     <p class="lead">TikTok says one thing, Reddit says another, and your puppy is chewing the baseboard. The 21-Day Puppy Plan cuts through it with one short, positive-reinforcement step each day, plus notes for your puppy's age, so you always know what to do today and can stop second-guessing.</p>
-    <div class="card your-plan" id="yourPlan" style="text-align:left"></div>
-    <div class="card plan-built" id="planBuilt" hidden></div>
-    <div class="timeline-pick" id="timePick" role="group" aria-labelledby="timeQ">
-      <p class="tp-q" id="timeQ">When can you spare 10 calm minutes a day?</p>
-      <div class="time-opts" id="timeOpts">
-        <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
-        <button type="button" class="time-opt" data-t="midday" aria-pressed="false"><span aria-hidden="true">🥪</span>Midday break</button>
-        <button type="button" class="time-opt" data-t="evening" aria-pressed="false"><span aria-hidden="true">🌙</span>Evening wind-down</button>
-      </div>
-      <p class="time-ok" id="timeOk" role="status" hidden></p>
-    </div>
-    <div style="margin:22px 0 8px"><a class="btn cta" id="ctaFirst" href="#price">Yes, give me the plan (<span data-price="front">$29</span> one-time)</a></div>
-    <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day no-hassle guarantee</span></p>
   </div>
 </section>
 
@@ -382,7 +382,7 @@
   <div class="wrap">
     <p><b>Disclaimer:</b> <span data-brand>Lantern Pup</span> provides general educational information for puppy owners. It is not veterinary advice and does not replace a professional trainer or veterinarian. Results vary depending on your puppy, your home and your consistency. No specific outcome or time frame is guaranteed.</p>
     <p>This site is not part of Facebook, Instagram or Meta Platforms, Inc., and is not endorsed by them.</p>
-    <p>© <span data-brand>Lantern Pup</span> · <a href="https://lanternpup.com/privacy">Privacy</a> · <a href="https://lanternpup.com/terms">Terms</a> · <a href="https://lanternpup.com/refund">Refund policy</a> · <a data-support href="mailto:lanternpupplan@proton.me">Contact</a> <span class="small">(placeholder links)</span></p>
+    <p>© <span data-brand>Lantern Pup</span> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refund policy</a> · <a data-support href="mailto:lanternpupplan@proton.me">Contact</a></p>
   </div>
 </footer>
 
