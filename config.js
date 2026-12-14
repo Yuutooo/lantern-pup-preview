@@ -15,7 +15,7 @@ window.FUNNEL = {
   // Where to send people after the upsell decision / thank-you (Hotmart members area).
   MEMBERS_AREA_URL: "https://hotmart.com/REPLACE_WITH_MEMBERS_AREA",
 
-  SUPPORT_EMAIL: "support@lanternpup.com",   // placeholder
+  SUPPORT_EMAIL: "lanternpupplan@proton.me",
 
   // OPTIONAL lead capture (quiz result screen, kit extras at the bottom).
   // Leave "" to only store the email in this browser's localStorage (key: pp_leads).

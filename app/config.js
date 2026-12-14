@@ -19,5 +19,5 @@ window.LP_CONFIG = {
   /* Quiz funnel on the same site (used for the "retake / back to start" link and the handoff) */
   FUNNEL_URL: "../",
 
-  SUPPORT_EMAIL: "support@lanternpup.com"   // placeholder, same as the funnel
+  SUPPORT_EMAIL: "lanternpupplan@proton.me"   // same as the funnel
 };
