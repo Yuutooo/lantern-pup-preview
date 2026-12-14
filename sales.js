@@ -117,39 +117,120 @@
   });
   // Free sample audio: use the configured path
   if (FUNNEL.FREE_AUDIO_MP3) $("salesAudio").setAttribute("src", FUNNEL.FREE_AUDIO_MP3);
-  $("salesAudio").addEventListener("play", function () { track("PlayFreeAudio", { content_name: "audio_01_sales" }); }, { once: true });
+  $("salesAudio").addEventListener("play", function () { track("PlaySampleAudio", { content_name: "audio_01_sales" }); }, { once: true });
 
-  // Checkout link: Hotmart URL + any params the funnel already has in the page URL (utm, quiz, etc.).
-  // The puppy's name is never sent. Hotmart's own "off" param is left as-is.
-  function checkoutUrl() {
-    var u = new URL(FUNNEL.HOTMART_CHECKOUT_URL, location.href);
+  // Name of the "buy button clicked" event. One place, so it can be renamed (e.g. ClickBuy) in one line.
+  var BUY_EVENT = "InitiateCheckout";
+
+  // sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
+  // e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent.
+  function sckValue() {
+    var src = "", p = new URLSearchParams(location.search);
+    try { src = p.get("utm_source") || (JSON.parse(sessionStorage.getItem(PP.UTM_KEY) || "{}") || {}).utm_source || ""; } catch (e) {}
+    src = String(src).toLowerCase();
+    src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
+    var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
+    return [src, clean(angle), clean(a && a.struggle), clean(a && a.age)].join("|").slice(0, 30);
+  }
+
+  // Checkout link: the offer's Hotmart URL + the params the funnel already has in the page URL (utm, a, ...)
+  // + sck. The puppy's name is never sent. Hotmart's own "off" param is left as-is.
+  function checkoutUrl(base) {
+    var u = new URL(base, location.href);
     try {
       new URLSearchParams(location.search).forEach(function (v, k) {
-        if (!v || k === "off" || k === "name") return;
+        if (!v || k === "off" || k === "name" || k === "sck") return;
         if (!u.searchParams.has(k)) u.searchParams.set(k, v);
       });
     } catch (e) {}
-    if (qs && !u.searchParams.has("sck")) {
-      u.searchParams.set("sck", "quiz:" + (a.age || "") + "|" + (a.struggle || "") + "|" + (a.alone || "") + "|" + (a.home || "") + "|" + (a.size || "") + (angle ? "|a=" + angle : ""));
-    } else if (angle && !u.searchParams.has("sck")) {
-      u.searchParams.set("sck", "a=" + angle);
-    }
+    if (!u.searchParams.has("sck")) u.searchParams.set("sck", sckValue());
     return u.toString();
   }
+  function markCheckout() { try { sessionStorage.setItem("pp_went_checkout", "1"); } catch (e) {} }
 
   document.querySelectorAll("a.cta").forEach(function (el) {
-    el.setAttribute("href", checkoutUrl());
+    el.setAttribute("href", checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL));
     el.addEventListener("click", function () {
-      // Meta Pixel: InitiateCheckout on CTA click
-      track("InitiateCheckout", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: angle || "none" });
+      markCheckout();
+      track(BUY_EVENT, { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: angle || "none" });
     });
   });
+
+  /* ---------- Downsell (US$19) ----------
+     Off while FUNNEL.HOTMART_DOWNSELL_URL is the placeholder. Never for buyers (thanks.html sets pp_bought).
+     Opens automatically at most once per session: back from the checkout, or exit intent
+     (desktop: mouse leaves through the top; touch: fast scroll up after passing the price box).
+     The small "Not ready yet?" link under the price box opens it any time. */
+  var ds = $("downsell"), dsUrl = String(FUNNEL.HOTMART_DOWNSELL_URL || "");
+  var dsOn = /^https:\/\//.test(dsUrl);
+  var bought = false;
+  try { bought = localStorage.getItem("pp_bought") === "1"; } catch (e) {}
+  var dsOpener = null;
+  function dsShownThisSession() { try { return sessionStorage.getItem("pp_ds_shown") === "1"; } catch (e) { return false; } }
+  function openDs(trigger, from) {
+    if (!dsOn || bought || !ds.hidden || !lb.hidden) return;
+    dsOpener = from || document.activeElement;
+    try { sessionStorage.setItem("pp_ds_shown", "1"); sessionStorage.removeItem("pp_went_checkout"); } catch (e) {}
+    ds.hidden = false; document.body.classList.add("ds-open");
+    $("dsCta").focus();
+    track("DownsellView", { content_name: "21-Day Puppy Plan downsell", trigger: trigger });
+  }
+  function closeDs() {
+    if (ds.hidden) return;
+    ds.hidden = true; document.body.classList.remove("ds-open");
+    if (dsOpener && dsOpener.focus) dsOpener.focus();
+  }
+  function autoDs(trigger) { if (!dsShownThisSession()) openDs(trigger); }
+  if (dsOn && !bought) {
+    $("dsOpen").hidden = false;
+    $("dsOpen").addEventListener("click", function () { openDs("link", $("dsOpen")); });
+    var dsCta = $("dsCta");
+    dsCta.setAttribute("href", checkoutUrl(dsUrl));
+    dsCta.addEventListener("click", function () {
+      markCheckout();
+      track(BUY_EVENT, { value: FUNNEL.PRICE_DOWNSELL, currency: "USD", content_name: "21-Day Puppy Plan downsell", angle: angle || "none" });
+    });
+    $("dsClose").addEventListener("click", closeDs);
+    $("dsNo").addEventListener("click", function () { track("DownsellNoThanks", {}); closeDs(); });
+    ds.addEventListener("click", function (e) { if (e.target === ds) closeDs(); });
+    document.addEventListener("keydown", function (e) {
+      if (ds.hidden) return;
+      if (e.key === "Escape") { closeDs(); return; }
+      if (e.key === "Tab") {      // keep focus inside the dialog
+        var f = Array.prototype.slice.call(ds.querySelectorAll("a[href],button"));
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    // Trigger 1: back from the checkout (also when the page comes back from the back/forward cache)
+    window.addEventListener("pageshow", function () {
+      var went = false; try { went = sessionStorage.getItem("pp_went_checkout") === "1"; } catch (e) {}
+      if (went) setTimeout(function () { autoDs("back_from_checkout"); }, 400);
+    });
+    // Trigger 2a: desktop exit intent (mouse leaves through the top), not in the first 5 seconds
+    var t0 = Date.now();
+    document.addEventListener("mouseout", function (e) {
+      if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 > 5000) autoDs("exit_intent");
+    });
+    // Trigger 2b: touch screens, a fast scroll back up after the price box has been seen
+    var priceSeen = false, lastY = window.scrollY, lastT = Date.now();
+    if ("IntersectionObserver" in window && $("price")) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) priceSeen = true; }); }).observe($("price"));
+    }
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (coarse) window.addEventListener("scroll", function () {
+      var y = window.scrollY, t = Date.now(), dy = lastY - y, dt = Math.max(1, t - lastT);
+      if (priceSeen && dy > 0 && dy / dt > 3 && y > 400) autoDs("exit_intent_scroll");
+      lastY = y; lastT = t;
+    }, { passive: true });
+  }
 
   // Sticky mobile bar: shows only after the first CTA has scrolled off the top,
   // hides while the price box or the final CTA is on screen, and while the lightbox is open.
   var st = $("sticky"), first = $("ctaFirst"), seen = {}, firstGone = false;
   function upd() {
-    var on = firstGone && !seen.price && !seen.finalCta && lb.hidden;
+    var on = firstGone && !seen.price && !seen.finalCta && lb.hidden && ds.hidden;
     st.classList.toggle("show", on); st.setAttribute("aria-hidden", on ? "false" : "true");
     st.querySelector("a").tabIndex = on ? 0 : -1;
   }
@@ -162,5 +243,6 @@
     });
     ["price", "finalCta"].forEach(function (id) { if ($(id)) io.observe($(id)); });
     new MutationObserver(upd).observe(lb, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(upd).observe(ds, { attributes: true, attributeFilter: ["hidden"] });
   }
 })();

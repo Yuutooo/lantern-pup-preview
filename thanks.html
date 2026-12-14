@@ -92,6 +92,8 @@
 
 <script src="assets/qrcode.js"></script>
 <script>
+/* Buyer in this browser: the sales page never shows the US$19 downsell again. */
+try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var AGES = { "8-12w": 1, "12-16w": 1, "16w-6m": 1, "adult": 1 }, STR = { potty: 1, biting: 1, night: 1, barking: 1 };

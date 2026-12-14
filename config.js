@@ -4,12 +4,17 @@
 window.FUNNEL = {
   BRAND: "Lantern Pup",
   DOMAIN: "lanternpup.com",
-  PRICE_FRONT: 19,
+  PRICE_FRONT: 29,
   PRICE_BUMP: 9,
   PRICE_UPSELL: 37,
+  PRICE_DOWNSELL: 19,
 
-  // Front-end offer checkout (US$19). Keep as a draft product until Gustavo confirms going live.
+  // Front-end offer checkout (US$29). Keep as a draft product until Gustavo confirms going live.
   HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq",
+  // Downsell offer checkout (US$19, same product): shown on the sales page to people who come back
+  // from the checkout without buying, show exit intent, or tap "Not ready yet?".
+  // While this stays the placeholder "HOTMART_DOWNSELL_URL", the downsell never appears.
+  HOTMART_DOWNSELL_URL: "HOTMART_DOWNSELL_URL",
   // TODO: Hotmart one-click upsell accept link (post-purchase page).
   HOTMART_UPSELL_ACCEPT_URL: "https://pay.hotmart.com/REPLACE_WITH_UPSELL_LINK",
   // Where to send people after the upsell decision / thank-you (Hotmart members area).
@@ -188,7 +193,7 @@ window.PP = {
 
 /* Price + brand rendering: data-price / data-brand / data-domain / data-support */
 document.addEventListener("DOMContentLoaded", function () {
-  var map = { front: FUNNEL.PRICE_FRONT, bump: FUNNEL.PRICE_BUMP, upsell: FUNNEL.PRICE_UPSELL };
+  var map = { front: FUNNEL.PRICE_FRONT, bump: FUNNEL.PRICE_BUMP, upsell: FUNNEL.PRICE_UPSELL, downsell: FUNNEL.PRICE_DOWNSELL };
   document.querySelectorAll("[data-price]").forEach(function (el) {
     var v = map[el.getAttribute("data-price")];
     if (v != null) el.textContent = el.getAttribute("data-price-fmt") === "num" ? v : "$" + v;

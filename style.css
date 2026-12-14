@@ -147,7 +147,7 @@ footer p{margin-top:8px}
 .for-box.no li::before{content:"✘";position:absolute;left:0;color:#c45c4a;font-weight:800}
 @media(min-width:760px){.for-grid{grid-template-columns:1fr 1fr}}
 
-/* Offer stack + "where $19 fits" */
+/* Offer stack + "where $29 fits" */
 .stack{list-style:none;text-align:left;margin:16px auto 4px;max-width:440px;display:grid;gap:0}
 .stack li{font-size:.95rem;padding:7px 0 7px 22px;border-bottom:1px dashed var(--line);position:relative}
 .stack li:last-child{border-bottom:0}
@@ -427,3 +427,19 @@ body.has-sticky{padding-bottom:84px}
 .app-pts li{display:flex;gap:10px;align-items:flex-start;font-size:.97rem}
 .app-pts li::before{content:"✓";flex:none;background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;font-size:.8rem;display:grid;place-items:center;font-weight:800;margin-top:2px}
 @media (min-width:900px){#inside-app .phones{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:36px 24px;overflow:visible;margin:12px 0 0;padding:26px 0 8px}.phone{width:240px}}
+
+/* Downsell (US$19) dialog + the small "Not ready yet?" link under the price box */
+.ds-link-row{margin:10px 0 0;text-align:center}
+.ds-link{background:none;border:0;padding:6px 8px;color:var(--muted,#6b625b);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer}
+.ds-link[hidden]{display:none}
+.ds{position:fixed;inset:0;z-index:110;background:rgba(30,24,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.ds[hidden]{display:none}
+body.ds-open{overflow:hidden}
+.ds-card{position:relative;background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:dsIn .2s ease-out}
+.ds-card h2{font-size:1.4rem;margin:0 0 8px}
+.ds-card p{margin:0 0 10px}
+.ds-cta{display:block;width:100%;margin:14px 0 6px}
+.ds-no{background:none;border:0;padding:10px;color:var(--muted,#6b625b);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}
+.ds-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:1.1rem;cursor:pointer;border-radius:99px}
+@keyframes dsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ds-card{animation:none}}
