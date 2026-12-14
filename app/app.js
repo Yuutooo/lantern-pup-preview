@@ -92,12 +92,15 @@
   function ageObj(v) { for (var i = 0; i < AGES.length; i++) if (AGES[i].v === v) return AGES[i]; return null; }
   function probObj(v) { for (var i = 0; i < PROBS.length; i++) if (PROBS[i].v === v) return PROBS[i]; return null; }
   /* Quiz answers the app personalizes with (closed lists: anything else is ignored) */
-  var PLAN = window.LP_PLAN || { PROFILES: {}, ADAPT: { alone: {}, home: {}, size: {} }, DAYS: { home: [], alone: [], size: {} } };
-  function extra(k, v) { return v && Object.prototype.hasOwnProperty.call(PLAN.ADAPT[k], v) ? v : ""; }
+  var PLAN = window.LP_PLAN || { PROFILES: {}, ADAPT: { alone: {}, home: {}, size: {} }, FOLLOW: {}, DAYS: { home: [], alone: [], size: {} } };
+  var EXTRA_KEYS = ["alone", "home", "size", "crate", "bite", "spot", "hours"];
+  function src(k) { return PLAN.ADAPT[k] || (PLAN.FOLLOW || {})[k] || {}; }
+  function extra(k, v) { return v && Object.prototype.hasOwnProperty.call(src(k), v) ? v : ""; }
+  function tipOf(k, p) { var v = extra(k, (p || S.plan || {})[k]); return v ? src(k)[v] : null; }
   function setPlan(p) {
     var old = S.plan || {};
     S.plan = { name: cleanName(p.name), age: p.age, problem: p.problem, time: TIMES[p.time] ? p.time : old.time || "" };
-    ["alone", "home", "size"].forEach(function (k) { var v = extra(k, p[k]) || (p[k] === undefined ? extra(k, old[k]) : ""); if (v) S.plan[k] = v; });
+    EXTRA_KEYS.forEach(function (k) { var v = extra(k, p[k]) || (p[k] === undefined ? extra(k, old[k]) : ""); if (v) S.plan[k] = v; });
     save();
   }
   function planCode() {
@@ -114,12 +117,12 @@
     var q = new URLSearchParams(location.search), imported = false;
     var code = parseCode(q.get("code")), a = q.get("age"), p = q.get("struggle") || q.get("problem");
     if (code) { setPlan(code); imported = true; }
-    else if (ageObj(a) && probObj(p)) { setPlan({ name: q.get("name"), age: a, problem: p, time: q.get("time"), alone: q.get("alone") || "", home: q.get("home") || "", size: q.get("size") || "" }); imported = true; }
+    else if (ageObj(a) && probObj(p)) { var np = { name: q.get("name"), age: a, problem: p, time: q.get("time") }; EXTRA_KEYS.forEach(function (k) { np[k] = q.get(k) || ""; }); setPlan(np); imported = true; }
     else if (!S.plan) {
       try {
         var f = JSON.parse(lsGet("pp_answers")), nm = "";
         try { nm = sessionStorage.getItem("pp_puppy_name") || ""; } catch (e) {}
-        if (f && ageObj(f.age) && probObj(f.struggle)) { setPlan({ name: nm || f.name, age: f.age, problem: f.struggle, time: f.time, alone: f.alone || "", home: f.home || "", size: f.size || "" }); imported = true; }
+        if (f && ageObj(f.age) && probObj(f.struggle)) { var fp = { name: nm || f.name, age: f.age, problem: f.struggle, time: f.time }; EXTRA_KEYS.forEach(function (k) { fp[k] = f[k] || ""; }); setPlan(fp); imported = true; }
       } catch (e) {}
     }
     if (imported) S.imported = true;
@@ -137,13 +140,12 @@
   }
   function dayData(n) { return DAYS[n - 1]; }
   function focusDays() { var f = S.plan && FOCUS[S.plan.problem]; return f ? f.days : []; }
-  function daysLeft() { var used = Math.floor((Date.now() - S.firstOpen) / 86400000); return Math.max(0, C.ASK_HANNAH_DAYS - used); }
 
   /* Link that rebuilds this plan anywhere (works in Safari, another phone, a computer) */
   function magicLink() {
     var base = location.origin + location.pathname, p = S.plan; if (!p) return base;
     var q = new URLSearchParams(); if (p.name) q.set("name", p.name); q.set("age", p.age); q.set("struggle", p.problem); if (p.time) q.set("time", p.time);
-    ["alone", "home", "size"].forEach(function (k) { if (extra(k, p[k])) q.set(k, p[k]); });
+    EXTRA_KEYS.forEach(function (k) { if (extra(k, p[k])) q.set(k, p[k]); });
     return base + "?" + q.toString();
   }
   function copyText(txt, okMsg) {
@@ -216,8 +218,12 @@
   function dayTips(n) {
     var p = S.plan || {}, out = [], pr = PLAN.PROFILES[p.problem];
     if (focusDays().indexOf(n) >= 0 && pr) out.push(pr.emoji + " " + pr.trap);
-    if (extra("home", p.home) && PLAN.DAYS.home.indexOf(n) >= 0) out.push(PLAN.ADAPT.home[p.home].em + " " + PLAN.ADAPT.home[p.home].tip);
-    if (extra("alone", p.alone) && PLAN.DAYS.alone.indexOf(n) >= 0) out.push(PLAN.ADAPT.alone[p.alone].em + " " + PLAN.ADAPT.alone[p.alone].tip);
+    var D = PLAN.DAYS, on = function (k) { return (D[k] || []).indexOf(n) >= 0; }, t;
+    ["crate", "bite"].forEach(function (k) { if ((t = tipOf(k, p)) && on(k)) out.push(t.em + " " + t.tip); });
+    if ((t = tipOf("spot", p)) && on("spot")) out.push(t.em + " " + t.tip);
+    else if (extra("home", p.home) && on("home")) out.push(PLAN.ADAPT.home[p.home].em + " " + PLAN.ADAPT.home[p.home].tip);
+    if ((t = tipOf("hours", p)) && on("hours")) out.push(t.em + " " + t.tip);
+    else if (extra("alone", p.alone) && on("alone")) out.push(PLAN.ADAPT.alone[p.alone].em + " " + PLAN.ADAPT.alone[p.alone].tip);
     if (extra("size", p.size) && (PLAN.DAYS.size[p.size] || []).indexOf(n) >= 0) out.push(PLAN.ADAPT.size[p.size].em + " " + PLAN.ADAPT.size[p.size].tip);
     return out;
   }
@@ -282,7 +288,7 @@
     h += '<ul class="yp-list">';
     h += "<li><b>" + esc(tk.name) + ":</b> " + esc(tk.pic) + " Sessions: " + esc(tk.sess) + ". Watch for: " + esc(tk.watch) + ".</li>";
     h += "<li><b>Main focus, " + esc(pr.short.toLowerCase()) + ":</b> " + esc(f.text) + "</li>";
-    ["alone", "home", "size"].forEach(function (k) { var v = extra(k, p[k]); if (v) h += "<li><b>" + PLAN.ADAPT[k][v].em + " " + esc(PLAN.ADAPT[k][v].t) + ":</b> " + esc(PLAN.ADAPT[k][v].tip) + "</li>"; });
+    EXTRA_KEYS.forEach(function (k) { var o = tipOf(k, p); if (o) h += "<li><b>" + o.em + " " + esc(o.t) + ":</b> " + esc(o.tip) + "</li>"; });
     if (p.time && TIMES[p.time]) h += "<li><b>" + TIMES[p.time][0] + " Your " + esc(TIMES[p.time][1]) + ":</b> " + esc(TIMES[p.time][2]) + "</li>";
     h += "</ul>";
     if (p.age === "adult") h += '<p class="small">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>';
@@ -407,67 +413,6 @@
     h += '<p class="small mt2">' + esc(PRODUCTS.note) + " " + esc(PRODUCTS.disclaimer) + "</p>";
     return { title: "Products", tab: "products", html: h, after: function () { if (cat) { var el = $("#cat-" + cat); if (el) setTimeout(function () { el.scrollIntoView(); window.scrollBy(0, -64); }, 30); } } };
   };
-
-  /* ---------- Ask Hannah ---------- */
-  function localHelp(q) {
-    q = (q || "").toLowerCase(); var L = [];
-    if (/bit|nip|teeth|mouth|chew|shark/.test(q)) L = [["Biting & nipping guide", "#/guide/biting"], ["Day 5: Gentle Mouths", "#/day/5"], ["SOS help", "#/sos"]];
-    else if (/pee|poop|potty|accident|toilet|crate.*(pee|wet)|inside/.test(q)) L = [["Day 2: The Potty Routine", "#/day/2"], ["Lesson 2: Potty Training, the Calm Way", "#/watch/lesson-2"], ["SOS: pee right now", "#/watch/sos-pee"]];
-    else if (/night|cry|whin|sleep|crate|3 ?am|bed/.test(q)) L = [["Night & crate routine", "#/guide/night"], ["Day 4: The Crate Is a Happy Place", "#/day/4"], ["Lesson 3", "#/watch/lesson-3"]];
-    else if (/bark|zoom|noise|loud/.test(q)) L = [["Day 13: Quiet Moments", "#/day/13"], ["If X happens, do Y", "#/guide/troubleshoot"]];
-    else if (/leash|walk|pull|harness/.test(q)) L = [["Day 15: Collar, Harness & Leash", "#/day/15"]];
-    else if (/jump|greet/.test(q)) L = [["Day 11: Calm Greetings", "#/day/11"]];
-    else if (/come|recall|run/.test(q)) L = [["Day 12: The Recall Game", "#/day/12"]];
-    else if (/alone|leave|separat/.test(q)) L = [["Day 10: Little Moments Alone", "#/day/10"]];
-    else L = [["If X happens, do Y (15 common problems)", "#/guide/troubleshoot"], ["All 21 days", "#/days"]];
-    return L;
-  }
-  function bubHTML(m) {
-    var who = m.r === "h" ? '<span class="who">Hannah</span>' : "";
-    return '<div class="bub ' + m.r + '">' + who + (m.html || esc(m.t)) + "</div>";
-  }
-  VIEWS.ask = function () {
-    var left = daysLeft(), p = S.plan, h;
-    if (left <= 0) {
-      h = '<h1>Ask Hannah</h1><div class="card tint center"><div class="bigok">\ud83d\udc9b</div><h2>Your 30 days of Ask Hannah are complete</h2><p>You did the work. Your plan, lessons and guides stay right here, always.</p></div>' +
-        '<div class="card sun"><span class="pill sun">Keep Hannah in your pocket</span><h2 style="margin-top:8px">' + esc(C.UPSELL_NAME) + '</h2><p>Questions answered whenever you need them, long after the first 21 days.</p><p class="mt"><b>' + esc(C.UPSELL_PRICE_TEXT) + '</b>.</p><a class="btn mt" id="upsell" href="' + esc(C.UPSELL_URL) + '" target="_blank" rel="noopener">Get ' + esc(C.UPSELL_NAME) + ' \u2192</a></div>';
-      return { title: "Ask Hannah", tab: "ask", html: h, after: function () { var u = $("#upsell"); if (u && /REPLACE/.test(C.UPSELL_URL)) u.addEventListener("click", function (e) { e.preventDefault(); toast("Placeholder link. It will be added before launch."); }); } };
-    }
-    var live = !!C.ASK_HANNAH_ENDPOINT;
-    h = '<h1>Ask Hannah</h1><p class="small">' + left + " day" + (left === 1 ? "" : "s") + " of Ask Hannah left.</p>";
-    if (!live) h += '<div class="card sun" style="box-shadow:none"><b>\ud83d\udc9b Ask Hannah is coming online soon</b><p class="small">The chat isn\u2019t switched on yet. You can write your question now, and we\u2019ll point you to the part of your plan that covers it. Your 30 days are counted from the day you opened this app.</p></div>';
-    h += '<div class="chat" id="chat"><div class="bub h"><span class="who">Hannah</span>Hi' + (p.name ? "! How\u2019s " + esc(p.name) + " doing?" : "!") + " Ask me anything about your plan, like \u201cwhy does " + (p.name ? esc(p.name) : "my puppy") + " bite my ankles?\u201d</div>";
-    S.chat.forEach(function (m) { h += bubHTML(m); });
-    h += '</div><div class="sugg" id="sugg"><button type="button">Why is my puppy biting?</button><button type="button">Accidents in the house</button><button type="button">Crying in the crate at night</button></div>';
-    h += '<form class="composer" id="composer"><textarea id="q" rows="1" maxlength="600" placeholder="Type your question\u2026" aria-label="Your question"></textarea><button type="submit" aria-label="Send">\u27a4</button></form>';
-    h += '<p class="small center">Hannah shares general tips from your plan. For health worries, call your vet.</p>';
-    return { title: "Ask Hannah", tab: "ask", html: h, after: bindChat };
-  };
-  function bindChat() {
-    var chat = $("#chat"), q = $("#q"), form = $("#composer"), busy = false;
-    function add(m) { S.chat.push(m); S.chat = S.chat.slice(-40); save(); chat.insertAdjacentHTML("beforeend", bubHTML(m)); }
-    function send(text) {
-      text = (text || "").trim(); if (!text || busy) return;
-      add({ r: "u", t: text }); q.value = ""; busy = true; window.scrollTo(0, document.body.scrollHeight);
-      if (!C.ASK_HANNAH_ENDPOINT) {
-        var links = localHelp(text).map(function (l) { return '\u2022 <a href="' + l[1] + '">' + esc(l[0]) + "</a>"; }).join("\n");
-        setTimeout(function () { add({ r: "h", html: "Ask Hannah is coming online soon, so I can\u2019t answer in the chat yet. Your question is saved on this phone. Here\u2019s where your plan covers it:\n" + links }); busy = false; window.scrollTo(0, document.body.scrollHeight); }, 450);
-        return;
-      }
-      chat.insertAdjacentHTML("beforeend", '<div class="bub h typing" id="typing"><i></i><i></i><i></i></div>');
-      var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
-      var msgs = S.chat.slice(-12).map(function (m) { return { role: m.r === "u" ? "user" : "assistant", content: m.t || "" }; });
-      fetch(C.ASK_HANNAH_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ messages: msgs, profile: { name: S.plan.name, age: S.plan.age, problem: S.plan.problem, day: S.current }, window: { daysLeft: daysLeft() } }) })
-        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-        .then(function (j) { if (!j || !j.reply) throw new Error("empty"); $("#typing").remove(); add({ r: "h", t: String(j.reply) }); })
-        .catch(function () { var t = $("#typing"); if (t) t.remove(); add({ r: "h", html: "I couldn\u2019t reach the chat just now. " + (navigator.onLine === false ? "You look offline. " : "") + 'Try again in a moment, or check <a href="#/guide/troubleshoot">If X happens, do Y</a>.' }); })
-        .then(function () { clearTimeout(tm); busy = false; window.scrollTo(0, document.body.scrollHeight); });
-    }
-    form.addEventListener("submit", function (e) { e.preventDefault(); send(q.value); });
-    q.addEventListener("input", function () { q.style.height = "auto"; q.style.height = Math.min(120, q.scrollHeight) + "px"; });
-    $$("#sugg button").forEach(function (b) { b.addEventListener("click", function () { send(b.textContent); }); });
-  }
 
   /* ---------- guides, family, certificate, more ---------- */
   function guideById(id) { for (var i = 0; i < CONTENT.guides.length; i++) if (CONTENT.guides[i].id === id) return CONTENT.guides[i]; return CONTENT.guides[2]; }

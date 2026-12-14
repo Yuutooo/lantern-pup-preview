@@ -205,7 +205,7 @@ window.PP = {
   },
   save: function (a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
   load: function () {
-    var p = new URLSearchParams(location.search), keys = ["age","struggle","alone","home","size"], a = {}, ok = false;
+    var p = new URLSearchParams(location.search), keys = ["age","struggle","alone","home","size","crate","bite","spot","hours"], a = {}, ok = false;
     keys.forEach(function (k) { if (p.get(k)) { a[k] = p.get(k); ok = true; } });
     if (ok && a.age && a.struggle) { var n = this.getName(); if (n) a.name = n; var t = this.getTime(); if (t) a.time = t; return a; }
     try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; var t2 = this.getTime(); if (t2) s.time = t2; else delete s.time; return s; } } catch (e) {}

@@ -2,7 +2,33 @@
   var $ = function (id) { return document.getElementById(id); };
   var step = 0, answers = {}, puppyName = "", lastName = "", pendingTime = "";
   var Q = window.QUIZ;
-  var NAME_STEP = Q.length;            // optional last step, after the 5 questions
+  var FU = window.FOLLOWUPS || {}, NODS = window.NODS || {};
+  /* Branching: the question order depends on the answers so far. At most ONE follow-up (6-7 screens in all). */
+  function seq(a) {
+    a = a || answers;
+    var s = ["age", "struggle"], fu = "";
+    if (a.struggle === "night" && FU.crate) fu = "crate";
+    else if (a.struggle === "biting" && FU.bite) fu = "bite";
+    if (fu) s.push(fu);
+    s.push("alone");
+    if (!fu && a.alone === "away" && a.struggle !== "potty" && FU.hours) { fu = "hours"; s.push(fu); }
+    s.push("home");
+    if (!fu && a.struggle === "potty") {
+      if (a.home === "apartment" && FU.spot) { fu = "spot"; s.push(fu); }
+      else if (a.home && a.alone === "away" && FU.hours) { fu = "hours"; s.push(fu); }
+    }
+    s.push("size");
+    return s;
+  }
+  /* Questions still to come might add a follow-up: count it until we know (the bar never jumps back) */
+  function totalQs() {
+    var s = seq(), known = s.some(function (k) { return !!FU[k]; });
+    var open = !known && (!answers.struggle || !answers.alone || (answers.struggle === "potty" && !answers.home));
+    return s.length + (open ? 1 : 0);
+  }
+  function qdef(k) { return Q.filter(function (x) { return x.key === k; })[0] || FU[k]; }
+  function prune() { var keep = {}; seq().forEach(function (k) { keep[k] = 1; }); ["age","struggle","alone","home","size","crate","bite","spot","hours"].forEach(function (k) { if (!keep[k]) delete answers[k]; }); }
+  var nodTimer = null, NOD_MS = 1400;
   var ANGLE = PP.getAngle(), ANG = ANGLE ? window.ANGLES[ANGLE] : null;   // ad angle (?a=); the headline is swapped inline in index.html
   PP.carry();                                                             // remember the ad's utm_* params for the sales page
   function withCarry(qs) { var c = PP.carry(); return qs + (c ? (qs ? "&" : "") + c : ""); }
@@ -16,10 +42,12 @@
   function labelFor(key, v) { var q = Q.filter(function (x) { return x.key === key; })[0]; return (q.opts.filter(function (o) { return o.v === v; })[0] || {}).t || v; }
 
   function renderQ() {
-    if (step >= NAME_STEP) { renderNameStep(); return; }
-    var q = Q[step];
-    $("qcount").textContent = "Question " + (step + 1) + " of " + Q.length;
-    $("bar").style.width = ((step) / Q.length * 100) + "%";
+    clearTimeout(nodTimer);
+    var S = seq(), T = totalQs();
+    if (step >= S.length) { renderNameStep(); return; }
+    var q = qdef(S[step]);
+    $("qcount").textContent = "Question " + (step + 1) + " of " + T;
+    $("bar").style.width = (step / (T + 1) * 100) + "%";
     $("backBtn").hidden = step === 0;
     var h = '<div class="slide"><div class="qemoji">' + q.emoji + '</div><h2 class="qtitle">' + q.title + '</h2><p class="qhint">' + q.hint + '</p><div class="opts">';
     var opts = q.opts;
@@ -31,13 +59,15 @@
     });
     h += '</div></div>';
     $("qbody").innerHTML = h;
-    var pb = document.querySelector(".progress"); pb.setAttribute("aria-valuenow", step);
+    var pb = document.querySelector(".progress"); pb.setAttribute("aria-valuemax", T + 1); pb.setAttribute("aria-valuenow", step);
   }
 
   /* Optional last step: puppy name (with Skip) */
   function renderNameStep() {
+    clearTimeout(nodTimer);
     $("qcount").textContent = "Last step · optional";
-    $("bar").style.width = "100%";
+    $("bar").style.width = (totalQs() / (totalQs() + 1) * 100) + "%";
+    document.querySelector(".progress").setAttribute("aria-valuenow", totalQs());
     $("backBtn").hidden = false;
     $("qbody").innerHTML =
       '<div class="slide"><div class="qemoji">🐾</div><h2 class="qtitle">What\'s your puppy\'s name? <span class="opt-tag">(optional)</span></h2>' +
@@ -60,14 +90,25 @@
 
   var stepT = Date.now();
   function pick(v) {
-    answers[Q[step].key] = v;
-    track("QuizStep", { step: step + 1, question: Q[step].key, answer: v, seconds: Math.round((Date.now() - stepT) / 1000) });
-    stepT = Date.now();
+    var key = seq()[step];
+    answers[key] = v; prune();
+    track("QuizStep", { step: step + 1, question: key, answer: v, seconds: Math.round((Date.now() - stepT) / 1000) });
     var btns = document.querySelectorAll(".opt");
     btns.forEach(function (b) { if (b.dataset.v === v) b.classList.add("sel"); });
-    $("bar").style.width = ((step + 1) / Q.length * 100) + "%";
-    setTimeout(function () { step++; renderQ(); }, 260);
+    var T = totalQs();
+    $("bar").style.width = ((step + 1) / (T + 1) * 100) + "%";
+    var nod = NODS[key] && NODS[key][v];
+    setTimeout(function () { if (nod) showNod(nod); else next(); }, 260);
   }
+  /* Micro-agreement: a short line that validates the answer and ties it to the plan, then moves on */
+  function showNod(text) {
+    $("qbody").innerHTML = '<div class="slide nod" role="status"><div class="nod-ic" aria-hidden="true">✓</div><p class="nod-t"></p>' +
+      '<button class="btn nod-next" id="nodNext" type="button">Next →</button><div class="nod-bar" aria-hidden="true"><i></i></div></div>';
+    $("qbody").querySelector(".nod-t").textContent = text;
+    $("nodNext").focus({ preventScroll: true });
+    nodTimer = setTimeout(next, NOD_MS);
+  }
+  function next() { clearTimeout(nodTimer); step++; stepT = Date.now(); renderQ(); }
 
   function submitName(skip) {
     var raw = skip ? "" : ($("puppyName") ? $("puppyName").value : "");
@@ -76,6 +117,7 @@
     lastName = puppyName;
     if (puppyName) answers.name = puppyName; else delete answers.name;
     if (pendingTime && PP.setTime(pendingTime)) answers.time = pendingTime;
+    prune();
     finish();
   }
 
@@ -101,6 +143,7 @@
     $("resEyebrow").textContent = "Your result: " + p.name;
     $("resTitle").textContent = poss + " plan is ready";
     $("resIntro").textContent = "Based on your answers, the hardest part right now is " + (STRUGGLE_TXT[a.struggle] || "the daily chaos") + ". That\u2019s common with puppies, and it\u2019s easier when you know the one thing to do today.";
+    paintSummary(a, possLow);
     var cta = "Start " + possLow + " Day 1 \u2192";
     ["ctaResult", "ctaResult2"].forEach(function (id) { $(id).textContent = cta; });
 
@@ -124,7 +167,9 @@
       (p.friction ? '<p class="friction">' + p.friction + '</p>' : '') +
       '<div class="chips"><span class="chip">🎂 ' + labelFor("age", a.age) + '</span><span class="chip">🏠 ' + (ADAPT.alone[a.alone] || {}).t + '</span><span class="chip">' + (ADAPT.home[a.home] || {}).t + '</span><span class="chip">📏 ' + (ADAPT.size[a.size] || {}).t + '</span></div>';
     var tips = '';
-    [ADAPT.alone[a.alone], ADAPT.home[a.home], ADAPT.size[a.size]].forEach(function (x) { if (x) tips += '<div class="card"><b>' + x.t + ':</b> ' + x.tip + '</div>'; });
+    var FT = window.FOLLOW_TIPS || {};
+    [ADAPT.alone[a.alone], ADAPT.home[a.home], ADAPT.size[a.size]].concat(["crate", "bite", "spot", "hours"].map(function (k) { return FT[k] && FT[k][a[k]]; }))
+      .forEach(function (x) { if (x) tips += '<div class="card"><b>' + x.t + ':</b> ' + x.tip + '</div>'; });
     $("tipsBox").innerHTML = tips;
     $("giftFridgeNote").textContent = "One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge" + (puppyName ? ", then write " + puppyName + "\u2019s name in the \u201CPuppy\u201D box at the top." : ".");
 
@@ -137,6 +182,24 @@
     document.querySelectorAll(".wrap").forEach(function (w) { w.classList.add("res"); });
     var st = $("resSticky"); st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky");
     startVideo();
+  }
+
+  /* "Here's what your first week looks like": 3 points from the answers (age, main problem, home) */
+  function paintSummary(a, possLow) {
+    var tr = TRACKS[a.age], FT = window.FOLLOW_TIPS || {}, w1 = (WEEK1[a.struggle] || [])[0], li = [];
+    var ft = function (k) { return a[k] && FT[k] && FT[k][a[k]] ? FT[k][a[k]] : null; };
+    li.push(["\uD83C\uDF82", tr.name + ".", "Potty breaks " + tr.potty + ", and short sessions sized for " + possLow + " age."]);
+    var fu = ft("crate") || ft("bite");
+    li.push([PROFILES[a.struggle].emoji, ({ potty: "Potty", biting: "Biting", night: "Nights", barking: "Barking and zoomies" })[a.struggle] + (fu ? " (" + fu.t.toLowerCase() + ")" : "") + ".",
+      (w1 ? "Day 1 starts with \u201C" + w1.t + ".\u201D " : "") + (fu ? fu.tip : "")]);
+    var hm = ft("spot") || ADAPT.home[a.home], al = ft("hours");
+    if (hm) li.push([a.home === "apartment" ? "\uD83C\uDFE2" : "\uD83C\uDFE1", hm.t + ".", hm.tip + (al ? " " + al.tip : "")]);
+    var ul = $("resSummaryList"); ul.innerHTML = "";
+    li.forEach(function (r) {
+      var el = document.createElement("li"), em = document.createElement("span"), d = document.createElement("div"), b = document.createElement("b");
+      em.className = "sm-em"; em.setAttribute("aria-hidden", "true"); em.textContent = r[0]; b.textContent = r[1];
+      d.appendChild(b); d.appendChild(document.createTextNode(" " + r[2])); el.appendChild(em); el.appendChild(d); ul.appendChild(el);
+    });
   }
 
   var current = null;
@@ -264,8 +327,9 @@
   }
 
   $("startBtn").onclick = function () { stepT = Date.now(); step = 0; answers = {}; pendingTime = PP.getTime(); show("quiz"); renderQ(); primeVideo(); };
-  $("backBtn").onclick = function () { if (step > 0) { if (window.trackGA) trackGA("quiz_back", { from_step: step + 1 }); if (step === NAME_STEP) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
+  $("backBtn").onclick = function () { if (step > 0) { if (window.trackGA) trackGA("quiz_back", { from_step: step + 1 }); if (step >= seq().length && $("puppyName")) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
   $("qbody").addEventListener("click", function (e) {
+    if (e.target.closest("#nodNext")) { next(); return; }
     var b = e.target.closest(".opt"); if (b) { pick(b.dataset.v); return; }
     var tb = e.target.closest("#qTimeOpts .time-opt");
     if (tb) {

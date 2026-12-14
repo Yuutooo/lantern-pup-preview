@@ -20,7 +20,7 @@
   <section class="hero center" id="intro">
     <span class="eyebrow">The 60-second puppy check</span>
     <h1 id="introH1">Too much puppy advice, not enough sleep? <span style="color:var(--brand)">Find your puppy's routine.</span></h1>
-    <p class="lead" id="introSub">Answer 5 quick questions. Get a Week 1 routine matched to your puppy's age, with one clear step a day that fits your home and schedule.</p>
+    <p class="lead" id="introSub">Answer a few quick questions. Get a Week 1 routine matched to your puppy's age, with one clear step a day that fits your home and schedule.</p>
     <script>PP.applyAngle();</script>
     <svg class="hero-art" viewBox="0 0 200 180" role="img" aria-label="Cartoon puppy">
       <ellipse cx="100" cy="168" rx="62" ry="8" fill="#000" opacity=".07"/>
@@ -40,13 +40,13 @@
       <li>Built around the 10 calm minutes you actually have each day</li>
     </ul>
     <button class="btn" id="startBtn">Take the 60-second puppy check →</button>
-    <p class="small" style="margin-top:12px">5 quick questions · No signup to see your result</p>
+    <p class="small" style="margin-top:12px">About 60 seconds · No signup to see your result</p>
   </section>
 
   <!-- 2. QUIZ -->
   <section id="quiz" aria-live="polite">
-    <div class="qmeta"><button id="backBtn" hidden>← Back</button><span id="qcount">Question 1 of 5</span></div>
-    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="bar"></i></div>
+    <div class="qmeta"><button id="backBtn" hidden>← Back</button><span id="qcount">Question 1 of 6</span></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><i id="bar"></i></div>
     <div id="qbody"></div>
   </section>
 
@@ -81,6 +81,7 @@
         <span class="eyebrow" id="resEyebrow">Your result</span>
         <h1 class="res-h1" id="resTitle">Your result</h1>
         <p class="res-intro" id="resIntro"></p>
+        <div class="res-summary" id="resSummary"><h2 class="res-h2">Here's what your first week looks like</h2><ul class="sm-list" id="resSummaryList"></ul></div>
         <h2 class="res-h2">The 21-Day Puppy Plan gives you:</h2>
         <ul class="checks res-list" id="resList">
           <li>One clear step a day: a goal, one main exercise and a 2-minute routine</li>

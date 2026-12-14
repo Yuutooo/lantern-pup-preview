@@ -118,13 +118,13 @@ window.WEEK1 = {
    and the angle is carried to the sales page and to the checkout (sck). No ?a= keeps the default headline. */
 window.ANGLES = {
   nights:      { struggle: "night",  h1: "Puppy crying in the crate at night?", h1b: "Find a calm bedtime routine.",
-                 sub: "Answer 5 quick questions. Get a Week 1 routine for your puppy's age, starting with tonight's wind-down." },
+                 sub: "Answer a few quick questions. Get a Week 1 routine for your puppy's age, starting with tonight's wind-down." },
   biting:      { struggle: "biting", h1: "Does your puppy bite you more than anyone else?", h1b: "Find out why, and what to do today.",
-                 sub: "Answer 5 quick questions. Get a Week 1 routine for your puppy's age, with kind steps for the bitey hour." },
+                 sub: "Answer a few quick questions. Get a Week 1 routine for your puppy's age, with kind steps for the bitey hour." },
   overwhelmed: { struggle: "",       h1: "New puppy, running on empty?", h1b: "You're not doing it wrong.",
                  sub: "The first weeks are hard for a lot of owners. Answer 5 quick questions and get one clear step a day for your puppy's age." },
   potty:       { struggle: "potty",  h1: "Peeing right after coming back inside?", h1b: "Find your puppy's potty rhythm.",
-                 sub: "Answer 5 quick questions. Get a Week 1 potty routine matched to your puppy's age and your home." }
+                 sub: "Answer a few quick questions. Get a Week 1 potty routine matched to your puppy's age and your home." }
 };
 
 /* Sales page H1, first part, by the struggle picked in the quiz (or the ad's angle).
@@ -135,4 +135,97 @@ window.SALES_H1 = {
   biting:  "Hands, ankles, sleeves?",
   night:   "Crying at 2 a.m.?",
   barking: "Barking and zoomies all evening?"
+};
+
+/* ---------- Branching (Adendo 2, 2026-12-14) ----------
+   One follow-up question at most, picked from the answers so far (keeps the check to 6-7 screens):
+   - struggle night  -> crate   (asked right after "struggle")
+   - struggle biting -> bite    (asked right after "struggle")
+   - struggle potty + home apartment -> spot (asked right after "home")
+   - alone away (and no follow-up yet) -> hours (asked right after "alone", or after "home" for potty owners
+     so the apartment question keeps priority)
+   Each answer is saved in pp_answers under its key and feeds the sales page, the thank-you link and the app. */
+window.FOLLOWUPS = {
+  crate: { key:"crate", emoji:"🛏️", title:"Where does the crate sleep?", hint:"Nights depend a lot on this.",
+    opts:[ {v:"bedroom",em:"🛏️",t:"In our bedroom"}, {v:"other",em:"🚪",t:"In another room"}, {v:"none",em:"📦",t:"No crate yet"} ] },
+  bite:  { key:"bite", emoji:"🦈", title:"When is the biting worst?", hint:"Pick the one you see most.",
+    opts:[ {v:"play",em:"🧸",t:"During play"}, {v:"evening",em:"🌆",t:"In the evening"}, {v:"picked",em:"🤲",t:"When we pick them up or touch them"} ] },
+  spot:  { key:"spot", emoji:"🏢", title:"Pads, balcony, or going downstairs?", hint:"Where potty happens right now.",
+    opts:[ {v:"pads",em:"🧻",t:"Pads inside"}, {v:"balcony",em:"🌿",t:"Balcony or patio"}, {v:"down",em:"🛗",t:"We go downstairs"} ] },
+  hours: { key:"hours", emoji:"⏳", title:"How long is the puppy alone?", hint:"On a normal weekday, at the longest stretch.",
+    opts:[ {v:"lt2",em:"🕐",t:"Under 2 hours"}, {v:"2to4",em:"🕑",t:"2 to 4 hours"}, {v:"4plus",em:"🕓",t:"More than 4 hours"} ] }
+};
+
+/* Short nod after each answer: validates and ties it to the plan.
+   Rules: no statistics, no testimonials, no result promises. */
+window.NODS = {
+  age: {
+    "8-12w":  "Baby stage. Your plan uses Track A: tiny sessions, lots of naps and frequent potty breaks.",
+    "12-16w": "Busy explorer age. Your plan uses Track B, with notes for teething and gentle new experiences.",
+    "16w-6m": "Teen in training. Your plan uses Track C: a bit more energy, a bit more practice."
+  },
+  struggle: {
+    potty:   "Accidents right after coming inside are really common. Your Week 1 starts with a simple potty rhythm.",
+    biting:  "Needle teeth are a normal puppy phase. Your plan starts with what to do the moment teeth touch skin.",
+    night:   "Crate crying at this age is really common. Your plan starts with a night routine built for it.",
+    barking: "Barking is your puppy talking. Your plan starts with finding the reason and meeting the need first."
+  },
+  crate: {
+    bedroom: "Good start. A crate close to you helps a lot of puppies settle, and your night routine builds on it.",
+    other:   "That can work. Your night routine shows how to keep night trips calm, and when moving the crate closer for a while helps.",
+    none:    "No crate yet is fine. Day 4 shows how to set one up so it feels like a den."
+  },
+  bite: {
+    play:    "Play biting is very common. Your plan swaps hands for toys, starting on Day 5.",
+    evening: "The evening bitey hour is often an overtired puppy. Your plan adds nap blocks before it.",
+    picked:  "Biting when handled often means \"I'm not sure about this.\" Day 6, Happy Handling, works on exactly that."
+  },
+  alone: {
+    always: "Lucky pup. Your plan still adds short alone moments, so relaxing without you feels normal.",
+    part:   "Your routine fits around the gaps, with ideas for who covers the midday break.",
+    away:   "Thanks for being honest. Your plan helps you build the day around midday breaks."
+  },
+  hours: {
+    lt2:   "Short stretches. Your plan builds alone time a little at a time on Day 10.",
+    "2to4":"A midday break helps here. Your routine is built around those gaps.",
+    "4plus":"Young puppies can't hold it that long yet, so your plan helps you line up a midday helper."
+  },
+  home: {
+    apartment: "Apartment pups do well with one fixed door-to-spot route. That's built into your plan.",
+    yard:      "A yard helps most when you go out together. Your plan shows how to make every trip count."
+  },
+  spot: {
+    pads:    "Pads can be a bridge. Your plan keeps one spot and one cue, which makes a later switch easier.",
+    balcony: "A balcony spot works. Same spot, same cue, a treat the second they finish.",
+    down:    "Going downstairs takes time, so your plan uses a quick door-to-spot route. Carrying a small pup is fine."
+  },
+  size: {
+    small:  "Small pups have small bladders, so your plan leans toward more potty trips.",
+    medium: "Medium pups usually fit the standard rhythm well.",
+    large:  "Big pups grow fast. Your plan keeps play gentle on growing joints."
+  }
+};
+
+/* Tips from the follow-up answers (sales page "Your plan" block, quiz summary, app). */
+window.FOLLOW_TIPS = {
+  crate: {
+    bedroom: { t:"Crate in your bedroom", tip:"Keep it there for now. Night trips stay short and quiet: lights low, few words, straight back with a chew." },
+    other:   { t:"Crate in another room", tip:"For the first weeks, many puppies settle faster with the crate next to your bed. Move it back gradually once nights are calm." },
+    none:    { t:"No crate yet", tip:"Pick a crate or pen where your puppy can stand, turn and lie down. Day 4 turns it into a happy place before the first long night." }
+  },
+  bite: {
+    play:    { t:"Biting during play", tip:"Keep a tug toy in every room. Teeth on skin: freeze, offer the toy, praise the second they grab it." },
+    evening: { t:"Evening bitey hour", tip:"Plan a nap in the crate or pen with a chew before the usual bitey time. Overtired puppies bite more." },
+    picked:  { t:"Biting when handled", tip:"Short touches with a treat, then stop before the wiggles (Day 6). Pick up less for now and let them come to you." }
+  },
+  spot: {
+    pads:    { t:"Pads inside", tip:"Keep the pad in one place and use the same cue every time. When you move outside later, bring a used pad to the new spot." },
+    balcony: { t:"Balcony or patio", tip:"Use one corner, the same cue, and a treat the second they finish. Clean it often so the spot stays inviting." },
+    down:    { t:"Going downstairs", tip:"Have shoes, leash and treats by the door. Carry a small puppy to the spot to avoid hallway accidents." }
+  },
+  hours: {
+    lt2:    { t:"Alone under 2 hours", tip:"Practice short absences with a chew (Day 10) so the real ones feel normal." },
+    "2to4": { t:"Alone 2 to 4 hours", tip:"Plan a potty break in the middle if you can, and leave a chew or food toy in the pen." },
+    "4plus":{ t:"Alone more than 4 hours", tip:"Young puppies need a midday helper for this: family, neighbor, walker or daycare. Build the day around that break." }
+  }
 };

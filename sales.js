@@ -30,9 +30,13 @@
     var row = function (em, label, text) { li.push('<li><span class="pb-em" aria-hidden="true">' + em + '</span><div><b>' + label + '</b> ' + text + '</div></li>'); };
     var esc = function (v) { var d = document.createElement("div"); d.textContent = v; return d.innerHTML; };
     row("\uD83C\uDF82", esc(tr.name) + ".", "Potty breaks " + esc(tr.potty) + ", and short sessions sized for this age.");
-    row(pr.emoji, "Week 1 focus: " + ({ potty: "the potty rhythm", biting: "biting and nipping", night: "nights and the crate", barking: "barking and calm" })[struggle] + ".", esc(pr.friction));
+    var FT = window.FOLLOW_TIPS || {}, ft = function (k) { return FT[k] && a[k] && Object.prototype.hasOwnProperty.call(FT[k], a[k]) ? FT[k][a[k]] : null; };
+    var fu = ft("crate") || ft("bite");
+    row(pr.emoji, "Week 1 focus: " + ({ potty: "the potty rhythm", biting: "biting and nipping", night: "nights and the crate", barking: "barking and calm" })[struggle] + ".", esc(pr.friction) + (fu ? " " + esc(fu.tip) : ""));
     ["alone", "home", "size"].forEach(function (k) {
       var o = AD[k] && a[k] && Object.prototype.hasOwnProperty.call(AD[k], a[k]) ? AD[k][a[k]] : null;
+      var sub = k === "alone" ? ft("hours") : k === "home" ? ft("spot") : null;   // the follow-up answer is more specific
+      if (sub) o = sub;
       if (o) row({ alone: "\uD83C\uDFE0", home: "\uD83D\uDEAA", size: "\uD83D\uDCCF" }[k], esc(o.t) + ".", esc(o.tip));
     });
     if (t && PP.TIMES[t]) row(PP.TIMES[t].emoji, "Your 10 minutes: " + esc(PP.TIMES[t].label) + ".", esc(PP.TIMES[t].tip));
