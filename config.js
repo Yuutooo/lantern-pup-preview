@@ -27,7 +27,7 @@ window.FUNNEL = {
   // OPTIONAL Microsoft Clarity (session recordings + heatmaps). Leave "" until you
   // create a free project at https://clarity.microsoft.com and paste the Project ID.
   // The loader below injects the official Clarity script only when this is non-empty.
-  CLARITY_PROJECT_ID: "",
+  CLARITY_PROJECT_ID: "zsofsuhjvk",
 
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
