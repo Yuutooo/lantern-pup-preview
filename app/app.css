@@ -303,3 +303,13 @@ details .stats{margin-top:6px}
 .guide-lead{font-size:1.05rem;color:var(--ink);font-weight:700;margin-top:8px;line-height:1.35}
 .continue-web{display:block;width:100%;text-align:center;margin-top:22px;padding:14px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Personal plan from the quiz: "For [Name]" box on a day + "Your plan" card on Today */
+.forbox{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff7e6;border:1px solid #f6dfae;font-size:.95rem}
+.forbox .forh{display:block;color:#8a6000;margin-bottom:4px}
+.forbox p{margin:6px 0 0}
+.forbox .fortime{font-weight:700;margin-top:2px}
+.yourplan{margin-top:16px}
+.yourplan h2{margin:8px 0 4px}
+.yourplan .yp-prof{margin:0 0 8px}
+.yp-list{margin:8px 0 10px;padding-left:18px}
+.yp-list li{margin:6px 0}

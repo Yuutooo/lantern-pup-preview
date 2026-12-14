@@ -443,3 +443,16 @@ body.ds-open{overflow:hidden}
 .ds-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:1.1rem;cursor:pointer;border-radius:99px}
 @keyframes dsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ds-card{animation:none}}
+
+/* "Your plan, built for [Name]" on the sales page (from the quiz answers) */
+.plan-built{text-align:left;margin-top:14px}
+.plan-built[hidden]{display:none}
+.pb-h{font-size:1.25rem;margin:0 0 10px}
+.pb-list{list-style:none;margin:0;padding:0}
+.pb-list li{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:.95rem;line-height:1.45}
+.pb-em{flex:0 0 auto;font-size:1.15rem;line-height:1.3}
+.pb-sub{font-weight:800;margin:14px 0 6px}
+.pb-days{margin:0;padding-left:0;list-style:none;counter-reset:none}
+.pb-days li{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:.93rem}
+.pb-days li b{display:block}
+.pb-note{margin-top:10px}

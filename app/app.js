@@ -91,7 +91,15 @@
   /* ---------- plan, progress ---------- */
   function ageObj(v) { for (var i = 0; i < AGES.length; i++) if (AGES[i].v === v) return AGES[i]; return null; }
   function probObj(v) { for (var i = 0; i < PROBS.length; i++) if (PROBS[i].v === v) return PROBS[i]; return null; }
-  function setPlan(p) { S.plan = { name: cleanName(p.name), age: p.age, problem: p.problem, time: TIMES[p.time] ? p.time : (S.plan && S.plan.time) || "" }; save(); }
+  /* Quiz answers the app personalizes with (closed lists: anything else is ignored) */
+  var PLAN = window.LP_PLAN || { PROFILES: {}, ADAPT: { alone: {}, home: {}, size: {} }, DAYS: { home: [], alone: [], size: {} } };
+  function extra(k, v) { return v && Object.prototype.hasOwnProperty.call(PLAN.ADAPT[k], v) ? v : ""; }
+  function setPlan(p) {
+    var old = S.plan || {};
+    S.plan = { name: cleanName(p.name), age: p.age, problem: p.problem, time: TIMES[p.time] ? p.time : old.time || "" };
+    ["alone", "home", "size"].forEach(function (k) { var v = extra(k, p[k]) || (p[k] === undefined ? extra(k, old[k]) : ""); if (v) S.plan[k] = v; });
+    save();
+  }
   function planCode() {
     var p = S.plan; if (!p) return "";
     var ai = AGES.indexOf(ageObj(p.age)) + 1, pi = PROBS.indexOf(probObj(p.problem)) + 1;
@@ -106,12 +114,12 @@
     var q = new URLSearchParams(location.search), imported = false;
     var code = parseCode(q.get("code")), a = q.get("age"), p = q.get("struggle") || q.get("problem");
     if (code) { setPlan(code); imported = true; }
-    else if (ageObj(a) && probObj(p)) { setPlan({ name: q.get("name"), age: a, problem: p, time: q.get("time") }); imported = true; }
+    else if (ageObj(a) && probObj(p)) { setPlan({ name: q.get("name"), age: a, problem: p, time: q.get("time"), alone: q.get("alone") || "", home: q.get("home") || "", size: q.get("size") || "" }); imported = true; }
     else if (!S.plan) {
       try {
         var f = JSON.parse(lsGet("pp_answers")), nm = "";
         try { nm = sessionStorage.getItem("pp_puppy_name") || ""; } catch (e) {}
-        if (f && ageObj(f.age) && probObj(f.struggle)) { setPlan({ name: nm || f.name, age: f.age, problem: f.struggle, time: f.time }); imported = true; }
+        if (f && ageObj(f.age) && probObj(f.struggle)) { setPlan({ name: nm || f.name, age: f.age, problem: f.struggle, time: f.time, alone: f.alone || "", home: f.home || "", size: f.size || "" }); imported = true; }
       } catch (e) {}
     }
     if (imported) S.imported = true;
@@ -135,6 +143,7 @@
   function magicLink() {
     var base = location.origin + location.pathname, p = S.plan; if (!p) return base;
     var q = new URLSearchParams(); if (p.name) q.set("name", p.name); q.set("age", p.age); q.set("struggle", p.problem); if (p.time) q.set("time", p.time);
+    ["alone", "home", "size"].forEach(function (k) { if (extra(k, p[k])) q.set(k, p[k]); });
     return base + "?" + q.toString();
   }
   function copyText(txt, okMsg) {
@@ -203,15 +212,36 @@
   var cur = "", curArgs = [];
   var VIEWS = {};
 
+  /* "For [Name]" box: time window, age-track note, and the quiz tips linked to this day */
+  function dayTips(n) {
+    var p = S.plan || {}, out = [], pr = PLAN.PROFILES[p.problem];
+    if (focusDays().indexOf(n) >= 0 && pr) out.push(pr.emoji + " " + pr.trap);
+    if (extra("home", p.home) && PLAN.DAYS.home.indexOf(n) >= 0) out.push(PLAN.ADAPT.home[p.home].em + " " + PLAN.ADAPT.home[p.home].tip);
+    if (extra("alone", p.alone) && PLAN.DAYS.alone.indexOf(n) >= 0) out.push(PLAN.ADAPT.alone[p.alone].em + " " + PLAN.ADAPT.alone[p.alone].tip);
+    if (extra("size", p.size) && (PLAN.DAYS.size[p.size] || []).indexOf(n) >= 0) out.push(PLAN.ADAPT.size[p.size].em + " " + PLAN.ADAPT.size[p.size].tip);
+    return out;
+  }
+  function forBox(n, withTrack) {
+    var p = S.plan || {}, d = dayData(n), tk = track(), trNote = withTrack ? d.tracks[tk] || "" : "", tips = dayTips(n), h = "";
+    var tm = p.time && TIMES[p.time] ? TIMES[p.time][0] + " Best in your " + TIMES[p.time][1] + "." : "";
+    if (!tm && !trNote && !tips.length) return "";
+    h += '<div class="forbox"><b class="forh">For ' + esc(p.name || "your dog") + "</b>";
+    if (tm) h += '<p class="fortime">' + esc(tm) + "</p>";
+    if (trNote) h += '<p><b>' + (p.age === "adult" ? "Track C pace" : esc(TRACKS[tk].name.split(" \u00b7 ")[0])) + ":</b> " + trNote + "</p>";
+    tips.forEach(function (t) { h += "<p>" + esc(t) + "</p>"; });
+    return h + "</div>";
+  }
   function dayCard(n, isToday) {
     var d = dayData(n), done = !!S.done[n], ch = S.checks[n] || [], L = DAY2LESSON[n], les = LESSONS[L - 1];
     var tk = track(), trNote = d.tracks[tk] || "";
     var isFocus = focusDays().indexOf(n) >= 0;
-    var h = '<div class="card"><div class="dayhead"><div class="daybadge' + (done ? " done" : "") + '"><div><small>Day</small><b>' + n + '</b></div></div><div><span class="pill">Week ' + d.week + " \u00b7 " + esc(CONTENT.weeks[d.week]) + "</span>" + (isFocus ? ' <span class="pill sun">\u2605 Your focus</span>' : "") + (done ? ' <span class="pill brand">Done</span>' : "") + "<h2 style=\"margin:4px 0 0\">" + esc(d.title) + "</h2></div></div>";
+    var h = '<div class="card"><div class="dayhead"><div class="daybadge' + (done ? " done" : "") + '"><div><small>Day</small><b>' + n + '</b></div></div><div><span class="pill">Week ' + d.week + " \u00b7 " + esc(CONTENT.weeks[d.week]) + "</span>" + (isFocus ? ' <span class="pill sun">\u2605 Focus for you</span>' : "") + (done ? ' <span class="pill brand">Done</span>' : "") + "<h2 style=\"margin:4px 0 0\">" + esc(d.title) + "</h2></div></div>";
     if (S.repeats[n]) h += '<p class="small" style="margin-top:10px">You\u2019ve repeated this day ' + S.repeats[n] + "\u00d7. Repeating is how it sticks. No deadline.</p>";
+    var fb = forBox(n, true);
     h += '<div class="sect"><h3><span class="ic">\ud83c\udfaf</span>Today\u2019s goal</h3><p>' + esc(d.goal) + "</p></div>";
+    if (fb) h += fb;
     h += '<div class="sect"><h3><span class="ic">\ud83d\udc15</span>Main exercise: ' + esc(d.exerciseTitle) + '</h3><div class="rich">' + d.exercise + "</div>";
-    if (trNote) h += '<div class="track"><b>' + (S.plan && S.plan.age === "adult" ? "Track C pace" : esc(TRACKS[tk].name.split(" \u00b7 ")[0])) + ":</b> " + trNote + "</div>";
+    if (trNote && !fb) h += '<div class="track"><b>' + (S.plan && S.plan.age === "adult" ? "Track C pace" : esc(TRACKS[tk].name.split(" \u00b7 ")[0])) + ":</b> " + trNote + "</div>";
     h += "</div>";
     h += '<div class="sect"><h3><span class="ic">\u23f1\ufe0f</span>2-minute routine: ' + esc(d.routineTitle) + '</h3><div class="rich">' + d.routine + "</div></div>";
     h += '<div class="sect warn"><h3><span class="ic">\u26a0\ufe0f</span>Mistake to skip</h3><div class="rich">' + d.mistake + "</div></div>";
@@ -244,6 +274,26 @@
     });
   }
 
+  /* Today: "Your plan" card built from the quiz answers (profile, age track, focus, home/routine/size/time tips) */
+  function yourPlanCard(p, f, pr, tk) {
+    var prof = PLAN.PROFILES[p.problem], h = '<div class="card yourplan"><span class="pill sun">\u2605 Your plan</span>';
+    h += "<h2>" + esc(p.name ? "Built for " + p.name : "Built for your dog") + "</h2>";
+    if (prof) h += '<p class="yp-prof">' + prof.emoji + " <b>" + esc(prof.name) + "</b> \u00b7 " + esc(prof.tag) + "</p>";
+    h += '<ul class="yp-list">';
+    h += "<li><b>" + esc(tk.name) + ":</b> " + esc(tk.pic) + " Sessions: " + esc(tk.sess) + ". Watch for: " + esc(tk.watch) + ".</li>";
+    h += "<li><b>Main focus, " + esc(pr.short.toLowerCase()) + ":</b> " + esc(f.text) + "</li>";
+    ["alone", "home", "size"].forEach(function (k) { var v = extra(k, p[k]); if (v) h += "<li><b>" + PLAN.ADAPT[k][v].em + " " + esc(PLAN.ADAPT[k][v].t) + ":</b> " + esc(PLAN.ADAPT[k][v].tip) + "</li>"; });
+    if (p.time && TIMES[p.time]) h += "<li><b>" + TIMES[p.time][0] + " Your " + esc(TIMES[p.time][1]) + ":</b> " + esc(TIMES[p.time][2]) + "</li>";
+    h += "</ul>";
+    if (p.age === "adult") h += '<p class="small">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>';
+    h += '<p class="small"><b>Focus for you:</b> the 21 days stay in the same order, because each day builds on the last. The days marked \u2605 matter most for ' + esc(p.name || "your dog") + ".</p>";
+    h += '<div class="chips">';
+    f.days.slice().sort(function (a, b) { return a - b; }).forEach(function (dd) { h += '<a class="chip" href="#/day/' + dd + '">\u2605 Day ' + dd + "</a>"; });
+    h += '<a class="chip" href="#/guide/' + f.guide + '">\ud83d\udcd8 ' + esc(guideById(f.guide).title) + "</a>";
+    h += '<a class="chip" href="#/watch/lesson-' + f.lesson + '">\u25b6 Lesson ' + f.lesson + (LESSONS[f.lesson - 1].file ? "" : " (soon)") + "</a>";
+    if (f.sos) h += '<a class="chip" href="#/sos">\ud83c\udd98 SOS help</a>';
+    return h + "</div></div>";
+  }
   VIEWS.today = function () {
     var p = S.plan, n = S.current || 1, f = FOCUS[p.problem], pr = probObj(p.problem), a = ageObj(p.age), tk = TRACKS[a.tr];
     var d = dayData(n), done = !!S.done[n], ch = S.checks[n] || [], L = DAY2LESSON[n], les = LESSONS[L - 1], tkk = track(), trNote = d.tracks[tkk] || "";
@@ -253,6 +303,7 @@
     h += '<div class="card donow"><span class="pill brand">' + (done ? "Today is done" : "Do this now") + '</span><div class="dayhead mt"><div class="daybadge' + (done ? " done" : "") + '"><div><small>Day</small><b>' + n + '</b></div></div><div><h2 style="margin:0">' + esc(d.title) + "</h2></div></div>";
     if (S.repeats[n]) h += '<p class="small" style="margin-top:8px">You\u2019ve repeated this day ' + S.repeats[n] + "\u00d7. Repeating is how it sticks.</p>";
     h += '<p class="goal">\ud83c\udfaf ' + esc(d.goal) + "</p>";
+    h += forBox(n, false);
     h += '<h3 class="exh">\ud83d\udc15 ' + esc(d.exerciseTitle) + '</h3><p class="small">Short sessions, about ' + esc(tk.sess) + " each.</p>";
     if (!done) {
       h += '<div id="exBody" hidden><div class="rich">' + d.exercise + "</div>" + (trNote ? '<div class="track"><b>' + (p.age === "adult" ? "Track C pace" : esc(tk.name.split(" \u00b7 ")[0])) + ":</b> " + trNote + "</div>" : "") + "</div>";
@@ -264,6 +315,7 @@
     h += "</div>";
     h += '<div class="card rose slim"><b>\ud83c\udd98 Something happening right now?</b>' + sosBar() + "</div>";
     /* everything else, folded away */
+    h += yourPlanCard(p, f, pr, tk);
     h += '<h2 class="mt2 more-h">More for today</h2>';
     h += "<details><summary>\u23f1\ufe0f 2-minute routine: " + esc(d.routineTitle) + '</summary><div class="rich">' + d.routine + "</div></details>";
     h += '<details><summary>\u26a0\ufe0f Mistake to skip</summary><div class="rich">' + d.mistake + "</div></details>";
@@ -271,13 +323,6 @@
     d.checkin.forEach(function (c, i) { h += '<li><label><input type="checkbox" data-i="' + i + '"' + (ch[i] ? " checked" : "") + '><span class="box">' + IC.check + "</span><span>" + c + "</span></label></li>"; });
     h += "</ul>" + (d.checkinNote || "") + "</div></details>";
     if (d.next) h += "<details><summary>\ud83c\udf1f What\u2019s next?</summary><div class=\"rich\">" + d.next + "</div></details>";
-    h += "<details><summary>\u2605 Your plan: " + esc(pr.short) + " \u00b7 " + esc(tk.name.split(" \u00b7 ")[0]) + '</summary><div class="rich"><p>' + esc(f.text) + '</p><div class="chips">';
-    f.days.forEach(function (dd) { h += '<a class="chip" href="#/day/' + dd + '">\u2605 Day ' + dd + "</a>"; });
-    h += '<a class="chip" href="#/guide/' + f.guide + '">\ud83d\udcd8 ' + esc(guideById(f.guide).title) + "</a>";
-    h += '<a class="chip" href="#/watch/lesson-' + f.lesson + '">\u25b6 Lesson ' + f.lesson + (LESSONS[f.lesson - 1].file ? "" : " (soon)") + "</a>";
-    if (f.sos) h += '<a class="chip" href="#/sos">\ud83c\udd98 SOS help</a>';
-    h += "</div><p class=\"mt\"><b>" + esc(tk.name) + ":</b> " + esc(tk.pic) + " Sessions: " + esc(tk.sess) + ". Watch for: " + esc(tk.watch) + ".</p>" + (p.age === "adult" ? "<p class=\"small\" style=\"margin-top:8px\">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>" : "") +
-      (p.time && TIMES[p.time] ? '<p class="small mt">' + TIMES[p.time][0] + " You picked your " + TIMES[p.time][1] + ". " + TIMES[p.time][2] + "</p>" : "") + "</div></details>";
     h += '<details><summary>\ud83d\udcca My progress</summary><div class="rich"><div class="stats"><div class="stat"><b>' + nDone() + "</b><span>days done</span></div><div class=\"stat\"><b>" + streak() + "</b><span>day streak</span></div><div class=\"stat\"><b>" + Object.keys(S.repeats).reduce(function (t, k) { return t + S.repeats[k]; }, 0) + "</b><span>repeats</span></div></div></div></details>";
     h += '<p class="small center mt2">Every puppy learns at their own pace. Repeat a day if it doesn\u2019t click.</p>';
     h += '<p class="center"><a class="linkbtn" href="#/days">See all 21 days</a>' + '<button class="linkbtn" id="repBtn" type="button">\u21bb Repeat this day</button></p>';

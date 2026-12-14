@@ -98,14 +98,16 @@ try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var AGES = { "8-12w": 1, "12-16w": 1, "16w-6m": 1, "adult": 1 }, STR = { potty: 1, biting: 1, night: 1, barking: 1 };
   var appBase = new URL("app/", location.href).href;
-  var A = null;                                   /* {name, age, struggle, time} */
+  var A = null;                                   /* {name, age, struggle, time, alone, home, size} */
+  var EXTRA = { alone: { always: 1, part: 1, away: 1 }, home: { apartment: 1, yard: 1 }, size: { small: 1, medium: 1, large: 1 } };
   function fromQuiz() {
-    try { var a = PP.load(); if (a && AGES[a.age] && STR[a.struggle]) return { name: PP.getName() || a.name || "", age: a.age, struggle: a.struggle, time: a.time || PP.getTime() || "" }; } catch (e) {}
+    try { var a = PP.load(); if (a && AGES[a.age] && STR[a.struggle]) { var o = { name: PP.getName() || a.name || "", age: a.age, struggle: a.struggle, time: a.time || PP.getTime() || "" }; Object.keys(EXTRA).forEach(function (k) { if (EXTRA[k][a[k]]) o[k] = a[k]; }); return o; } } catch (e) {}
     return null;
   }
   function link() {
     if (!A) return appBase;
     var q = new URLSearchParams(); if (A.name) q.set("name", A.name); q.set("age", A.age); q.set("struggle", A.struggle); if (A.time) q.set("time", A.time);
+    Object.keys(EXTRA).forEach(function (k) { if (A[k] && EXTRA[k][A[k]]) q.set(k, A[k]); });
     return appBase + "?" + q.toString();
   }
   var AGE_T = { "8-12w": "8\u201312 weeks", "12-16w": "12\u201316 weeks", "16w-6m": "16 weeks \u2013 6 months", "adult": "young adult dog" };

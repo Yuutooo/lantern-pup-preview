@@ -21,6 +21,31 @@
     var eb = document.querySelector("#price .eyebrow"); if (eb) txt(eb, PP.planTitle(name));
   }
 
+  /* ---------- "Your plan, built for [Name]": lines from the quiz answers + the first 3 days ----------
+     Only with quiz answers (age + struggle); without them the block stays hidden and the page is as before. */
+  function planBuilt(t) {
+    var box = $("planBuilt"), tr = a && window.TRACKS ? TRACKS[a.age] : null, pr = struggle ? PROFILES[struggle] : null;
+    if (!box || !tr || !pr) return;
+    var AD = window.ADAPT || {}, li = [];
+    var row = function (em, label, text) { li.push('<li><span class="pb-em" aria-hidden="true">' + em + '</span><div><b>' + label + '</b> ' + text + '</div></li>'); };
+    var esc = function (v) { var d = document.createElement("div"); d.textContent = v; return d.innerHTML; };
+    row("\uD83C\uDF82", esc(tr.name) + ".", "Potty breaks " + esc(tr.potty) + ", and short sessions sized for this age.");
+    row(pr.emoji, "Week 1 focus: " + ({ potty: "the potty rhythm", biting: "biting and nipping", night: "nights and the crate", barking: "barking and calm" })[struggle] + ".", esc(pr.friction));
+    ["alone", "home", "size"].forEach(function (k) {
+      var o = AD[k] && a[k] && Object.prototype.hasOwnProperty.call(AD[k], a[k]) ? AD[k][a[k]] : null;
+      if (o) row({ alone: "\uD83C\uDFE0", home: "\uD83D\uDEAA", size: "\uD83D\uDCCF" }[k], esc(o.t) + ".", esc(o.tip));
+    });
+    if (t && PP.TIMES[t]) row(PP.TIMES[t].emoji, "Your 10 minutes: " + esc(PP.TIMES[t].label) + ".", esc(PP.TIMES[t].tip));
+    var fill = function (x) { return String(x).replace(/\{(potty|sleep|night)\}/g, function (m, k) { return tr[k] || ""; }); };
+    var wk = (window.WEEK1 && WEEK1[struggle]) || [];
+    var days = wk.map(function (d, i) { return '<li><b>Day ' + (i + 1) + ': ' + esc(d.t) + '</b><span>' + esc(fill(d.step)) + '</span></li>'; }).join("");
+    box.innerHTML = '<h2 class="pb-h"></h2><ul class="pb-list">' + li.join("") + '</ul>' +
+      (days ? '<p class="pb-sub">Your first week starts like this</p><ol class="pb-days">' + days + '</ol>' : "") +
+      '<p class="small pb-note">Same 21 days in the same order for every dog. These notes change what you watch for and how you fit it into your day.</p>';
+    box.querySelector(".pb-h").textContent = "Your plan, built for " + (name || "your puppy");
+    box.hidden = false;
+  }
+
   /* ---------- Micro-commitment: reflect (or ask for) the 10-minute window ---------- */
   function paintTime(t) {
     document.querySelectorAll("#timeOpts .time-opt").forEach(function (b) {
@@ -32,10 +57,11 @@
   }
   var chosenTime = PP.getTime();
   paintTime(chosenTime);
+  planBuilt(chosenTime);
   $("timeOpts").addEventListener("click", function (e) {
     var b = e.target.closest(".time-opt"); if (!b) return;
     var t = PP.setTime(b.dataset.t); if (!t) return;
-    chosenTime = t; paintTime(t);
+    chosenTime = t; paintTime(t); planBuilt(t);
     var cur = PP.load();
     if (cur) {
       cur.time = t; PP.save(cur);
