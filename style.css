@@ -342,7 +342,7 @@ body.lb-open{overflow:hidden}
 .cmp-col.best .cmp-note{color:var(--ink)}
 .cmp-flag{background:var(--teal);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:3px 10px}
 .cmp-foot{margin-top:8px;font-size:.8rem}
-@media(min-width:640px){.compare{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:640px){.compare{grid-template-columns:repeat(2,1fr)}}
 
 /* bump 3 AM line */
 .bump-tired{font-weight:800;color:#167a6f;margin:2px 0 6px;font-size:1rem;line-height:1.3}
@@ -368,7 +368,8 @@ body.lb-open{overflow:hidden}
 /* ---------- v5: result screen = Hannah video first, then result + offer, then Week 1 routine ---------- */
 #result{padding-top:14px}
 .vsl-grid{display:grid;gap:16px}
-.vsl{display:flex;justify-content:center}
+.vsl{display:flex;flex-direction:column;align-items:center}
+.vsl .lead-top{width:100%;max-width:460px}
 .vsl-frame{position:relative;width:min(100%,calc(58vh * 9 / 16));aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#e9dfd2;box-shadow:var(--shadow)}
 .vsl-frame video{display:block;width:100%;height:100%;object-fit:cover;background:#e9dfd2;cursor:pointer}
 .vsl-sound{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;background:rgba(20,18,24,.78);color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
@@ -457,3 +458,6 @@ body.ds-open{overflow:hidden}
 .pb-days li{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:.93rem}
 .pb-days li b{display:block}
 .pb-note{margin-top:10px}
+/* Email box under the result video (only shown when FUNNEL.LEAD_WEBHOOK_URL is set) */
+.leadbox[hidden]{display:none}
+.lead-top{margin-top:12px;text-align:left}

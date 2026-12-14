@@ -222,6 +222,10 @@
     $("giftAudio").addEventListener("play", function () { track("PlayKitAudio", { content_name: "audio_01_welcome" }); }, { once: true });
 
     var form = $("leadForm");
+    /* The email box only shows when a webhook is set (FUNNEL.LEAD_WEBHOOK_URL): without one nothing would be sent,
+       so we don't ask. It sits right under the result video. */
+    var hook = String((window.FUNNEL || {}).LEAD_WEBHOOK_URL || "").trim();
+    $("leadBox").hidden = !hook;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var email = $("leadEmail").value.trim();
@@ -251,7 +255,7 @@
       var ok2 = $("leadOk");
       ok2.hidden = false;
       ok2.innerHTML = '';
-      ok2.appendChild(document.createTextNode("✅ Thank you! We saved " + email + " and will send your puppy\u2019s routine summary and the Fridge Cheat Sheet there. You don\u2019t have to wait: the sheet and the audio above are ready right now. "));
+      ok2.appendChild(document.createTextNode("✅ Thanks! Your puppy\u2019s routine summary and the Fridge Cheat Sheet are on their way to " + email + ". "));
       var b = document.createElement("button"); b.type = "button"; b.className = "linklike"; b.textContent = "Use a different email";
       b.onclick = function () { ok2.hidden = true; form.hidden = false; $("leadEmail").value = ""; $("leadEmail").focus(); };
       ok2.appendChild(b);

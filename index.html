@@ -62,6 +62,19 @@
           </video>
           <button type="button" class="vsl-sound" id="soundBtn" aria-label="Turn sound on and play from the start"><span aria-hidden="true">🔊</span> Tap for sound</button>
         </div>
+        <div class="leadbox lead-top" id="leadBox" hidden>
+          <h3>Want your puppy's routine summary and the Fridge Cheat Sheet by email?</h3>
+          <form id="leadForm" novalidate>
+            <label class="sr" for="leadEmail">Email address</label>
+            <div class="lead-row">
+              <input id="leadEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" maxlength="120">
+              <button class="btn alt" type="submit" id="leadBtn">Email it to me</button>
+            </div>
+            <p class="small lead-err" id="leadErr" role="alert" hidden>Please enter a valid email address, or skip this. The downloads further down work without it.</p>
+          </form>
+          <p class="small">Optional. We'll only use it for this and a few helpful puppy emails, and you can unsubscribe anytime. Not shared or sold.</p>
+          <p class="lead-ok" id="leadOk" role="status" hidden></p>
+        </div>
       </div>
 
       <div class="res-offer" id="resOffer">
@@ -134,19 +147,6 @@
             <p class="small">A calm, about 2-minute listen. It's the first of the 7 short audio lessons in the kit.</p>
             <div class="player"><audio id="giftAudio" controls preload="none" src="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Your browser can't play audio here. <a href="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Download the MP3</a>.</audio></div>
           </div>
-        </div>
-        <div class="leadbox" id="leadBox">
-          <h3>Want your puppy's routine summary and this sheet by email?</h3>
-          <form id="leadForm" novalidate>
-            <label class="sr" for="leadEmail">Email address</label>
-            <div class="lead-row">
-              <input id="leadEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" maxlength="120">
-              <button class="btn alt" type="submit" id="leadBtn">Email it to me</button>
-            </div>
-            <p class="small lead-err" id="leadErr" role="alert" hidden>Please enter a valid email address, or skip this. The downloads above work without it.</p>
-          </form>
-          <p class="small">Optional. We'll only use it for this and a few helpful puppy emails, and you can unsubscribe anytime. Not shared or sold.</p>
-          <p class="lead-ok" id="leadOk" role="status" hidden></p>
         </div>
       </div>
     </details>

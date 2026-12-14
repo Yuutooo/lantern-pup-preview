@@ -9,12 +9,12 @@ window.FUNNEL = {
   PRICE_UPSELL: 37,
   PRICE_DOWNSELL: 19,
 
-  // Front-end offer checkout (US$29). Keep as a draft product until Gustavo confirms going live.
+  // Front-end offer checkout (US$29, offer azdzpyrq, confirmed by Gustavo 2026-12-13).
   HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq",
   // Downsell offer checkout (US$19, same product): shown on the sales page to people who come back
   // from the checkout without buying, show exit intent, or tap "Not ready yet?".
   // While this stays the placeholder "HOTMART_DOWNSELL_URL", the downsell never appears.
-  HOTMART_DOWNSELL_URL: "HOTMART_DOWNSELL_URL",
+  HOTMART_DOWNSELL_URL: "https://pay.hotmart.com/W108780188W?off=cdhs497b",
   // TODO: Hotmart one-click upsell accept link (post-purchase page).
   HOTMART_UPSELL_ACCEPT_URL: "https://pay.hotmart.com/REPLACE_WITH_UPSELL_LINK",
   // Where to send people after the upsell decision / thank-you (Hotmart members area).
