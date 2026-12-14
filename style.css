@@ -384,6 +384,7 @@ body.lb-open{overflow:hidden}
 .res-list{margin:10px 0 14px;font-size:.97rem}
 .res-price{margin:0 0 12px;font-size:1rem}
 .res-micro{margin-top:10px;text-align:center}
+.res-more{margin-top:10px;text-align:center}.res-more a{color:inherit;text-decoration:underline}
 .week1{margin-top:30px}
 .week1>h2{font-size:clamp(1.35rem,5vw,1.8rem)}
 .week1 .timepick{margin-top:14px;border-width:1px}

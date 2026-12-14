@@ -148,30 +148,8 @@
   // "Buy button clicked" event (event map approved 2026-12-14: ClickBuy; Hotmart itself fires InitiateCheckout when the checkout opens).
   var BUY_EVENT = "ClickBuy";
 
-  // sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
-  // e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent.
-  function sckValue() {
-    var src = "", p = new URLSearchParams(location.search);
-    try { src = p.get("utm_source") || (JSON.parse(sessionStorage.getItem(PP.UTM_KEY) || "{}") || {}).utm_source || ""; } catch (e) {}
-    src = String(src).toLowerCase();
-    src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
-    var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
-    return [src, clean(angle), clean(a && a.struggle), clean(a && a.age)].join("|").slice(0, 30);
-  }
-
-  // Checkout link: the offer's Hotmart URL + the params the funnel already has in the page URL (utm, a, ...)
-  // + sck. The puppy's name is never sent. Hotmart's own "off" param is left as-is.
-  function checkoutUrl(base) {
-    var u = new URL(base, location.href);
-    try {
-      new URLSearchParams(location.search).forEach(function (v, k) {
-        if (!v || k === "off" || k === "name" || k === "sck") return;
-        if (!u.searchParams.has(k)) u.searchParams.set(k, v);
-      });
-    } catch (e) {}
-    if (!u.searchParams.has("sck")) u.searchParams.set("sck", sckValue());
-    return u.toString();
-  }
+  // sck + checkout link live in config.js (PP.sck / PP.checkoutUrl), shared with the quiz result buttons.
+  function checkoutUrl(base) { return PP.checkoutUrl(base, angle, a); }
   function markCheckout() { try { sessionStorage.setItem("pp_went_checkout", "1"); } catch (e) {} }
 
   document.querySelectorAll("a.cta").forEach(function (el) {

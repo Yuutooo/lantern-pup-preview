@@ -140,7 +140,18 @@
   }
 
   var current = null;
-  function setCtaHref(qs) { ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = "sales.html?" + withCarry(qs); }); }
+  // Result buttons show the price, so they go straight to the Hotmart checkout (Gustavo, 2026-12-14).
+  // The small "See my full plan first" links keep the sales page one tap away.
+  function setCtaHref(qs) {
+    var q = withCarry(qs);
+    ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, current, q); });
+    ["moreResult", "moreResult2"].forEach(function (id) { if ($(id)) $(id).href = "sales.html?" + q; });
+  }
+  [["ctaResult", "quiz_result"], ["ctaResult2", "quiz_result_bottom"], ["ctaSticky", "quiz_sticky"]].forEach(function (b) {
+    $(b[0]).addEventListener("click", function () {
+      track("ClickBuy", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: ANGLE || "none", position: b[1] });
+    });
+  });
 
   /* ---------- Result video: muted autoplay, "Tap for sound" restarts with audio ---------- */
   var vid = $("resultVideo"), soundBtn = $("soundBtn"), vidPrimed = false, vidSound = false;

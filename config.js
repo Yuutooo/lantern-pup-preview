@@ -211,7 +211,26 @@ window.PP = {
     try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; var t2 = this.getTime(); if (t2) s.time = t2; else delete s.time; return s; } } catch (e) {}
     return null;
   },
-  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k]) o[k] = a[k]; }); return new URLSearchParams(o).toString(); }
+  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k]) o[k] = a[k]; }); return new URLSearchParams(o).toString(); },
+  /* sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
+     e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent. */
+  sck: function (angle, a) {
+    var src = "", p = new URLSearchParams(location.search);
+    try { src = p.get("utm_source") || (JSON.parse(sessionStorage.getItem(this.UTM_KEY) || "{}") || {}).utm_source || ""; } catch (e) {}
+    src = String(src).toLowerCase();
+    src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
+    var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
+    return [src, clean(angle), clean(a && a.struggle), clean(a && a.age)].join("|").slice(0, 30);
+  },
+  /* Checkout link: the offer's Hotmart URL + the funnel params (page URL, plus extraQs if given: utm, a, quiz answers)
+     + sck. The puppy's name is never sent. Hotmart's own "off" param is left as-is. */
+  checkoutUrl: function (base, angle, a, extraQs) {
+    var u = new URL(base, location.href);
+    var add = function (v, k) { if (!v || k === "off" || k === "name" || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
+    try { new URLSearchParams(location.search).forEach(add); if (extraQs) new URLSearchParams(extraQs).forEach(add); } catch (e) {}
+    if (!u.searchParams.has("sck")) u.searchParams.set("sck", this.sck(angle, a));
+    return u.toString();
+  }
 };
 
 /* Price + brand rendering: data-price / data-brand / data-domain / data-support */
