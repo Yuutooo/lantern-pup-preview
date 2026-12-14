@@ -29,6 +29,9 @@ window.FUNNEL = {
   // The loader below injects the official Clarity script only when this is non-empty.
   CLARITY_PROJECT_ID: "zsofsuhjvk",
 
+  // OPTIONAL Google Analytics 4 measurement ID ("G-..."). Leave "" to load nothing.
+  GA4_MEASUREMENT_ID: "G-R8GEV4WDLY",
+
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
   FREE_AUDIO_MP3: "assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"
@@ -46,6 +49,22 @@ window.FUNNEL = {
     t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
     y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
   })(window, document, "clarity", "script", id);
+})();
+
+/* Google Analytics 4 — loads ONLY when FUNNEL.GA4_MEASUREMENT_ID is set.
+   Sends the automatic page_view plus every track() event under the same name. */
+(function () {
+  var id = (window.FUNNEL && typeof window.FUNNEL.GA4_MEASUREMENT_ID === "string")
+    ? window.FUNNEL.GA4_MEASUREMENT_ID.trim()
+    : "";
+  if (!id) return;
+  var s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", id);
 })();
 
 /* ----------------------------------------------------------
@@ -67,10 +86,11 @@ fbq('init', 'PIXEL_ID_PLACEHOLDER');
 fbq('track', 'PageView');
 */
 
-/* Safe tracking helper: does nothing until the pixel above is enabled. */
+/* Safe tracking helper: sends the same event to the Meta Pixel (when enabled) and to GA4 (when set). */
 window.track = function (eventName, params) {
   if (typeof window.fbq === "function") { window.fbq("track", eventName, params || {}); }
-  else if (window.console) { console.debug("[pixel placeholder]", eventName, params || {}); }
+  if (typeof window.gtag === "function") { window.gtag("event", eventName, params || {}); }
+  if (typeof window.fbq !== "function" && window.console) { console.debug("[pixel placeholder]", eventName, params || {}); }
 };
 
 /* Shared helpers for quiz answers + optional puppy name (URL params, localStorage, sessionStorage) */
