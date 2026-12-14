@@ -113,7 +113,7 @@
   function submitName(skip) {
     var raw = skip ? "" : ($("puppyName") ? $("puppyName").value : "");
     puppyName = PP.setName(raw);
-    track("QuizStep", { step: NAME_STEP + 1, question: "name", answer: puppyName ? "given" : "skipped", seconds: Math.round((Date.now() - stepT) / 1000) });
+    track("QuizStep", { step: seq().length + 1, question: "name", answer: puppyName ? "given" : "skipped", seconds: Math.round((Date.now() - stepT) / 1000) });
     lastName = puppyName;
     if (puppyName) answers.name = puppyName; else delete answers.name;
     if (pendingTime && PP.setTime(pendingTime)) answers.time = pendingTime;
