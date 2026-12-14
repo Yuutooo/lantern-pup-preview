@@ -58,8 +58,11 @@
     }).join('');
   }
 
+  var stepT = Date.now();
   function pick(v) {
     answers[Q[step].key] = v;
+    track("QuizStep", { step: step + 1, question: Q[step].key, answer: v, seconds: Math.round((Date.now() - stepT) / 1000) });
+    stepT = Date.now();
     var btns = document.querySelectorAll(".opt");
     btns.forEach(function (b) { if (b.dataset.v === v) b.classList.add("sel"); });
     $("bar").style.width = ((step + 1) / Q.length * 100) + "%";
@@ -69,6 +72,7 @@
   function submitName(skip) {
     var raw = skip ? "" : ($("puppyName") ? $("puppyName").value : "");
     puppyName = PP.setName(raw);
+    track("QuizStep", { step: NAME_STEP + 1, question: "name", answer: puppyName ? "given" : "skipped", seconds: Math.round((Date.now() - stepT) / 1000) });
     lastName = puppyName;
     if (puppyName) answers.name = puppyName; else delete answers.name;
     if (pendingTime && PP.setTime(pendingTime)) answers.time = pendingTime;
@@ -230,6 +234,7 @@
       if (url) {
         try { fetch(url, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(lead) }).catch(function () {}); } catch (err) {}
       }
+      if (window.setTrackingEmail) setTrackingEmail(email);
       track("EmailCaptured", { content_name: "kit_extras" });
       form.hidden = true;
       var ok2 = $("leadOk");
@@ -243,8 +248,8 @@
     $("leadEmail").addEventListener("input", function () { $("leadErr").hidden = true; this.removeAttribute("aria-invalid"); });
   }
 
-  $("startBtn").onclick = function () { step = 0; answers = {}; pendingTime = PP.getTime(); show("quiz"); renderQ(); primeVideo(); };
-  $("backBtn").onclick = function () { if (step > 0) { if (step === NAME_STEP) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
+  $("startBtn").onclick = function () { stepT = Date.now(); step = 0; answers = {}; pendingTime = PP.getTime(); show("quiz"); renderQ(); primeVideo(); };
+  $("backBtn").onclick = function () { if (step > 0) { if (window.trackGA) trackGA("quiz_back", { from_step: step + 1 }); if (step === NAME_STEP) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
   $("qbody").addEventListener("click", function (e) {
     var b = e.target.closest(".opt"); if (b) { pick(b.dataset.v); return; }
     var tb = e.target.closest("#qTimeOpts .time-opt");

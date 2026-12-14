@@ -37,6 +37,9 @@ window.FUNNEL = {
   // OPTIONAL Google Analytics 4 measurement ID ("G-..."). Leave "" to load nothing.
   GA4_MEASUREMENT_ID: "G-R8GEV4WDLY",
 
+  // Meta Pixel ID (numbers only). Leave "" until Gustavo creates the Pixel: nothing loads while empty.
+  META_PIXEL_ID: "",
+
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
   FREE_AUDIO_MP3: "assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"
@@ -73,29 +76,49 @@ window.FUNNEL = {
 })();
 
 /* ----------------------------------------------------------
-   META PIXEL — PLACEHOLDER (disabled on purpose)
-   1) Replace PIXEL_ID, 2) uncomment the block below.
-   Standard events used by this funnel:
-     PageView        -> every page load (fires automatically with init)
-     Lead            -> quiz completed (index.html)
-     InitiateCheckout-> click on any "Get the plan" CTA (sales.html)
-   Purchase is sent server-side by Hotmart's Conversions API integration.
+   META PIXEL — loads ONLY when FUNNEL.META_PIXEL_ID is set.
+   Events from this site (see the event map):
+     standard: PageView (every page), Lead (quiz finished), ViewContent (sales page)
+     custom:   QuizStart, QuizStep, ClickBuy, PriceSeen, SalesScroll50, UpsellView, ...
+   InitiateCheckout and Purchase come ONLY from Hotmart's own Pixel + Conversions API
+   (checkout and sale), so this site never sends them.
+   Advanced matching uses only the e-mail the visitor typed in the quiz (Meta hashes it).
    ---------------------------------------------------------- */
-/*
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', 'PIXEL_ID_PLACEHOLDER');
-fbq('track', 'PageView');
-*/
+(function () {
+  var id = (window.FUNNEL && typeof window.FUNNEL.META_PIXEL_ID === "string") ? window.FUNNEL.META_PIXEL_ID.trim() : "";
+  if (!/^\d{6,20}$/.test(id)) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  var em = "";
+  try { var l = JSON.parse(localStorage.getItem("pp_leads") || "[]"); if (l.length && l[l.length - 1].email) em = String(l[l.length - 1].email).trim().toLowerCase(); } catch (e) {}
+  window.fbq("init", id, em ? { em: em } : {});
+  window.fbq("track", "PageView");
+  window.__metaPixelId = id;
+})();
 
-/* Safe tracking helper: sends the same event to the Meta Pixel (when enabled) and to GA4 (when set). */
+var META_STANDARD = { PageView: 1, ViewContent: 1, Lead: 1, CompleteRegistration: 1, Contact: 1, Search: 1 };
+
+/* track(): same event name to the Meta Pixel (when on) and GA4 (when on). */
 window.track = function (eventName, params) {
-  if (typeof window.fbq === "function") { window.fbq("track", eventName, params || {}); }
+  params = params || {};
+  if (typeof window.fbq === "function") {
+    window.fbq(META_STANDARD[eventName] ? "track" : "trackCustom", eventName, params);
+  }
+  if (typeof window.gtag === "function") { window.gtag("event", eventName, params); }
+  if (typeof window.fbq !== "function" && typeof window.gtag !== "function" && window.console) { console.debug("[tracking off]", eventName, params); }
+};
+/* trackGA(): detail events for GA4 only (scroll, time, sections, media), kept out of Meta. */
+window.trackGA = function (eventName, params) {
   if (typeof window.gtag === "function") { window.gtag("event", eventName, params || {}); }
-  if (typeof window.fbq !== "function" && window.console) { console.debug("[pixel placeholder]", eventName, params || {}); }
+};
+/* Advanced matching after the visitor types their e-mail (quiz result screen). */
+window.setTrackingEmail = function (email) {
+  email = String(email || "").trim().toLowerCase();
+  if (!email || typeof window.fbq !== "function" || !window.__metaPixelId) return;
+  window.fbq("init", window.__metaPixelId, { em: email });
 };
 
 /* Shared helpers for quiz answers + optional puppy name (URL params, localStorage, sessionStorage) */
