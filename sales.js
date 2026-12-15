@@ -164,81 +164,11 @@
     });
   });
 
-  /* ---------- Downsell (US$19) ----------
-     Off while FUNNEL.HOTMART_DOWNSELL_URL is the placeholder. Never for buyers (thanks.html sets pp_bought).
-     Opens automatically at most once per session: back from the checkout, or exit intent
-     (desktop: mouse leaves through the top; touch: fast scroll up after passing the price box).
-     The small "Not ready yet?" link under the price box opens it any time. */
-  var ds = $("downsell"), dsUrl = String(FUNNEL.HOTMART_DOWNSELL_URL || "");
-  var dsOn = /^https:\/\//.test(dsUrl);
-  var bought = false;
-  try { bought = localStorage.getItem("pp_bought") === "1"; } catch (e) {}
-  var dsOpener = null;
-  function dsShownThisSession() { try { return sessionStorage.getItem("pp_ds_shown") === "1"; } catch (e) { return false; } }
-  function openDs(trigger, from) {
-    if (!dsOn || bought || !ds.hidden || !lb.hidden) return;
-    dsOpener = from || document.activeElement;
-    try { sessionStorage.setItem("pp_ds_shown", "1"); sessionStorage.removeItem("pp_went_checkout"); } catch (e) {}
-    ds.hidden = false; document.body.classList.add("ds-open");
-    $("dsCta").focus();
-    track("DownsellView", { content_name: "21-Day Puppy Plan downsell", trigger: trigger });
-  }
-  function closeDs() {
-    if (ds.hidden) return;
-    ds.hidden = true; document.body.classList.remove("ds-open");
-    if (dsOpener && dsOpener.focus) dsOpener.focus();
-  }
-  function autoDs(trigger) { if (!dsShownThisSession()) openDs(trigger); }
-  if (dsOn && !bought) {
-    $("dsOpen").hidden = false;
-    $("dsOpen").addEventListener("click", function () { openDs("link", $("dsOpen")); });
-    var dsCta = $("dsCta");
-    dsCta.setAttribute("href", checkoutUrl(dsUrl));
-    dsCta.addEventListener("click", function () {
-      markCheckout();
-      track(BUY_EVENT, { value: FUNNEL.PRICE_DOWNSELL, currency: "USD", content_name: "21-Day Puppy Plan downsell", angle: angle || "none" });
-    });
-    $("dsClose").addEventListener("click", closeDs);
-    $("dsNo").addEventListener("click", function () { track("DownsellNoThanks", {}); closeDs(); });
-    ds.addEventListener("click", function (e) { if (e.target === ds) closeDs(); });
-    document.addEventListener("keydown", function (e) {
-      if (ds.hidden) return;
-      if (e.key === "Escape") { closeDs(); return; }
-      if (e.key === "Tab") {      // keep focus inside the dialog
-        var f = Array.prototype.slice.call(ds.querySelectorAll("a[href],button"));
-        var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    });
-    // Trigger 1: back from the checkout (also when the page comes back from the back/forward cache)
-    window.addEventListener("pageshow", function () {
-      var went = false; try { went = sessionStorage.getItem("pp_went_checkout") === "1"; } catch (e) {}
-      if (went) setTimeout(function () { autoDs("back_from_checkout"); }, 400);
-    });
-    // Trigger 2a: desktop exit intent (mouse leaves through the top), not in the first 5 seconds
-    var t0 = Date.now();
-    document.addEventListener("mouseout", function (e) {
-      if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 > 5000) autoDs("exit_intent");
-    });
-    // Trigger 2b: touch screens, a fast scroll back up after the price box has been seen
-    var priceSeen = false, lastY = window.scrollY, lastT = Date.now();
-    if ("IntersectionObserver" in window && $("price")) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) priceSeen = true; }); }).observe($("price"));
-    }
-    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    if (coarse) window.addEventListener("scroll", function () {
-      var y = window.scrollY, t = Date.now(), dy = lastY - y, dt = Math.max(1, t - lastT);
-      if (priceSeen && dy > 0 && dy / dt > 3 && y > 400) autoDs("exit_intent_scroll");
-      lastY = y; lastT = t;
-    }, { passive: true });
-  }
-
   // Sticky mobile bar: shows only after the first CTA has scrolled off the top,
   // hides while the price box or the final CTA is on screen, and while the lightbox is open.
   var st = $("sticky"), first = $("ctaFirst"), seen = {}, firstGone = false;
   function upd() {
-    var on = firstGone && !seen.price && !seen.finalCta && lb.hidden && ds.hidden;
+    var on = firstGone && !seen.price && !seen.finalCta && lb.hidden;
     st.classList.toggle("show", on); st.setAttribute("aria-hidden", on ? "false" : "true");
     st.querySelector("a").tabIndex = on ? 0 : -1;
   }
@@ -251,6 +181,5 @@
     });
     ["price", "finalCta"].forEach(function (id) { if ($(id)) io.observe($(id)); });
     new MutationObserver(upd).observe(lb, { attributes: true, attributeFilter: ["hidden"] });
-    new MutationObserver(upd).observe(ds, { attributes: true, attributeFilter: ["hidden"] });
   }
 })();
