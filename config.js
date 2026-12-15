@@ -38,7 +38,7 @@ window.FUNNEL = {
   GA4_MEASUREMENT_ID: "G-R8GEV4WDLY",
 
   // Meta Pixel ID (numbers only). Leave "" until Gustavo creates the Pixel: nothing loads while empty.
-  META_PIXEL_ID: "",
+  META_PIXEL_ID: "2248801016065579",
 
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
