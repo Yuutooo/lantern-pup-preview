@@ -52,8 +52,17 @@
       <div class="small" style="margin-bottom:4px">Add the complete Lantern Pup Upgrade in one click</div>
       <div class="price"><sup>$</sup><span data-price="upsell" data-price-fmt="num">37</span></div>
       <p class="small" style="margin:6px 0 16px">One-time payment · no subscription · instant access to the PDFs and MP3s · covered by the same 30-day money-back guarantee</p>
-      <a class="btn" id="accept" href="#" style="display:block">Yes, add the Roadmap (<span data-price="upsell">$37</span>)</a>
-      <a class="btn ghost" id="decline" href="thanks.html" style="margin-top:8px">No thanks, just take me to my 21-Day Plan →</a>
+      <!-- Accept / decline buttons come from Hotmart's one-click upsell funnel ("Lantern Pup Upsell", id 309414) -->
+      <!-- HOTMART - Sales Funnel Widget -->
+      <!--- sales funnel container --->
+      <div id="hotmart-sales-funnel"></div>
+
+      <!--- script load and setup --->
+      <script src="https://checkout.hotmart.com/lib/hotmart-checkout-elements.js"></script>
+      <script>
+      checkoutElements.init('salesFunnel').mount('#hotmart-sales-funnel')
+      </script>
+      <!-- HOTMART - Sales Funnel Widget -->
       <p class="small" style="margin-top:10px">Your 21-Day Puppy Plan is already yours either way.</p>
     </div>
   </section>
@@ -69,18 +78,7 @@
 </main>
 <script src="quiz-data.js"></script>
 <script>
-  // Accept → Hotmart one-click upsell link. Decline → thanks page.
-  // Until the real link exists (placeholder REPLACE_...), buyers go straight to the thank-you page: no broken button.
-  // Add ?preview=1 to look at this page anyway (the accept button is hidden then).
-  var upsellLive = /^https:\/\//.test(FUNNEL.HOTMART_UPSELL_ACCEPT_URL || "") && !/REPLACE/.test(FUNNEL.HOTMART_UPSELL_ACCEPT_URL);
-  if (!upsellLive) {
-    if (!/[?&]preview=1/.test(location.search)) location.replace("thanks.html" + location.search);
-    document.getElementById("accept").style.display = "none";
-  }
-  document.getElementById("accept").href = upsellLive ? FUNNEL.HOTMART_UPSELL_ACCEPT_URL : "thanks.html";
-  document.getElementById("accept").addEventListener("click", function () {
-    // Meta Pixel: (optional custom event) track("UpsellAccepted", {value: FUNNEL.PRICE_UPSELL, currency: "USD"});
-  });
+  // The accept / decline buttons are drawn by the Hotmart Sales Funnel Widget above (no redirect to thanks.html).
   var a = PP.load();
   if (a && PROFILES[a.struggle]) {
     var nm = a.name ? PP.cleanName(a.name) : "";

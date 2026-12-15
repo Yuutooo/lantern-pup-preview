@@ -13,8 +13,7 @@ window.FUNNEL = {
   HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq",
   // The US$19 downsell lives only in Hotmart, after the checkout. It never shows on this site (briefing 2026-12-14).
   HOTMART_DOWNSELL_URL: "",
-  // TODO: Hotmart one-click upsell accept link (post-purchase page).
-  HOTMART_UPSELL_ACCEPT_URL: "https://pay.hotmart.com/REPLACE_WITH_UPSELL_LINK",
+  // Upsell accept/decline: drawn on upsell.html by the Hotmart Sales Funnel Widget (funnel id 309414), no link here.
   // Where to send people after the upsell decision / thank-you (Hotmart members area).
   MEMBERS_AREA_URL: "https://hotmart.com/REPLACE_WITH_MEMBERS_AREA",
 
