@@ -45,6 +45,19 @@ window.FUNNEL = {
   FREE_AUDIO_MP3: "assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"
 };
 
+/* Privacy: the puppy's name never stays in the page URL, so Clarity, GA4 and the Meta Pixel never see it.
+   If a link brings ?name=, keep it for this tab (PP.getName reads it) and drop it from the address bar
+   before any tracker loads. */
+(function () {
+  try {
+    var u = new URL(location.href);
+    if (!u.searchParams.has("name")) return;
+    try { sessionStorage.setItem("pp_puppy_name", u.searchParams.get("name") || ""); } catch (e) {}
+    u.searchParams.delete("name");
+    history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash);
+  } catch (e) {}
+})();
+
 /* Microsoft Clarity — loads ONLY when FUNNEL.CLARITY_PROJECT_ID is a non-empty string.
    Empty by default: zero network requests, zero console errors. */
 (function () {
@@ -211,7 +224,8 @@ window.PP = {
     try { var s = JSON.parse(localStorage.getItem(this.KEY)); if (s && s.age && s.struggle) { var n2 = this.getName(); if (n2) s.name = n2; else delete s.name; var t2 = this.getTime(); if (t2) s.time = t2; else delete s.time; return s; } } catch (e) {}
     return null;
   },
-  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k]) o[k] = a[k]; }); return new URLSearchParams(o).toString(); },
+  /* Query string for funnel links. Never includes the puppy's name (it stays in this browser's storage). */
+  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && k !== "name") o[k] = a[k]; }); return new URLSearchParams(o).toString(); },
   /* sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
      e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent. */
   sck: function (angle, a) {
