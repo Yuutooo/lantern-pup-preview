@@ -574,3 +574,6 @@ body.ds-open{overflow:hidden}
 .legal{margin-top:16px;text-align:left}
 .res-sticky .p{font-weight:800}
 @media(prefers-reduced-motion:reduce){.micro,#analyzing .paw{animation:none}.build-lines li,.build-ready{transition:none}}
+
+/* "10 minutes" + time picker on sales.html switched off (15/12). Delete this rule to turn them back on. */
+.off-10min{display:none!important}

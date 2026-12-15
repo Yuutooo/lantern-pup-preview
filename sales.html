@@ -22,11 +22,12 @@
     <h1 id="salesH1">Biting, accidents, 2 a.m. crying? You're not doing it wrong. <span style="color:var(--brand)">You just need one clear step a day.</span></h1>
     <script>PP.applySalesH1();</script>
     <p class="reassure hero-trust"><span><b data-price="front">$29</b> one-time</span><span>No subscription, no auto-renew</span><span>30-day money-back guarantee</span></p>
-    <p class="lazy-strip"><b>1 short page a day</b><i aria-hidden="true">·</i><b>10 minutes</b><i aria-hidden="true">·</i><b>built for exhausted puppy owners</b></p>
+    <p class="lazy-strip"><b>1 short page a day</b><i aria-hidden="true" class="off-10min">·</i><b class="off-10min">10 minutes</b><i aria-hidden="true">·</i><b>built for exhausted puppy owners</b></p>
     <p class="small lazy-sub">You never read the whole kit at once. Open today's page, do it, close it.</p>
     <div class="card your-plan" id="yourPlan" style="text-align:left"></div>
     <div class="card plan-built" id="planBuilt" hidden></div>
-    <div class="timeline-pick" id="timePick" role="group" aria-labelledby="timeQ">
+    <!-- "10 minutes" and the time picker are switched OFF (class off-10min, 15/12 at Gustavo's ask), not deleted. To turn back on: remove the off-10min classes here and the rule in style.css. -->
+    <div class="timeline-pick off-10min" id="timePick" role="group" aria-labelledby="timeQ">
       <p class="tp-q" id="timeQ">When can you spare 10 calm minutes a day?</p>
       <div class="time-opts" id="timeOpts">
         <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
@@ -343,7 +344,7 @@
 <section class="tint center" id="finalCta">
   <div class="wrap">
     <h2>Your puppy doesn't need a perfect owner. Just a clear next step.</h2>
-    <p class="lead">One short page a day. 10 minutes. <span data-price="front">$29</span> one-time.</p>
+    <p class="lead">One short page a day. <span class="off-10min">10 minutes. </span><span data-price="front">$29</span> one-time.</p>
     <div style="margin-top:20px"><a class="btn cta" href="#price">Start Day 1 today (<span data-price="front">$29</span>)</a></div>
     <p class="reassure"><span>One-time payment</span><span>No subscription</span><span>30-day money-back guarantee</span></p>
   </div>

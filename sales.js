@@ -39,7 +39,7 @@
       if (sub) o = sub;
       if (o) row({ alone: "\uD83C\uDFE0", home: "\uD83D\uDEAA", size: "\uD83D\uDCCF" }[k], esc(o.t) + ".", esc(o.tip));
     });
-    if (t && PP.TIMES[t]) row(PP.TIMES[t].emoji, "Your 10 minutes: " + esc(PP.TIMES[t].label) + ".", esc(PP.TIMES[t].tip));
+    if (t && PP.TIMES[t] && !$("timePick").classList.contains("off-10min")) row(PP.TIMES[t].emoji, "Your 10 minutes: " + esc(PP.TIMES[t].label) + ".", esc(PP.TIMES[t].tip));
     var fill = function (x) { return String(x).replace(/\{(potty|sleep|night)\}/g, function (m, k) { return tr[k] || ""; }); };
     var wk = (window.WEEK1 && WEEK1[struggle]) || [];
     var days = wk.map(function (d, i) { return '<li><b>Day ' + (i + 1) + ': ' + esc(d.t) + '</b><span>' + esc(fill(d.step)) + '</span></li>'; }).join("");
