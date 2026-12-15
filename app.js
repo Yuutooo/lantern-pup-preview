@@ -1,379 +1,358 @@
+/* The 60-second puppy check: a quiz that sells by talking (briefing 2026-12-14).
+   One question per screen, a short reply from Hannah (your guide) after each answer, a ~3 s transition,
+   then a result page that shows no price and no buy button until the price section, near the bottom. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var step = 0, answers = {}, puppyName = "", lastName = "", pendingTime = "";
-  var Q = window.QUIZ;
-  var FU = window.FOLLOWUPS || {}, NODS = window.NODS || {};
-  /* Branching: the question order depends on the answers so far. At most ONE follow-up (6-7 screens in all). */
-  function seq(a) {
-    a = a || answers;
-    var s = ["age", "struggle"], fu = "";
-    if (a.struggle === "night" && FU.crate) fu = "crate";
-    else if (a.struggle === "biting" && FU.bite) fu = "bite";
-    if (fu) s.push(fu);
-    s.push("alone");
-    if (!fu && a.alone === "away" && a.struggle !== "potty" && FU.hours) { fu = "hours"; s.push(fu); }
-    s.push("home");
-    if (!fu && a.struggle === "potty") {
-      if (a.home === "apartment" && FU.spot) { fu = "spot"; s.push(fu); }
-      else if (a.home && a.alone === "away" && FU.hours) { fu = "hours"; s.push(fu); }
-    }
-    s.push("size");
-    return s;
-  }
-  /* Questions still to come might add a follow-up: count it until we know (the bar never jumps back) */
-  function totalQs() {
-    var s = seq(), known = s.some(function (k) { return !!FU[k]; });
-    var open = !known && (!answers.struggle || !answers.alone || (answers.struggle === "potty" && !answers.home));
-    return s.length + (open ? 1 : 0);
-  }
-  function qdef(k) { return Q.filter(function (x) { return x.key === k; })[0] || FU[k]; }
-  function prune() { var keep = {}; seq().forEach(function (k) { keep[k] = 1; }); ["age","struggle","alone","home","size","crate","bite","spot","hours"].forEach(function (k) { if (!keep[k]) delete answers[k]; }); }
-  var nodTimer = null, NOD_MS = 1400;
+  var Q = window.QUIZ, R = window.RESULT;
+  var step = 0, answers = {}, current = null, general = false;
   var ANGLE = PP.getAngle(), ANG = ANGLE ? window.ANGLES[ANGLE] : null;   // ad angle (?a=); the headline is swapped inline in index.html
-  PP.carry();                                                             // remember the ad's utm_* params for the sales page
+  PP.carry();                                                             // remember the ad's utm_* params
   function withCarry(qs) { var c = PP.carry(); return qs + (c ? (qs ? "&" : "") + c : ""); }
-
-  function show(id) { ["intro","quiz","analyzing","result"].forEach(function (s) { $(s).style.display = (s === id ? "block" : "none"); }); window.scrollTo({top:0}); }
-  function fill(s, a) {
-    var tr = TRACKS[a.age];
-    return s.replace("{potty}", tr.potty).replace("{sleep}", tr.sleep).replace("{night}", tr.night);
-  }
+  function ga(n, p) { if (typeof window.trackGA === "function") window.trackGA(n, p || {}); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
-  function labelFor(key, v) { var q = Q.filter(function (x) { return x.key === key; })[0]; return (q.opts.filter(function (o) { return o.v === v; })[0] || {}).t || v; }
+  function store(get, k, v) { try { return get ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  function renderQ() {
-    clearTimeout(nodTimer);
-    var S = seq(), T = totalQs();
-    if (step >= S.length) { renderNameStep(); return; }
-    var q = qdef(S[step]);
-    $("qcount").textContent = "Question " + (step + 1) + " of " + T;
-    $("bar").style.width = (step / (T + 1) * 100) + "%";
-    $("backBtn").hidden = step === 0;
-    var h = '<div class="slide"><div class="qemoji">' + q.emoji + '</div><h2 class="qtitle">' + q.title + '</h2><p class="qhint">' + q.hint + '</p><div class="opts">';
-    var opts = q.opts;
-    if (q.key === "struggle" && ANG && ANG.struggle) {   // the ad's pain goes first
-      opts = q.opts.filter(function (o) { return o.v === ANG.struggle; }).concat(q.opts.filter(function (o) { return o.v !== ANG.struggle; }));
-    }
-    opts.forEach(function (o) {
-      h += '<button class="opt' + (answers[q.key] === o.v ? ' sel' : '') + '" data-v="' + o.v + '"><span class="em">' + o.em + '</span><span>' + o.t + (o.s ? '<small>' + o.s + '</small>' : '') + '</span></button>';
-    });
-    h += '</div></div>';
-    $("qbody").innerHTML = h;
-    var pb = document.querySelector(".progress"); pb.setAttribute("aria-valuemax", T + 1); pb.setAttribute("aria-valuenow", step);
+  /* scroll without the page's smooth scrolling (and without the "instant" value older Safari rejects) */
+  function jump(y) { var h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, y); h.style.scrollBehavior = b; }
+  function show(id) {
+    ["intro", "quiz", "analyzing", "result"].forEach(function (s) { $(s).style.display = (s === id ? "block" : "none"); });
+    if (id !== "result") hideSticky(true);
+    jump(0);
   }
 
-  /* Optional last step: puppy name (with Skip) */
-  function renderNameStep() {
-    clearTimeout(nodTimer);
-    $("qcount").textContent = "Last step · optional";
-    $("bar").style.width = (totalQs() / (totalQs() + 1) * 100) + "%";
-    document.querySelector(".progress").setAttribute("aria-valuenow", totalQs());
+  /* ---------- Question order (branching) ---------- */
+  function pains() { return answers.pains ? String(answers.pains).split(",").filter(Boolean) : []; }
+  function seq() {
+    var s = ["age", "pains"], p = pains();
+    if (p.length >= 2) s.push("struggle");
+    var k = answers.struggle && window.PAIN_Q[answers.struggle];
+    s.push(k || "q4");
+    return s.concat(["guilt", "doubt", "alone", "evening", "name"]);
+  }
+  function total() { return answers.pains ? seq().length : 9; }    // 8 on the short path, 9 with the priority question
+  function prune() {
+    var p = pains();
+    if (p.length === 1) answers.struggle = p[0];
+    else if (answers.struggle && p.indexOf(answers.struggle) < 0) delete answers.struggle;
+    var keep = {}; seq().forEach(function (k) { keep[k] = 1; });
+    ["bite", "accident", "crate", "trigger"].forEach(function (k) { if (!keep[k]) delete answers[k]; });
+  }
+
+  /* ---------- Rendering ---------- */
+  var busy = false, replyTimer = null, stepT = Date.now();
+  function setBar(i) {
+    var pct = Math.round(i / total() * 100);
+    $("bar").style.width = pct + "%";
+    document.querySelector("#quiz .progress").setAttribute("aria-valuenow", pct);
+  }
+  function go(i, push) {
+    clearTimeout(replyTimer); busy = false; unbindTap();
+    step = i; stepT = Date.now();
+    if (push) { try { history.pushState({ q: i }, ""); } catch (e) {} }
+    var k = seq()[i];
+    jump(0);
     $("backBtn").hidden = false;
+    setBar(i);
+    if (k === "name") return renderName();
+    var q = Q[k], opts = q.opts, h = '<div class="slide"><h2 class="qtitle">' + esc(q.title) + '</h2>';
+    if (q.hint) h += '<p class="qhint">' + esc(q.hint) + '</p>';
+    if (k === "struggle") { var p = pains(); opts = Q.pains.opts.filter(function (o) { return p.indexOf(o.v) >= 0; }); }
+    if (k === "pains" && ANG && ANG.struggle) {   // the ad's pain goes first
+      opts = opts.filter(function (o) { return o.v === ANG.struggle; }).concat(opts.filter(function (o) { return o.v !== ANG.struggle; }));
+    }
+    var sel = q.multi ? pains() : [k === "age" && answers.stage === "waiting" ? "waiting" : answers[k]];
+    h += '<div class="opts' + (q.multi ? ' multi' : '') + '" role="group">';
+    opts.forEach(function (o) {
+      var on = sel.indexOf(o.v) >= 0;
+      h += '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-v="' + o.v + '"' + (q.multi ? ' aria-pressed="' + on + '"' : '') + '>' +
+           '<span class="em" aria-hidden="true">' + o.em + '</span><span>' + esc(o.t) + '</span>' + (q.multi ? '<span class="tick" aria-hidden="true"></span>' : '') + '</button>';
+    });
+    h += '</div>';
+    if (q.multi) h += '<button type="button" class="btn multi-go" id="multiGo"' + (sel.length ? '' : ' disabled') + '>' + esc(q.button) + '</button>';
+    h += '<div class="micro-slot" id="microSlot"></div></div>';
+    $("qbody").innerHTML = h;
+  }
+
+  function renderName() {
+    var nm = answers.name || PP.getName() || "";
     $("qbody").innerHTML =
-      '<div class="slide"><div class="qemoji">🐾</div><h2 class="qtitle">What\'s your puppy\'s name? <span class="opt-tag">(optional)</span></h2>' +
-      '<p class="qhint">We\'ll use it to personalize your plan. Skip it if you\'d rather not say.</p>' +
-      '<div class="namebox"><label class="sr" for="puppyName">Puppy\'s name</label>' +
-      '<input id="puppyName" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="e.g. Max" value="' + esc(lastName) + '">' +
-      '<p class="tp-q q-time-q" id="qTimeQ">When can you spare 10 calm minutes a day? <span class="opt-tag">(optional)</span></p>' +
-      '<div class="time-opts" id="qTimeOpts" role="group" aria-labelledby="qTimeQ">' + timeBtns(pendingTime) + '</div>' +
-      '<button class="btn" id="nameGo" type="button">See my puppy\'s routine →</button>' +
-      '<button class="btn ghost" id="nameSkip" type="button">Skip this step</button></div></div>';
-    $("puppyName").focus({ preventScroll: true });
+      '<div class="slide"><h2 class="qtitle">What\'s your puppy\'s name?</h2>' +
+      '<div class="namebox"><label class="sr" for="puppyName">Puppy’s name</label>' +
+      '<input id="puppyName" type="text" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="' + esc(nm) + '">' +
+      '<button class="btn" id="nameGo" type="button">Continue</button>' +
+      '<p class="center"><button class="linklike skip" id="nameSkip" type="button">Skip</button></p></div>' +
+      '<div class="micro-slot" id="microSlot"></div></div>';
   }
 
-  function timeBtns(sel) {
-    return Object.keys(PP.TIMES).map(function (k) {
-      var T = PP.TIMES[k], on = k === sel;
-      return '<button type="button" class="time-opt' + (on ? ' sel' : '') + '" data-t="' + k + '" aria-pressed="' + on + '"><span aria-hidden="true">' + T.emoji + '</span>' + T.label + '</button>';
-    }).join('');
+  /* "Older than 6 months": exit screen, no quiz, no buy button */
+  function renderExit() {
+    var E = window.EXIT_OLDER;
+    try { history.pushState({ q: 0, exit: 1 }, ""); } catch (e) {}
+    $("backBtn").hidden = true;
+    $("qbody").innerHTML = '<div class="slide exit"><div class="exit-ic" aria-hidden="true">🐕</div><h2 class="qtitle">' + esc(E.title) + '</h2><p class="exit-t">' + esc(E.text) + '</p>' +
+      '<button type="button" class="btn alt" id="exitBack">' + esc(E.button) + '</button></div>';
+    ga("QuizExitOlder", {});
   }
 
-  var stepT = Date.now();
-  function pick(v) {
-    var key = seq()[step];
-    answers[key] = v; prune();
+  /* ---------- Hannah's short reply under the answer ---------- */
+  function readMs(t) { var w = String(t).split(/\s+/).length; return Math.min(3000, Math.max(1200, w * 110)); }
+  function reply(text, key, then) {
+    busy = true;
+    var slot = $("microSlot");
+    slot.innerHTML = '<div class="micro" role="status"><span class="micro-who">Hannah, your guide</span><p></p></div>';
+    slot.querySelector("p").textContent = text;
+    $("qbody").classList.add("replied");
+    var r = slot.firstChild.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 10) slot.firstChild.scrollIntoView({ block: "end", behavior: still ? "auto" : "smooth" });
+    ga("MicroReplyShown", { question: key });
+    var done = false, fin = function () { if (done) return; done = true; clearTimeout(replyTimer); unbindTap(); $("qbody").classList.remove("replied"); then(); };
+    replyTimer = setTimeout(fin, readMs(text));
+    setTimeout(function () { bindTap(fin); }, 180);     // one tap anywhere moves on sooner
+  }
+  var tapFn = null;
+  function bindTap(fn) { unbindTap(); tapFn = function () { fn(); }; document.addEventListener("click", tapFn, true); }
+  function unbindTap() { if (tapFn) document.removeEventListener("click", tapFn, true); tapFn = null; }
+
+  function logStep(key, v) {
     track("QuizStep", { step: step + 1, question: key, answer: v, seconds: Math.round((Date.now() - stepT) / 1000) });
-    var btns = document.querySelectorAll(".opt");
-    btns.forEach(function (b) { if (b.dataset.v === v) b.classList.add("sel"); });
-    var T = totalQs();
-    $("bar").style.width = ((step + 1) / (T + 1) * 100) + "%";
-    var nod = NODS[key] && NODS[key][v];
-    setTimeout(function () { if (nod) showNod(nod); else next(); }, 260);
   }
-  /* Micro-agreement: a short line that validates the answer and ties it to the plan, then moves on */
-  function showNod(text) {
-    $("qbody").innerHTML = '<div class="slide nod" role="status"><div class="nod-ic" aria-hidden="true">✓</div><p class="nod-t"></p>' +
-      '<button class="btn nod-next" id="nodNext" type="button">Next →</button><div class="nod-bar" aria-hidden="true"><i></i></div></div>';
-    $("qbody").querySelector(".nod-t").textContent = text;
-    $("nodNext").focus({ preventScroll: true });
-    nodTimer = setTimeout(next, NOD_MS);
-  }
-  function next() { clearTimeout(nodTimer); step++; stepT = Date.now(); renderQ(); }
+  function next() { go(step + 1, true); }
 
-  function submitName(skip) {
-    var raw = skip ? "" : ($("puppyName") ? $("puppyName").value : "");
-    puppyName = PP.setName(raw);
-    track("QuizStep", { step: seq().length + 1, question: "name", answer: puppyName ? "given" : "skipped", seconds: Math.round((Date.now() - stepT) / 1000) });
-    lastName = puppyName;
-    if (puppyName) answers.name = puppyName; else delete answers.name;
-    if (pendingTime && PP.setTime(pendingTime)) answers.time = pendingTime;
+  function pick(v) {
+    if (busy) return;
+    var k = seq()[step], q = Q[k];
+    if (k === "age" && v === "older") { logStep(k, v); renderExit(); return; }
+    if (k === "age") { if (v === "waiting") { answers.age = "8-12w"; answers.stage = "waiting"; } else { answers.age = v; delete answers.stage; } }
+    else answers[k] = v;
     prune();
-    finish();
+    logStep(k, v);
+    document.querySelectorAll("#qbody .opt").forEach(function (b) { b.classList.toggle("sel", b.dataset.v === v); b.disabled = true; });
+    setBar(step + 1);
+    var t = q.replyAll || (q.reply && q.reply[v]);
+    if (t) reply(t, k, next); else next();
   }
+  function toggle(v) {
+    if (busy) return;
+    var p = pains(), i = p.indexOf(v);
+    if (i >= 0) p.splice(i, 1); else p.push(v);
+    var order = Q.pains.opts.map(function (o) { return o.v; });
+    p.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    answers.pains = p.join(",");
+    document.querySelectorAll("#qbody .opt").forEach(function (b) { var on = p.indexOf(b.dataset.v) >= 0; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
+    $("multiGo").disabled = !p.length;
+  }
+  function confirmPains() {
+    var p = pains(); if (!p.length || busy) return;
+    prune();
+    logStep("pains", p.join("+"));
+    document.querySelectorAll("#qbody .opt, #multiGo").forEach(function (b) { b.disabled = true; });
+    setBar(step + 1);
+    reply(p.length === 1 ? Q.pains.replyOne : Q.pains.replyMany, "pains", next);
+  }
+  function submitName(skip) {
+    if (busy) return;
+    var nm = PP.setName(skip ? "" : ($("puppyName") ? $("puppyName").value : ""));
+    if (nm) answers.name = nm; else delete answers.name;
+    logStep("name", nm ? "given" : "skipped");
+    try { $("puppyName").blur(); } catch (e) {}
+    document.querySelectorAll("#nameGo, #nameSkip").forEach(function (b) { b.disabled = true; });
+    setBar(total());
+    var N = window.NAME_REPLY;
+    reply(nm ? N.named.replace(/\{Name\}/g, nm) : N.skip, "name", finish);
+  }
+
+  /* ---------- Finish: transition (about 3 s), then the result ---------- */
+  function qsNoName(a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && k !== "name") o[k] = a[k]; }); return new URLSearchParams(o).toString(); }
+  function poss(nm) { return nm ? nm + "’s" : "your puppy’s"; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function finish() {
     PP.save(answers);
-    show("analyzing");
-    // Meta Pixel: Lead on quiz complete
     track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age, angle: ANGLE || "none" });
-    var qs = PP.qs(answers);
-    history.replaceState(null, "", "?" + withCarry(qs) + "#result");
-    buildScreen(answers, function () { renderResult(answers); });
-  }
-
-  /* "Building [Name]'s plan…": 3 short steps tick off in about 3.4 s, then the result.
-     The steps only describe what the page does with the answers (no numbers, no promises).
-     With prefers-reduced-motion nothing moves: the steps are all shown at once. */
-  var STRUGGLE_FOCUS = { potty: "potty training", biting: "biting", night: "calm nights", barking: "barking" };
-  function buildScreen(a, done) {
-    var nm = a.name ? PP.cleanName(a.name) : "";
-    $("buildTitle").textContent = "Building " + PP.possessive(nm, "your puppy\u2019s") + " plan\u2026";
-    var tr = TRACKS[a.age], items = document.querySelectorAll("#buildSteps li");
+    try { history.replaceState({ res: 1 }, "", "?" + withCarry(qsNoName(answers)) + "#result"); } catch (e) {}
+    show("analyzing");
+    var nm = answers.name || "", li = document.querySelectorAll("#buildLines li"), ready = $("buildReady");
     var txt = [
-      "Matching your answers to " + (tr ? "the " + tr.name.replace(/^Track [A-C]: /, "").toLowerCase() + " track" : "the right age track"),
-      "Choosing the Week 1 focus: " + (STRUGGLE_FOCUS[a.struggle] || "the daily routine"),
-      "Fitting it into 10 minutes a day"
+      "Putting " + poss(nm) + " evenings in order…",
+      "Matching your answers to the " + (R.stageOf[answers.age] || "puppy") + " stage…",
+      "Writing your first step for tonight…"
     ];
-    items.forEach(function (li, i) { li.querySelector(".bs-t").textContent = txt[i]; li.classList.remove("on"); });
-    try { primeVideo(); } catch (e) {}
-    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) { items.forEach(function (li) { li.classList.add("on"); }); setTimeout(done, 3000); return; }
-    items.forEach(function (li, i) { setTimeout(function () { li.classList.add("on"); }, 700 + i * 900); });
-    setTimeout(done, 3400);
+    li.forEach(function (el, i) { el.textContent = txt[i]; el.classList.toggle("on", still); });
+    ready.classList.toggle("on", still);
+    var a = answers;
+    if (still) { setTimeout(function () { renderResult(a, false); }, 2000); return; }
+    li.forEach(function (el, i) { setTimeout(function () { el.classList.add("on"); }, 100 + i * 750); });
+    setTimeout(function () { ready.classList.add("on"); }, 2350);
+    setTimeout(function () { renderResult(a, false); }, 3000);
   }
 
-  var STRUGGLE_TXT = { potty: "potty accidents", biting: "biting", night: "nights in the crate", barking: "barking" };
+  /* ---------- Result ---------- */
+  function fillTrack(s, age) {
+    var tr = TRACKS[age] || TRACKS["8-12w"];
+    return String(s).replace(/\{(potty|sleep|night)\}/g, function (m, k) { return tr[k] || ""; });
+  }
+  function tok(s, nm) {
+    return String(s).replace(/\{Name\}/g, nm || "Your puppy").replace(/\{name\}/g, nm || "your puppy");
+  }
+  function listJoin(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 
-  function renderResult(a) {
-    var p = PROFILES[a.struggle], tr = TRACKS[a.age];
-    puppyName = a.name ? PP.cleanName(a.name) : "";
-    var poss = PP.possessive(puppyName, "Your puppy\u2019s");
-    var possLow = PP.possessive(puppyName, "your puppy\u2019s");
-
-    /* 1. result + offer, right under the video */
-    $("resEyebrow").textContent = "Your result: " + p.name;
-    $("resTitle").textContent = poss + " plan is ready";
-    $("resIntro").textContent = "Based on your answers, the hardest part right now is " + (STRUGGLE_TXT[a.struggle] || "the daily chaos") + ". That\u2019s common with puppies, and it\u2019s easier when you know the one thing to do today.";
-    paintSummary(a, possLow);
-    var cta = "Start " + possLow + " Day 1 \u2192";
-    ["ctaResult", "ctaResult2"].forEach(function (id) { $(id).textContent = cta; });
-
-    /* 2. Week 1 routine preview (age track + 10-minute window) */
-    $("week1Title").textContent = "\uD83D\uDDD3\uFE0F " + poss + " Week 1 routine";
-    $("week1Sub").textContent = "Matched to " + possLow + " age (" + tr.name + "). Here\u2019s how Week 1 starts: Days 1 to 3 are below.";
-    $("lockTrack").textContent = tr.name;
-    var days = WEEK1[a.struggle], h = '';
-    days.forEach(function (d, i) {
-      h += '<article class="day"><span class="tag">Day ' + (i + 1) + '</span><span class="time">⏱ ' + d.time + '</span><h3>' + d.t + '</h3>' +
-           '<div class="step"><b>Today\'s one step:</b> ' + fill(d.step, a) + '</div><p class="why"><b>Why it helps:</b> ' + d.why + '</p></article>';
-    });
-    $("dayCards").innerHTML = h;
-    $("dayCards").className = "days three";
-
-    /* 3. profile details, lower on the page */
-    $("profileCard").innerHTML =
-      '<div class="big">' + p.emoji + '</div><span class="eyebrow" style="margin:12px 0 0">' + esc(puppyName ? puppyName + "\u2019s profile" : "Your puppy\u2019s profile") + '</span>' +
-      '<h2 class="profile-h">' + p.name + '</h2><p style="font-weight:700;color:var(--teal)">' + p.tag + '</p>' +
-      '<p class="lead" style="font-size:1rem">' + p.blurb + '</p>' +
-      (p.friction ? '<p class="friction">' + p.friction + '</p>' : '') +
-      '<div class="chips"><span class="chip">🎂 ' + labelFor("age", a.age) + '</span><span class="chip">🏠 ' + (ADAPT.alone[a.alone] || {}).t + '</span><span class="chip">' + (ADAPT.home[a.home] || {}).t + '</span><span class="chip">📏 ' + (ADAPT.size[a.size] || {}).t + '</span></div>';
-    var tips = '';
-    var FT = window.FOLLOW_TIPS || {};
-    [ADAPT.alone[a.alone], ADAPT.home[a.home], ADAPT.size[a.size]].concat(["crate", "bite", "spot", "hours"].map(function (k) { return FT[k] && FT[k][a[k]]; }))
-      .forEach(function (x) { if (x) tips += '<div class="card"><b>' + x.t + ':</b> ' + x.tip + '</div>'; });
-    $("tipsBox").innerHTML = tips;
-    $("giftFridgeNote").textContent = "One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge" + (puppyName ? ", then write " + puppyName + "\u2019s name in the \u201CPuppy\u201D box at the top." : ".");
-
-    var t0 = a.time && PP.TIMES[a.time] ? a.time : PP.getTime();
-    if (t0) { answers.time = t0; a.time = t0; }
+  function renderResult(a, gen) {
+    general = !!gen;
+    a = a || {};
     current = a;
-    paintTime(t0);
-    setCtaHref(PP.qs(a));
+    var nm = general ? "" : (a.name ? PP.cleanName(a.name) : ""), P = poss(nm);
+    var s = general ? "" : a.struggle, pr = s && PROFILES[s], p = general ? [] : (a.pains ? String(a.pains).split(",").filter(function (x) { return PROFILES[x]; }) : (s ? [s] : []));
+    var waiting = !general && a.stage === "waiting";
+
+    /* 1. mirror */
+    $("resTitle").textContent = general ? "Your puppy check" : (nm ? nm + "’s puppy check is ready" : "Your puppy check is ready");
+    var ul = $("mirrorList"); ul.innerHTML = "";
+    var add = function (t) { var el = document.createElement("li"); el.textContent = t; ul.appendChild(el); };
+    if (!general) {
+      if (waiting) add("You’re getting ready for " + (nm || "your puppy") + ".");
+      else if (R.stage[a.age]) add((nm || "Your puppy") + " is " + R.stage[a.age] + ".");
+      if (R.mirrorPain[s]) add(R.mirrorPain[s]);
+      if (p.length >= 2) add("And it’s not just that one.");
+      if (a.guilt === "yes" || a.guilt === "some") add("You wanted this puppy so much, and some days you feel like you’re not keeping up.");
+      if (a.doubt === "yes" || a.doubt === "maybe") add("Some nights, you’ve even wondered if you made a mistake.");
+      else if (a.doubt === "tired") add("You’re exhausted.");
+    }
+    $("mirrorBox").hidden = general || !ul.children.length;
+
+    /* 2. relief */
+    var doubtful = !general && (a.guilt === "yes" || a.guilt === "some" || a.doubt === "yes" || a.doubt === "maybe");
+    $("reliefText").innerHTML = doubtful
+      ? "<b>You didn’t make a mistake.</b> You have a young puppy who needs small, simple steps, in the right order, and nobody gave you that order. It’s not a bad puppy, and you’re not a bad owner. The map was missing."
+      : "<b>You’re not behind.</b> You have a young puppy who needs small, simple steps, in the right order. With the right steps, your evenings get clearer.";
+
+    /* 3. profile */
+    if (pr) {
+      var fr = String(pr.friction || ""), m = fr.match(/^(Your biggest trap:)\s*(.*)$/);
+      $("profileCard").innerHTML = '<div class="big" aria-hidden="true">' + pr.emoji + '</div><h2 class="profile-h">' + esc(pr.name) + '</h2>' +
+        '<p class="tagline">' + esc(pr.tag) + '</p><p class="blurb">' + esc(pr.blurb) + '</p>' +
+        (fr ? '<p class="friction"><b>Your biggest trap:</b> ' + esc(m ? m[2] : fr) + '</p>' : '');
+    } else {
+      $("profileCard").innerHTML = '<div class="big" aria-hidden="true">🐾</div><p class="blurb neutral">Every puppy is different. The plan starts from your puppy’s age and what’s hardest right now.</p>';
+    }
+    var others = p.filter(function (x) { return x !== s; }).map(function (x) { return R.painName[x]; });
+    $("alsoLine").hidden = !(pr && others.length);
+    if (pr && others.length) $("alsoLine").textContent = "You also mentioned " + listJoin(others) + ". They usually ease once " + R.painName[s] + " has a routine.";
+
+    /* 4. the light (no time frame) */
+    $("sceneText").textContent = tok(general || !R.scene[s] ? R.scene.general : R.scene[s], nm);
+
+    /* 5. first step: Day 1 of the Week 1 for the main pain (general: biting) */
+    $("stepTitle").textContent = waiting ? "Here’s your first step for the big day" : "Here’s your first step for tonight";
+    var d = (WEEK1[pr ? s : "biting"] || [])[0];
+    $("firstStep").innerHTML = d ? '<span class="tag">Day 1</span><h3>' + esc(d.t) + '</h3><div class="step">' + esc(fillTrack(d.step, a.age)) + '</div>' +
+      '<p class="why"><b>Why it works:</b> ' + esc(d.why) + '</p>' : "";
+
+    /* 6-11. plan, objection, price, FAQ, close */
+    $("planLine").textContent = "One small step a day, for 21 days, made for " + (general || !R.stageOf[a.age] ? "your puppy’s age." : P + " " + R.stageOf[a.age] + " stage.");
+    $("whyNot").textContent = "There’s plenty of puppy advice out there. The hard part isn’t finding it. It’s knowing what to do first. This plan puts it in order, one step at a time, made for " + P + " age.";
+    $("priceTitle").textContent = "Ready to start " + P + " first step?";
+    $("faqAge").textContent = "It’s made for puppies from about 8 weeks to 6 months, and your plan is matched to " + P + " stage.";
+    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).textContent = "Start " + P + " plan →"; });
+    var q = withCarry(general ? "" : qsNoName(a));
+    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, general ? null : a, q); });
+
     show("result");
     document.querySelectorAll(".wrap").forEach(function (w) { w.classList.add("res"); });
-    var st = $("resSticky"); st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky");
-    startVideo();
+    watchResult();
   }
 
-  /* "Here's what your first week looks like": 3 points from the answers (age, main problem, home) */
-  function paintSummary(a, possLow) {
-    var tr = TRACKS[a.age], FT = window.FOLLOW_TIPS || {}, w1 = (WEEK1[a.struggle] || [])[0], li = [];
-    var ft = function (k) { return a[k] && FT[k] && FT[k][a[k]] ? FT[k][a[k]] : null; };
-    li.push(["\uD83C\uDF82", tr.name + ".", "Potty breaks " + tr.potty + ", and short sessions sized for " + possLow + " age."]);
-    var fu = ft("crate") || ft("bite");
-    li.push([PROFILES[a.struggle].emoji, ({ potty: "Potty", biting: "Biting", night: "Nights", barking: "Barking and zoomies" })[a.struggle] + (fu ? " (" + fu.t.toLowerCase() + ")" : "") + ".",
-      (w1 ? "Day 1 starts with \u201C" + w1.t + ".\u201D " : "") + (fu ? fu.tip : "")]);
-    var hm = ft("spot") || ADAPT.home[a.home], al = ft("hours");
-    if (hm) li.push([a.home === "apartment" ? "\uD83C\uDFE2" : "\uD83C\uDFE1", hm.t + ".", hm.tip + (al ? " " + al.tip : "")]);
-    var ul = $("resSummaryList"); ul.innerHTML = "";
-    li.forEach(function (r) {
-      var el = document.createElement("li"), em = document.createElement("span"), d = document.createElement("div"), b = document.createElement("b");
-      em.className = "sm-em"; em.setAttribute("aria-hidden", "true"); em.textContent = r[0]; b.textContent = r[1];
-      d.appendChild(b); d.appendChild(document.createTextNode(" " + r[2])); el.appendChild(em); el.appendChild(d); ul.appendChild(el);
-    });
+  /* Price seen, sticky bar (only from the price section down), result scroll depth */
+  var priceSeen = false, scrollSent = {}, po = null;
+  function hideSticky(off) {
+    var st = $("resSticky"); st.classList.remove("show"); document.body.classList.remove("has-sticky");
+    if (off) st.hidden = true;
   }
+  function onResultScroll() {
+    if ($("result").style.display !== "block") return;
+    var top = $("resPrice").getBoundingClientRect().top, st = $("resSticky");
+    if (top < window.innerHeight * 0.85) { st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky"); }
+    else hideSticky(false);
+    var r = $("result").getBoundingClientRect(), h = r.height - window.innerHeight;
+    if (h > 200) {
+      var pct = (-r.top) / h * 100;
+      [50, 75].forEach(function (k) { if (pct >= k && !scrollSent[k]) { scrollSent[k] = 1; ga("ResultScroll" + k, { version: general ? "general" : "quiz" }); } });
+    }
+  }
+  function watchResult() {
+    scrollSent = {}; priceSeen = false;
+    if (po) po.disconnect();
+    if ("IntersectionObserver" in window) {
+      po = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting && !priceSeen) { priceSeen = true; track("PriceSeen", { value: FUNNEL.PRICE_FRONT, currency: "USD", position: "result_price" }); po.disconnect(); } });
+      }, { threshold: 0.5 });
+      po.observe(document.querySelector("#resPrice .price-card"));
+    }
+    onResultScroll();
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; onResultScroll(); }); }, { passive: true });
+  window.addEventListener("resize", onResultScroll);
 
-  var current = null;
-  // Result buttons show the price, so they go straight to the Hotmart checkout (Gustavo, 2026-12-14).
-  // The small "See my full plan first" links keep the sales page one tap away.
-  function setCtaHref(qs) {
-    var q = withCarry(qs);
-    ["ctaResult", "ctaResult2", "ctaSticky"].forEach(function (id) { $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, current, q); });
-    ["moreResult", "moreResult2"].forEach(function (id) { if ($(id)) $(id).href = "sales.html?" + q; });
-  }
-  [["ctaResult", "quiz_result"], ["ctaResult2", "quiz_result_bottom"], ["ctaSticky", "quiz_sticky"]].forEach(function (b) {
+  [["ctaPrice", "result_price"], ["ctaBottom", "result_bottom"], ["ctaSticky", "result_sticky"]].forEach(function (b) {
     $(b[0]).addEventListener("click", function () {
       track("ClickBuy", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: ANGLE || "none", position: b[1] });
     });
   });
 
-  /* ---------- Result video: muted autoplay, "Tap for sound" restarts with audio ---------- */
-  var vid = $("resultVideo"), soundBtn = $("soundBtn"), vidPrimed = false, vidSound = false;
-  function primeVideo() { if (vidPrimed) return; vidPrimed = true; vid.preload = "auto"; try { vid.load(); } catch (e) {} }
-  function startVideo() {
-    primeVideo();
-    vidSound = false; vid.muted = true; vid.controls = false; soundBtn.hidden = false;
-    soundBtn.innerHTML = '<span aria-hidden="true">🔊</span> Tap for sound';
-    try { vid.currentTime = 0; } catch (e) {}
-    var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
-  }
-  function playWithSound() {
-    vidSound = true; vid.muted = false; vid.controls = true; soundBtn.hidden = true;
-    try { vid.currentTime = 0; } catch (e) {}
-    var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
-    track("ResultVideoSoundOn", { content_name: "hannah_result" });
-  }
-  soundBtn.addEventListener("click", playWithSound);
-  vid.addEventListener("click", function () { if (!vidSound) playWithSound(); });
-  vid.addEventListener("ended", function () {
-    track("ResultVideoEnded", { content_name: vidSound ? "sound" : "muted" });
-    if (!vidSound) { soundBtn.hidden = false; soundBtn.innerHTML = '<span aria-hidden="true">▶</span> Watch with sound'; }
-  });
-
-  /* ---------- Micro-commitment: "When can you spare 10 calm minutes a day?" ---------- */
-  function paintTime(t) {
-    document.querySelectorAll("#timeOpts .time-opt").forEach(function (b) {
-      var on = b.dataset.t === t; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    var ok = $("timeOk");
-    if (t && PP.TIMES[t]) { ok.hidden = false; ok.textContent = "Got it. Your routine is built around your " + PP.TIMES[t].label + " window. You can change it anytime."; }
-    else { ok.hidden = true; ok.textContent = ""; }
-    $("resWindow").textContent = t && PP.TIMES[t] ? "Fits your " + PP.TIMES[t].label + " window: 10 minutes a day" : "Fits the 10 calm minutes you pick each day";
-    paintRhythm(t);
-  }
-  function paintRhythm(t) {
-    var a = current; if (!a || !TRACKS[a.age]) return;
-    var tr = TRACKS[a.age], T = PP.TIMES[t];
-    var head = T ? T.emoji + " Your 10 minutes: " + T.label : "⏰ Your 10 minutes a day";
-    $("rhythm").innerHTML =
-      '<h3>' + esc(head) + '</h3>' +
-      (T ? '<p class="small rh-tip">' + esc(T.tip) + '</p>' : '<p class="small rh-tip">Pick a time above and your routine is built around it.</p>') +
-      '<ol class="rh-steps"><li>Open today’s page and read the one step</li><li>Do the main exercise with your puppy</li><li>Run the 2-minute routine</li><li>Tick today’s quick check-in</li></ol>' +
-      '<p class="rh-age"><b>For ' + esc(tr.name) + ':</b> potty breaks ' + esc(tr.potty) + '. At night, ' + esc(tr.night) + '.</p>';
-  }
-  function initTime() {
-    $("timeOpts").addEventListener("click", function (e) {
-      var b = e.target.closest(".time-opt"); if (!b) return;
-      var t = PP.setTime(b.dataset.t); if (!t) return;
-      var cur = PP.load() || {};
-      Object.keys(cur).forEach(function (k) { if (answers[k] == null) answers[k] = cur[k]; });
-      answers.time = t;
-      PP.save(answers);
-      paintTime(t);
-      var qs2 = PP.qs(answers);
-      history.replaceState(null, "", "?" + withCarry(qs2) + "#result");
-      setCtaHref(qs2);
-      track("TimeWindowChosen", { content_name: t });
-    });
+  /* ---------- "Go straight to the plan": general result, scrolled to the plan section (no price there) ---------- */
+  function skipToPlan(fromLink) {
+    if (fromLink) ga("SkipToPlan", { angle: ANGLE || "none" });
+    try { history.pushState({ res: 1, skip: 1 }, "", location.pathname + (location.search || "") + "#plan"); } catch (e) {}
+    renderResult(null, true);
+    setTimeout(function () { var el = $("plan"); if (el) jump(el.getBoundingClientRect().top + window.pageYOffset - 12); }, 30);
   }
 
-  /* ---------- Kit extras (bottom of result): wiring + optional email lead capture ---------- */
-  function initGift() {
-    var F = window.FUNNEL || {};
-    if (F.FREE_FRIDGE_PDF) $("giftDownload").setAttribute("href", F.FREE_FRIDGE_PDF);
-    if (F.FREE_AUDIO_MP3) $("giftAudio").setAttribute("src", F.FREE_AUDIO_MP3);
-    $("giftDownload").addEventListener("click", function () { track("DownloadKitExtra", { content_name: "fridge_cheat_sheet" }); });
-    $("giftAudio").addEventListener("play", function () { track("PlayKitAudio", { content_name: "audio_01_welcome" }); }, { once: true });
-
-    var form = $("leadForm");
-    /* The email box only shows when a webhook is set (FUNNEL.LEAD_WEBHOOK_URL): without one nothing would be sent,
-       so we don't ask. It sits right under the result video. */
-    var hook = String((window.FUNNEL || {}).LEAD_WEBHOOK_URL || "").trim();
-    $("leadBox").hidden = !hook;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var email = $("leadEmail").value.trim();
-      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 120;
-      $("leadErr").hidden = ok;
-      $("leadEmail").setAttribute("aria-invalid", ok ? "false" : "true");
-      if (!ok) { $("leadEmail").focus(); return; }
-      var a = PP.load() || answers || {};
-      var lead = {
-        email: email, puppyName: a.name || "", age: a.age || "", struggle: a.struggle || "", alone: a.alone || "", home: a.home || "", size: a.size || "",
-        profile: (PROFILES[a.struggle] || {}).name || "", track: (TRACKS[a.age] || {}).name || "",
-        gift: "fridge-cheat-sheet+audio-01", source: "quiz-result-extras", ts: new Date().toISOString()
-      };
-      // 1) always keep a local copy (dedupe by email)
-      try {
-        var list = JSON.parse(localStorage.getItem(PP.LEADS_KEY) || "[]").filter(function (l) { return l.email !== email; });
-        list.push(lead); localStorage.setItem(PP.LEADS_KEY, JSON.stringify(list));
-      } catch (err) {}
-      // 2) optional webhook; never blocks the UI, errors are swallowed
-      var url = (window.FUNNEL || {}).LEAD_WEBHOOK_URL;
-      if (url) {
-        try { fetch(url, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(lead) }).catch(function () {}); } catch (err) {}
-      }
-      if (window.setTrackingEmail) setTrackingEmail(email);
-      track("EmailCaptured", { content_name: "kit_extras" });
-      form.hidden = true;
-      var ok2 = $("leadOk");
-      ok2.hidden = false;
-      ok2.innerHTML = '';
-      ok2.appendChild(document.createTextNode("✅ Thanks! Your puppy\u2019s routine summary and the Fridge Cheat Sheet are on their way to " + email + ". "));
-      var b = document.createElement("button"); b.type = "button"; b.className = "linklike"; b.textContent = "Use a different email";
-      b.onclick = function () { ok2.hidden = true; form.hidden = false; $("leadEmail").value = ""; $("leadEmail").focus(); };
-      ok2.appendChild(b);
-    });
-    $("leadEmail").addEventListener("input", function () { $("leadErr").hidden = true; this.removeAttribute("aria-invalid"); });
+  /* ---------- Events ---------- */
+  function startQuiz() {
+    answers = {}; general = false;
+    var nm = PP.getName(); if (nm) answers.name = nm;     // ?name= still prefills the name step
+    show("quiz"); go(0, true);
   }
-
-  $("startBtn").onclick = function () { stepT = Date.now(); step = 0; answers = {}; pendingTime = PP.getTime(); show("quiz"); renderQ(); primeVideo(); };
-  $("backBtn").onclick = function () { if (step > 0) { if (window.trackGA) trackGA("quiz_back", { from_step: step + 1 }); if (step >= seq().length && $("puppyName")) lastName = PP.cleanName($("puppyName").value); step--; renderQ(); } };
+  $("startBtn").onclick = startQuiz;
+  $("skipToPlan").addEventListener("click", function (e) { e.preventDefault(); skipToPlan(true); });
+  $("backBtn").onclick = function () { ga("quiz_back", { from_step: step + 1 }); history.back(); };
   $("qbody").addEventListener("click", function (e) {
-    if (e.target.closest("#nodNext")) { next(); return; }
-    var b = e.target.closest(".opt"); if (b) { pick(b.dataset.v); return; }
-    var tb = e.target.closest("#qTimeOpts .time-opt");
-    if (tb) {
-      pendingTime = pendingTime === tb.dataset.t ? "" : tb.dataset.t;
-      document.querySelectorAll("#qTimeOpts .time-opt").forEach(function (b) { var on = b.dataset.t === pendingTime; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-      return;
-    }
+    if (e.target.closest("#exitBack")) { ga("quiz_exit_back", {}); go(0, true); return; }
+    if (e.target.closest("#multiGo")) { confirmPains(); return; }
+    var b = e.target.closest(".opt");
+    if (b && !b.disabled) { if (seq()[step] === "pains") toggle(b.dataset.v); else pick(b.dataset.v); return; }
     if (e.target.closest("#nameGo")) submitName(false);
     else if (e.target.closest("#nameSkip")) submitName(true);
   });
   $("qbody").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "puppyName") { e.preventDefault(); submitName(false); } });
   $("retake").onclick = function () {
-    lastName = puppyName; pendingTime = (current && current.time) || ""; history.replaceState(null, "", location.pathname);
-    document.querySelectorAll(".wrap").forEach(function (w) { w.classList.remove("res"); }); try { vid.pause(); } catch (e) {}
-    var st = $("resSticky"); st.classList.remove("show"); st.hidden = true; document.body.classList.remove("has-sticky");
-    step = 0; answers = {}; show("quiz"); renderQ();
+    document.querySelectorAll(".wrap").forEach(function (w) { w.classList.remove("res"); });
+    try { history.replaceState(null, "", location.pathname + (ANGLE ? "?a=" + ANGLE : "")); } catch (e) {}
+    startQuiz();
   };
 
-  initGift();
-  initTime();
+  /* Safari back / swipe: one history entry per question, so "back" stays inside the quiz */
+  window.addEventListener("popstate", function (e) {
+    var st = e.state;
+    if (st && typeof st.q === "number" && !st.exit && $("result").style.display !== "block" && $("analyzing").style.display !== "block") {
+      if (st.q >= seq().length) st.q = seq().length - 1;
+      show("quiz"); go(st.q, false); return;
+    }
+    if (st && st.res && st.skip) { renderResult(null, true); return; }
+    clearTimeout(replyTimer); unbindTap(); busy = false;
+    document.querySelectorAll(".wrap").forEach(function (w) { w.classList.remove("res"); });
+    show("intro");
+  });
 
-  // Meta Pixel: PageView fires from the base code in config.js once enabled.
-  // Returning visitor / shared link with params -> go straight to result
-  var saved = new URLSearchParams(location.search).get("struggle") ? PP.load() : null;
-  if (saved && saved.age && saved.struggle && saved.alone && saved.home && saved.size) { renderResult(saved); }
+  /* Shared link or reload on the result: show it again; "#plan": the general result */
+  if (location.hash === "#plan") { skipToPlan(false); }
+  else if (location.hash === "#result" && new URLSearchParams(location.search).get("struggle")) {
+    var saved = PP.load();
+    if (saved) {
+      var u = new URLSearchParams(location.search);
+      ["pains", "guilt", "doubt", "evening", "stage", "accident", "trigger"].forEach(function (k) { if (u.get(k)) saved[k] = u.get(k); });
+    }
+    if (saved && saved.age && saved.struggle && PROFILES[saved.struggle]) renderResult(saved, false);
+  }
 })();

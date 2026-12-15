@@ -487,3 +487,90 @@ body.ds-open{overflow:hidden}
 
 /* Quiz intro: the start button stays in reach on phones */
 @media (max-width:700px){#intro #startBtn{position:sticky;bottom:12px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.22)}}
+
+/* ==========================================================
+   Puppy check that sells by talking (2026-12-14)
+   ========================================================== */
+.skip-link{margin-top:6px}
+.skip-link a{display:inline-block;padding:12px 6px;min-height:44px;color:var(--muted)}
+#quiz{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);padding-top:16px}
+.qmeta{min-height:44px}
+.qmeta button{min-height:44px;padding:10px 4px}
+.progress.thin{height:5px;margin:4px 0 18px}
+#quiz .qtitle{margin-top:10px}
+#quiz .opts{margin-top:18px}
+#quiz .qhint{margin:8px 0 0}
+.opt{min-height:56px}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.sel){opacity:.55}
+.opts.multi .opt{position:relative;padding-right:46px}
+.opts.multi .tick{position:absolute;right:14px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:7px;border:2px solid var(--line);background:#fff}
+.opts.multi .opt.sel .tick{background:var(--brand);border-color:var(--brand)}
+.opts.multi .opt.sel .tick::after{content:"✓";color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center;height:100%}
+.multi-go{margin-top:16px}
+.multi-go:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.micro-slot{min-height:8px}
+.micro{margin:16px 0 4px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:16px;padding:12px 14px 13px;box-shadow:var(--shadow);animation:microIn .25s ease-out}
+.micro-who{display:block;font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.micro p{font-size:1.05rem;font-weight:600;line-height:1.45}
+@keyframes microIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.namebox{margin-top:18px}
+.namebox input{font-size:1.1rem}            /* 16 px or more: iOS does not zoom */
+.linklike.skip{min-height:44px;padding:10px 18px;color:var(--muted)}
+.exit{text-align:center;padding-top:8px}
+.exit-ic{font-size:3rem;margin:6px 0 8px}
+.exit-t{margin:12px auto 22px;max-width:520px;color:var(--ink);font-size:1.05rem}
+
+/* transition */
+#analyzing .paw{font-size:3rem;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.build-lines{list-style:none;margin:22px auto 0;padding:0;max-width:360px;display:grid;gap:10px}
+.build-lines li,.build-ready{opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
+.build-lines li{color:var(--muted);font-size:1.02rem}
+.build-lines li.on,.build-ready.on{opacity:1;transform:none}
+.build-ready{margin-top:22px;font-weight:800;font-size:1.2rem;color:var(--ink)}
+
+/* result */
+#result{padding-top:26px}
+.rs{max-width:640px;margin:0 auto;padding:22px 0}
+.rs h2{margin-bottom:12px}
+.rs h2.mt{margin-top:26px}
+.rs-lead{font-weight:700;margin-top:6px}
+.rs-close{margin-top:14px;font-weight:700}
+.keep{text-align:center;font-size:.85rem;color:var(--muted);margin:2px 0}
+.mirror{list-style:none;margin:10px 0 0;display:grid;gap:8px}
+.mirror li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:1.02rem}
+.relief{font-size:1.12rem;line-height:1.6;background:var(--teal-l);border-radius:18px;padding:18px}
+.profile .profile-h{margin:8px 0 4px}
+.profile .tagline{font-weight:700;color:var(--teal)}
+.profile .blurb{margin-top:10px;text-align:left;font-size:1rem}
+.profile .blurb.neutral{text-align:center;font-size:1.05rem}
+.profile .friction{margin-top:12px;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;font-size:.97rem}
+.also{margin-top:12px;font-size:.98rem;color:var(--muted)}
+.scene{font-size:1.1rem;line-height:1.65;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.safe-line{margin-top:12px}
+.echo{margin-top:12px;font-weight:700}
+.first-step .step{font-size:1rem}
+.how3{margin:12px 0 10px 0;padding:0;list-style:none;counter-reset:h;display:grid;gap:10px}
+.how3 li{counter-increment:h;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600}
+.how3 li::before{content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+.inside{list-style:none;margin:8px 0 0;display:grid;gap:10px}
+.inside li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.98rem}
+.inside li>span{font-size:1.4rem;line-height:1.2;flex:none}
+.peek{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;align-items:start}
+.peek img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.forwho{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:10px}
+.forwho.yes{border-left:5px solid var(--teal)}
+.forwho.no{border-left:5px solid #e5a04a}
+.price-card{background:#fff;border:3px solid var(--brand);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:var(--shadow)}
+.price-card h2{margin-bottom:8px}
+.pc-name{font-weight:800;font-size:1.1rem}
+.pc-price{font-size:2.2rem;font-weight:900;letter-spacing:-.03em;margin:6px 0 4px}
+.pc-line{font-weight:600}
+.price-card .btn{margin-top:16px}
+.pc-secure{margin-top:10px}
+#rsFaq details p a{color:var(--teal)}
+.closing{font-size:1.25rem;font-weight:800;line-height:1.35;margin-bottom:16px}
+.retake{margin-top:14px}.retake .linklike{min-height:44px;padding:10px;color:var(--muted)}
+.legal{margin-top:16px;text-align:left}
+.res-sticky .p{font-weight:800}
+@media(prefers-reduced-motion:reduce){.micro,#analyzing .paw{animation:none}.build-lines li,.build-ready{transition:none}}

@@ -1,17 +1,69 @@
 /* Quiz questions, profiles and Week-1 preview content (all English).
    General educational guidance only — no outcome/time-frame promises. */
-window.QUIZ = [
-  { key:"age", emoji:"🎂", title:"How old is your puppy right now?", hint:"This picks your age track: puppies change fast.",
-    opts:[ {v:"8-12w",em:"🍼",t:"8–12 weeks"}, {v:"12-16w",em:"🐶",t:"12–16 weeks"}, {v:"16w-6m",em:"🦴",t:"16 weeks – 6 months"} ] },
-  { key:"struggle", emoji:"😅", title:"What's making you the most tired right now?", hint:"Pick the one you'd fix first if you could.",
-    opts:[ {v:"potty",em:"💦",t:"Pee and poop in the house"}, {v:"biting",em:"🦈",t:"Biting & nipping (hello, land shark)"}, {v:"night",em:"🌙",t:"Crying at night or in the crate"}, {v:"barking",em:"🌪️",t:"Barking, zoomies & chaos"} ] },
-  { key:"alone", emoji:"🏠", title:"What does a normal weekday look like?", hint:"Your puppy's routine has to fit your real life.",
-    opts:[ {v:"always",em:"👨‍👩‍👧",t:"Someone's home most of the day"}, {v:"part",em:"⏰",t:"We're home part of the day"}, {v:"away",em:"💼",t:"Puppy is alone for long stretches"} ] },
-  { key:"home", emoji:"🚪", title:"Where do potty breaks happen?", hint:"Apartment pups and yard pups need slightly different routines.",
-    opts:[ {v:"apartment",em:"🏢",t:"Apartment / condo"}, {v:"yard",em:"🏡",t:"House with a yard"} ] },
-  { key:"size", emoji:"📏", title:"How big will your puppy be as an adult?", hint:"A rough guess is totally fine.",
-    opts:[ {v:"small",em:"🐩",t:"Small / toy",s:"Under ~25 lb (11 kg) adult"}, {v:"medium",em:"🐕",t:"Medium",s:"~25–55 lb (11–25 kg) adult"}, {v:"large",em:"🐕‍🦺",t:"Large / giant",s:"Over ~55 lb (25 kg) adult"} ] }
-];
+/* ---------- The puppy check (briefing "quiz que vende conversando", 2026-12-14) ----------
+   One question per screen. After each answer a short reply from Hannah, your guide.
+   Order: age, pains (tap all that fit), [priority, only with 2+ pains], one question for the main pain,
+   guilt, doubt, weekday, evenings, name. 8 screens on the short path, 9 on the long one.
+   Answer keys kept from the old quiz so the sales page, the thank-you link, the app and the sck still work:
+   age (8-12w | 12-16w | 16w-6m), struggle (main pain), alone (always | part | away), crate, bite. */
+window.QUIZ = {
+  age: { key:"age", title:"How old is your puppy right now?",
+    opts:[ {v:"8-12w",em:"🍼",t:"8–12 weeks"}, {v:"12-16w",em:"🐶",t:"12–16 weeks"}, {v:"16w-6m",em:"🦴",t:"4–6 months"},
+           {v:"waiting",em:"📅",t:"Still waiting for the big day"}, {v:"older",em:"🐕",t:"Older than 6 months"} ],
+    reply:{ "8-12w":"Brand new. This is the stage where everything feels like a lot, and it's also a good time to start.",
+            "12-16w":"Right in the teething and testing stage. That explains a lot.",
+            "16w-6m":"Still very much a puppy. The right steps still stick.",
+            "waiting":"Lucky you. You get to start with a plan, before the chaos." } },
+  pains: { key:"pains", multi:true, title:"Which of these sound like your days and nights right now?", hint:"Tap all that fit.", button:"That's me",
+    opts:[ {v:"biting",em:"🦷",t:"Tiny teeth on ankles, hands and sleeves"}, {v:"potty",em:"💦",t:"Another accident on the rug I just cleaned"},
+           {v:"night",em:"🌙",t:"Crying in the crate, and I'm not sleeping"}, {v:"barking",em:"🌪️",t:"Barking, zoomies, chaos after 5 p.m."} ],
+    replyOne:"That one wears you down, I know.",
+    replyMany:"That's a lot at once. No wonder you're tired. We'll sort it one step at a time." },
+  struggle: { key:"struggle", title:"If you could fix just one thing first, which would it be?",
+    /* options = the pains ticked in the question before, same texts */
+    replyAll:"Good. We start there, and the rest gets easier once that one settles." },
+  bite: { key:"bite", title:"When are the teeth the worst?",
+    opts:[ {v:"evening",em:"🌆",t:"Evenings, after 5 p.m."}, {v:"play",em:"🧸",t:"When I'm playing with them"},
+           {v:"guests",em:"👋",t:"When guests or kids are around"}, {v:"allday",em:"☀️",t:"All day long"} ],
+    replyAll:"Thanks. When it happens tells me where to start." },
+  accident: { key:"accident", title:"Where do the accidents happen?",
+    opts:[ {v:"inside",em:"🚪",t:"Right after we come back inside"}, {v:"unwatched",em:"👀",t:"While I'm not watching"},
+           {v:"door",em:"🏠",t:"Near the door, then anywhere"}, {v:"pads",em:"🧻",t:"Pads, balcony or downstairs trips"} ],
+    replyAll:"Okay, that tells me where the routine slips. It's usually something small." },
+  crate: { key:"crate", title:"Where does the crate sleep now?",
+    opts:[ {v:"bedroom",em:"🛏️",t:"In my bedroom"}, {v:"other",em:"🚪",t:"In another room"},
+           {v:"none",em:"📦",t:"No crate yet, we're improvising"}, {v:"bed",em:"🛌",t:"The puppy ends up in the bed"} ],
+    replyAll:"Thanks. Where the crate sits changes the first steps." },
+  trigger: { key:"trigger", title:"What sets it off?",
+    opts:[ {v:"alone",em:"🚪",t:"Being left alone"}, {v:"energy",em:"⚡",t:"Boredom or too much energy"},
+           {v:"noise",em:"🔔",t:"Noises outside"}, {v:"unsure",em:"🤷",t:"I can't tell"} ],
+    replyAll:"Barking is your puppy talking. We'll find out what they're saying." },
+  guilt: { key:"guilt", title:"You wanted this puppy so much. Does it feel like you're not keeping up?",
+    opts:[ {v:"yes",em:"💛",t:"Yes, that's exactly me"}, {v:"some",em:"🌧️",t:"Sometimes, on the hard days"}, {v:"no",em:"📋",t:"Not really, I just want a plan"} ],
+    reply:{ yes:"That guilt only shows how much you care. It doesn't mean you're doing it wrong. Usually, the right steps are just missing.",
+            some:"That guilt only shows how much you care. It doesn't mean you're doing it wrong. Usually, the right steps are just missing.",
+            no:"Good. A clear plan is exactly what we'll line up." } },
+  doubt: { key:"doubt", title:"Some nights, have you wondered: did I make a mistake?",
+    opts:[ {v:"yes",em:"🌙",t:"Yes, more than once"}, {v:"maybe",em:"🤔",t:"Maybe once or twice"}, {v:"tired",em:"😴",t:"No, but I'm exhausted"} ],
+    reply:{ yes:"You didn't make a mistake. Wondering that at 2 a.m. is a very human thing. You just need clear steps and a calmer evening.",
+            maybe:"You didn't make a mistake. Wondering that at 2 a.m. is a very human thing. You just need clear steps and a calmer evening.",
+            tired:"Exhausted is fair. Let's lighten the load." } },
+  alone: { key:"alone", title:"What does a normal weekday look like?",
+    opts:[ {v:"always",em:"👨‍👩‍👧",t:"Someone's home most of the day"}, {v:"part",em:"⏰",t:"We're home part of the day"}, {v:"away",em:"💼",t:"Puppy is alone for long stretches"} ],
+    reply:{ always:"Great, you can follow the rhythm closely.", part:"Okay, we'll plan around the gaps.",
+            away:"Thanks for telling me. I'll keep your puppy's day around those stretches in mind." } },
+  evening: { key:"evening", title:"If you knew exactly what to do each evening, would that change how your evenings feel?",
+    opts:[ {v:"yes",em:"✨",t:"Yes, a lot"}, {v:"probably",em:"🙂",t:"Probably"}, {v:"find",em:"🔎",t:"I'd like to find out"} ],
+    reply:{ yes:"Then let's find your first step.", probably:"Fair. Let's see where your puppy should start.", find:"Fair. Let's see where your puppy should start." } }
+};
+/* Question for the main pain (Q4) */
+window.PAIN_Q = { biting:"bite", potty:"accident", night:"crate", barking:"trigger" };
+/* Name step replies; {Name} = the puppy's name */
+window.NAME_REPLY = { named:"{Name}. Great name. Let's get {Name}'s first steps lined up.", skip:"No problem. I'll just call them your puppy." };
+/* "Older than 6 months": exit screen, no buy button */
+window.EXIT_OLDER = { title:"This plan is made for puppies.",
+  text:"The 21-Day Puppy Plan is made for puppies up to about 6 months, so I don't want you to buy the wrong thing. For an older dog, your vet or a qualified, positive-reinforcement trainer is the best next step.",
+  button:"← Back to the questions" };
 
 window.TRACKS = {
   "8-12w":  { name:"Track A: 8–12 Weeks",
@@ -93,7 +145,7 @@ window.WEEK1 = {
       why:"Teeth on skin means the fun pauses. Teeth on the toy means the fun keeps going. No yelling, no nose taps." } ],
   night: [
     { t:"The evening wind-down", time:"Last 1–2 hours",
-      step:"Last big play 2 hours before bed, calm chew time in the last hour, final potty break about 10 minutes before bed. Then into the crate with a chew, lights low, crate next to your bed.",
+      step:"Last big play 2 hours before bed, calm chew time in the last hour, final potty break right before bed. Then into the crate with a chew, lights low, crate next to your bed.",
       why:"Rough play right before bed makes settling harder. A predictable routine tells their body it's sleep time." },
     { t:"Make the crate a happy place", time:"A few minutes, daytime",
       step:"Toss a treat into the crate, say \"Yes!\" as they go in, let them come right out. Repeat 5–10 times. Feed a meal in the crate and drop surprise treats inside for them to find.",
@@ -117,14 +169,10 @@ window.WEEK1 = {
    The quiz headline repeats the ad's pain, that pain is listed first in question 2,
    and the angle is carried to the sales page and to the checkout (sck). No ?a= keeps the default headline. */
 window.ANGLES = {
-  nights:      { struggle: "night",  h1: "Puppy crying in the crate at night?", h1b: "Find a calm bedtime routine.",
-                 sub: "Answer a few quick questions. Get a Week 1 routine for your puppy's age, starting with tonight's wind-down." },
-  biting:      { struggle: "biting", h1: "Does your puppy bite you more than anyone else?", h1b: "Find out why, and what to do today.",
-                 sub: "Answer a few quick questions. Get a Week 1 routine for your puppy's age, with kind steps for the bitey hour." },
-  overwhelmed: { struggle: "",       h1: "New puppy, running on empty?", h1b: "You're not doing it wrong.",
-                 sub: "The first weeks are hard for a lot of owners. Answer 5 quick questions and get one clear step a day for your puppy's age." },
-  potty:       { struggle: "potty",  h1: "Peeing right after coming back inside?", h1b: "Find your puppy's potty rhythm.",
-                 sub: "Answer a few quick questions. Get a Week 1 potty routine matched to your puppy's age and your home." }
+  nights:      { struggle: "night",  h1: "Puppy crying in the crate at night?",           h1b: "Let's find where your puppy should start.", sub: "A few quick taps. One question at a time." },
+  biting:      { struggle: "biting", h1: "Tiny teeth on your ankles and sleeves?",        h1b: "Let's find where your puppy should start.", sub: "A few quick taps. One question at a time." },
+  overwhelmed: { struggle: "",       h1: "New puppy, running on empty?",                  h1b: "Let's find where your puppy should start.", sub: "A few quick taps. One question at a time." },
+  potty:       { struggle: "potty",  h1: "Another accident on the rug you just cleaned?", h1b: "Let's find where your puppy should start.", sub: "A few quick taps. One question at a time." }
 };
 
 /* Sales page H1, first part, by the struggle picked in the quiz (or the ad's angle).
@@ -135,75 +183,6 @@ window.SALES_H1 = {
   biting:  "Hands, ankles, sleeves?",
   night:   "Crying at 2 a.m.?",
   barking: "Barking and zoomies all evening?"
-};
-
-/* ---------- Branching (Adendo 2, 2026-12-14) ----------
-   One follow-up question at most, picked from the answers so far (keeps the check to 6-7 screens):
-   - struggle night  -> crate   (asked right after "struggle")
-   - struggle biting -> bite    (asked right after "struggle")
-   - struggle potty + home apartment -> spot (asked right after "home")
-   - alone away (and no follow-up yet) -> hours (asked right after "alone", or after "home" for potty owners
-     so the apartment question keeps priority)
-   Each answer is saved in pp_answers under its key and feeds the sales page, the thank-you link and the app. */
-window.FOLLOWUPS = {
-  crate: { key:"crate", emoji:"🛏️", title:"Where does the crate sleep?", hint:"Nights depend a lot on this.",
-    opts:[ {v:"bedroom",em:"🛏️",t:"In our bedroom"}, {v:"other",em:"🚪",t:"In another room"}, {v:"none",em:"📦",t:"No crate yet"} ] },
-  bite:  { key:"bite", emoji:"🦈", title:"When is the biting worst?", hint:"Pick the one you see most.",
-    opts:[ {v:"play",em:"🧸",t:"During play"}, {v:"evening",em:"🌆",t:"In the evening"}, {v:"picked",em:"🤲",t:"When we pick them up or touch them"} ] },
-  spot:  { key:"spot", emoji:"🏢", title:"Pads, balcony, or going downstairs?", hint:"Where potty happens right now.",
-    opts:[ {v:"pads",em:"🧻",t:"Pads inside"}, {v:"balcony",em:"🌿",t:"Balcony or patio"}, {v:"down",em:"🛗",t:"We go downstairs"} ] },
-  hours: { key:"hours", emoji:"⏳", title:"How long is the puppy alone?", hint:"On a normal weekday, at the longest stretch.",
-    opts:[ {v:"lt2",em:"🕐",t:"Under 2 hours"}, {v:"2to4",em:"🕑",t:"2 to 4 hours"}, {v:"4plus",em:"🕓",t:"More than 4 hours"} ] }
-};
-
-/* Short nod after each answer: validates and ties it to the plan.
-   Rules: no statistics, no testimonials, no result promises. */
-window.NODS = {
-  age: {
-    "8-12w":  "Baby stage. Your plan uses Track A: tiny sessions, lots of naps and frequent potty breaks.",
-    "12-16w": "Busy explorer age. Your plan uses Track B, with notes for teething and gentle new experiences.",
-    "16w-6m": "Teen in training. Your plan uses Track C: a bit more energy, a bit more practice."
-  },
-  struggle: {
-    potty:   "Accidents right after coming inside are really common. Your Week 1 starts with a simple potty rhythm.",
-    biting:  "Needle teeth are a normal puppy phase. Your plan starts with what to do the moment teeth touch skin.",
-    night:   "Crate crying at this age is really common. Your plan starts with a night routine built for it.",
-    barking: "Barking is your puppy talking. Your plan starts with finding the reason and meeting the need first."
-  },
-  crate: {
-    bedroom: "Good start. A crate close to you helps a lot of puppies settle, and your night routine builds on it.",
-    other:   "That can work. Your night routine shows how to keep night trips calm, and when moving the crate closer for a while helps.",
-    none:    "No crate yet is fine. Day 4 shows how to set one up so it feels like a den."
-  },
-  bite: {
-    play:    "Play biting is very common. Your plan swaps hands for toys, starting on Day 5.",
-    evening: "The evening bitey hour is often an overtired puppy. Your plan adds nap blocks before it.",
-    picked:  "Biting when handled often means \"I'm not sure about this.\" Day 6, Happy Handling, works on exactly that."
-  },
-  alone: {
-    always: "Lucky pup. Your plan still adds short alone moments, so relaxing without you feels normal.",
-    part:   "Your routine fits around the gaps, with ideas for who covers the midday break.",
-    away:   "Thanks for being honest. Your plan helps you build the day around midday breaks."
-  },
-  hours: {
-    lt2:   "Short stretches. Your plan builds alone time a little at a time on Day 10.",
-    "2to4":"A midday break helps here. Your routine is built around those gaps.",
-    "4plus":"Young puppies can't hold it that long yet, so your plan helps you line up a midday helper."
-  },
-  home: {
-    apartment: "Apartment pups do well with one fixed door-to-spot route. That's built into your plan.",
-    yard:      "A yard helps most when you go out together. Your plan shows how to make every trip count."
-  },
-  spot: {
-    pads:    "Pads can be a bridge. Your plan keeps one spot and one cue, which makes a later switch easier.",
-    balcony: "A balcony spot works. Same spot, same cue, a treat the second they finish.",
-    down:    "Going downstairs takes time, so your plan uses a quick door-to-spot route. Carrying a small pup is fine."
-  },
-  size: {
-    small:  "Small pups have small bladders, so your plan leans toward more potty trips.",
-    medium: "Medium pups usually fit the standard rhythm well.",
-    large:  "Big pups grow fast. Your plan keeps play gentle on growing joints."
-  }
 };
 
 /* Tips from the follow-up answers (sales page "Your plan" block, quiz summary, app). */
@@ -227,5 +206,26 @@ window.FOLLOW_TIPS = {
     lt2:    { t:"Alone under 2 hours", tip:"Practice short absences with a chew (Day 10) so the real ones feel normal." },
     "2to4": { t:"Alone 2 to 4 hours", tip:"Plan a potty break in the middle if you can, and leave a chew or food toy in the pen." },
     "4plus":{ t:"Alone more than 4 hours", tip:"Young puppies need a midday helper for this: family, neighbor, walker or daycare. Build the day around that break." }
+  }
+};
+
+/* ---------- Result page copy (briefing 4.3 to 4.6) ----------
+   {Name} = the puppy's name or "Your puppy" (start of a sentence), {name} = the name or "your puppy". */
+window.RESULT = {
+  stage: { "8-12w":"8–12 weeks", "12-16w":"12–16 weeks", "16w-6m":"4–6 months" },
+  stageOf: { "8-12w":"8–12 week", "12-16w":"12–16 week", "16w-6m":"4–6 month" },
+  mirrorPain: {
+    biting:  "Tiny teeth on ankles, hands and sleeves.",
+    potty:   "Another accident on the rug you just cleaned.",
+    night:   "Crying in the crate, and you're not sleeping.",
+    barking: "Barking, zoomies and chaos after 5 p.m."
+  },
+  painName: { biting:"biting", potty:"potty accidents", night:"crate nights", barking:"barking and zoomies" },
+  scene: {
+    biting:  "It's evening. {Name} starts to get wild, and you don't flap, yell or panic. You know the next step. A toy comes out, the biting turns into a game, and the evening settles. You sit on the floor with your puppy and smile instead of sighing.",
+    potty:   "You come back inside from the walk, and there's nothing on the rug. You know why, because you know the rhythm. You stop checking the floor every few minutes, and you start enjoying your puppy again.",
+    night:   "The lights go low, the crate feels like a den, and the crying fades into quiet. Night trips are calm and boring, and you go back to bed knowing what to do. Your evenings feel lighter, and you start enjoying your puppy again.",
+    barking: "The evening gets loud, and you don't shout back. You know what {name} is asking for, and you meet it before the noise builds. The quiet moments get noticed, and the room gets calmer.",
+    general: "It's evening, and you know the next step. No guessing, no searching for advice. You follow one small step, and the evening settles. You start enjoying your puppy again."
   }
 };

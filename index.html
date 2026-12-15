@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The 60-Second Puppy Check: Find Your Puppy's Routine</title>
-<meta name="description" content="New puppy, total chaos? Take the 60-second puppy check. Answer 5 quick questions and get a Week 1 routine matched to your puppy's age. One clear step a day.">
+<title>The 60-Second Puppy Check: Where Should Your Puppy Start?</title>
+<meta name="description" content="Tiny teeth, 2 a.m. crying, and a puppy you love? Take the 60-second puppy check and see where your puppy should start. One question at a time.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
@@ -16,11 +16,11 @@
 
 <main class="wrap">
 
-  <!-- 1. LANDING -->
+  <!-- 1. ENTRY -->
   <section class="hero center" id="intro">
     <span class="eyebrow">The 60-second puppy check</span>
-    <h1 id="introH1">Too much puppy advice, not enough sleep? <span style="color:var(--brand)">Find your puppy's routine.</span></h1>
-    <p class="lead" id="introSub">Answer a few quick questions. Get a Week 1 routine matched to your puppy's age, with one clear step a day that fits your home and schedule.</p>
+    <h1 id="introH1">Tiny teeth, 2 a.m. crying, and a puppy you love. <span style="color:var(--brand)">Let's find where yours should start.</span></h1>
+    <p class="lead" id="introSub">A few quick taps. One question at a time.</p>
     <script>PP.applyAngle();</script>
     <svg class="hero-art" viewBox="0 0 200 180" role="img" aria-label="Cartoon puppy">
       <ellipse cx="100" cy="168" rx="62" ry="8" fill="#000" opacity=".07"/>
@@ -34,137 +34,136 @@
       <path d="M100 112v8m0 0c-6 8-18 6-20-2m20 2c6 8 18 6 20-2" stroke="#2b2a33" stroke-width="3" fill="none" stroke-linecap="round"/>
       <path d="M96 126c0 14 8 22 8 22s8-8 8-22z" fill="#ff7a8a" transform="translate(-4 -2)"/>
     </svg>
+    <button class="btn" id="startBtn">Take the 60-second puppy check →</button>
+    <p class="small skip-link"><a href="#plan" id="skipToPlan">Already know what you want? Go straight to the plan ↓</a></p>
     <ul class="checks" style="text-align:left;max-width:420px;margin-left:auto;margin-right:auto">
       <li>Built for puppies <b>8 weeks to 6 months</b></li>
-      <li>Your Week 1 routine, matched to your puppy's age</li>
-      <li>Built around the 10 calm minutes you actually have each day</li>
+      <li>Your first step, matched to your puppy</li>
+      <li>One clear step at a time</li>
     </ul>
-    <button class="btn" id="startBtn">Take the 60-second puppy check →</button>
-    <p class="small" style="margin-top:12px">About 60 seconds · No signup to see your result</p>
   </section>
 
-  <!-- 2. QUIZ -->
+  <!-- 2. QUIZ: one question per screen, a short reply from Hannah after each answer -->
   <section id="quiz" aria-live="polite">
-    <div class="qmeta"><button id="backBtn" hidden>← Back</button><span id="qcount">Question 1 of 6</span></div>
-    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><i id="bar"></i></div>
+    <div class="qmeta"><button id="backBtn" type="button" hidden>← Back</button></div>
+    <div class="progress thin" role="progressbar" aria-label="Puppy check progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
     <div id="qbody"></div>
   </section>
 
+  <!-- Transition: about 3 s, no numbers, no timer -->
   <section id="analyzing" aria-live="polite">
-    <div class="spinner" aria-hidden="true">🐾</div>
-    <h2 id="buildTitle" style="margin-top:18px">Building your puppy's plan…</h2>
-    <ul class="build-steps" id="buildSteps">
-      <li data-i="0"><span class="bs-ic" aria-hidden="true"></span><span class="bs-t">Matching your answers to the right age track</span></li>
-      <li data-i="1"><span class="bs-ic" aria-hidden="true"></span><span class="bs-t">Choosing the Week 1 focus</span></li>
-      <li data-i="2"><span class="bs-ic" aria-hidden="true"></span><span class="bs-t">Fitting it into 10 minutes a day</span></li>
+    <div class="paw" aria-hidden="true">🐾</div>
+    <ul class="build-lines" id="buildLines">
+      <li></li><li></li><li></li>
     </ul>
+    <p class="build-ready" id="buildReady">Your puppy check is ready.</p>
   </section>
 
-  <!-- 3. RESULT: Hannah video first, then the result + offer, then the Week 1 routine -->
+  <!-- 3. RESULT: mirror, relief, profile, the light, first step, plan, inside, for you?, price (first time), FAQ, close -->
   <section id="result">
-    <div class="vsl-grid">
-      <div class="vsl" id="vsl">
-        <div class="vsl-frame">
-          <video id="resultVideo" muted playsinline preload="none" poster="assets/video/hannah-posquiz-poster.webp" width="720" height="1280" aria-label="Hannah explains your result and The 21-Day Puppy Plan">
-            <source src="assets/video/hannah-posquiz-result.mp4" type="video/mp4">
-          </video>
-          <button type="button" class="vsl-sound" id="soundBtn" aria-label="Turn sound on and play from the start"><span aria-hidden="true">🔊</span> Tap for sound</button>
-        </div>
-        <div class="leadbox lead-top" id="leadBox" hidden>
-          <h3>Want your puppy's routine summary and the Fridge Cheat Sheet by email?</h3>
-          <form id="leadForm" novalidate>
-            <label class="sr" for="leadEmail">Email address</label>
-            <div class="lead-row">
-              <input id="leadEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" maxlength="120">
-              <button class="btn alt" type="submit" id="leadBtn">Email it to me</button>
-            </div>
-            <p class="small lead-err" id="leadErr" role="alert" hidden>Please enter a valid email address, or skip this. The downloads further down work without it.</p>
-          </form>
-          <p class="small">Optional. We'll only use it for this and a few helpful puppy emails, and you can unsubscribe anytime. Not shared or sold.</p>
-          <p class="lead-ok" id="leadOk" role="status" hidden></p>
-        </div>
+    <div class="rs" id="rsMirror">
+      <span class="eyebrow">From Hannah, your guide</span>
+      <h1 class="res-h1" id="resTitle">Your puppy check</h1>
+      <div id="mirrorBox">
+        <p class="rs-lead">Here's what you told me:</p>
+        <ul class="mirror" id="mirrorList"></ul>
       </div>
+      <p class="rs-close">Let me tell you what I see.</p>
+    </div>
+    <p class="keep">Keep scrolling ↓</p>
 
-      <div class="res-offer" id="resOffer">
-        <span class="eyebrow" id="resEyebrow">Your result</span>
-        <h1 class="res-h1" id="resTitle">Your result</h1>
-        <p class="res-intro" id="resIntro"></p>
-        <div class="res-summary" id="resSummary"><h2 class="res-h2">Here's what your first week looks like</h2><ul class="sm-list" id="resSummaryList"></ul></div>
-        <h2 class="res-h2">The 21-Day Puppy Plan gives you:</h2>
-        <ul class="checks res-list" id="resList">
-          <li>One clear step a day: a goal, one main exercise and a 2-minute routine</li>
-          <li>The common mistake to skip each day, plus a quick check-in</li>
-          <li>A biting guide and a night &amp; crate routine</li>
-          <li>5 simple trackers (potty, routine, weekly snapshot, biting, new experiences)</li>
-          <li id="resWindow">Fits the 10 calm minutes you pick each day</li>
-        </ul>
-        <p class="res-price"><b><span data-price="front">$29</span>, one time. No subscription. 30-day money-back guarantee.</b></p>
-        <a class="btn" id="ctaResult" href="sales.html">Start your puppy's Day 1 →</a>
-        <p class="small res-more"><a id="moreResult" href="sales.html">See my full plan first</a></p>
-        <p class="small res-micro">Instant access after checkout. Every puppy learns at their own pace.</p>
+    <div class="rs" id="rsRelief"><p class="relief" id="reliefText"></p></div>
+
+    <div class="rs" id="rsProfile"><div class="profile" id="profileCard"></div><p class="also" id="alsoLine" hidden></p></div>
+    <p class="keep">Keep scrolling ↓</p>
+
+    <div class="rs" id="rsLight">
+      <h2>Now picture a calmer evening.</h2>
+      <p class="scene" id="sceneText"></p>
+      <p class="small safe-line">This is what the right steps make possible. Every puppy is different, and I won't promise you a date.</p>
+      <p class="echo">Those calm puppies you see aren't luck. Their owners just followed the right steps.</p>
+    </div>
+
+    <div class="rs" id="rsStep">
+      <h2 id="stepTitle">Here's your first step for tonight</h2>
+      <article class="day first-step" id="firstStep"></article>
+      <p class="rs-close">That was one step. Your plan has the rest, in the right order. Keep scrolling and I'll show you.</p>
+    </div>
+    <p class="keep">Keep scrolling ↓</p>
+
+    <div class="rs" id="plan">
+      <h2>The 21-Day Puppy Plan</h2>
+      <p id="planLine">One small step a day, for 21 days, made for your puppy's age.</p>
+      <ol class="how3">
+        <li>Open today's step.</li>
+        <li>Do it with your puppy.</li>
+        <li>Check it off and see what comes next.</li>
+      </ol>
+      <p class="small">21 days is how long the plan is, not a promise of results.</p>
+    </div>
+
+    <div class="rs" id="rsInside">
+      <h2>What's inside</h2>
+      <ul class="inside">
+        <li><span aria-hidden="true">🚀</span><div><b>Quick-Start Guide:</b> your first arrival, the first night, and when to call your vet.</div></li>
+        <li><span aria-hidden="true">📅</span><div><b>The 21-Day Plan, one page a day:</b> Settle In, Build Good Habits, Real Life, with notes for your puppy's age.</div></li>
+        <li><span aria-hidden="true">🦈</span><div><b>The Biting &amp; Nipping Guide:</b> why puppies bite, what to do, and what not to do.</div></li>
+        <li><span aria-hidden="true">🌙</span><div><b>The Night &amp; Crate Routine:</b> crate setup, the evening wind-down, and what to do when they cry.</div></li>
+        <li><span aria-hidden="true">🛠️</span><div><b>Troubleshooting, "If X happens, do Y":</b> common puppy problems and what to do.</div></li>
+        <li><span aria-hidden="true">🖨️</span><div><b>Printable trackers:</b> potty, routine, biting and more.</div></li>
+        <li><span aria-hidden="true">🎧</span><div><b>Short audio lessons:</b> for when your hands are full.</div></li>
+        <li><span aria-hidden="true">📱</span><div><b>The 21-Day app:</b> opens in your browser on iPhone or Android. Today's step, your days to check off, and your progress.</div></li>
+      </ul>
+      <div class="peek" aria-label="Pages from the plan">
+        <img src="assets/previews/kit-day1-plan-thumb.webp" alt="A page of the 21-Day Plan: Day 1" loading="lazy" width="560" height="725">
+        <img src="assets/previews/kit-sample-tracker-pip-thumb.webp" alt="A printable tracker from the plan" loading="lazy" width="560" height="725">
+        <img src="assets/app/app-today.webp" alt="The 21-Day app: today's step" loading="lazy" width="480" height="1039">
       </div>
     </div>
 
-    <!-- WEEK 1 ROUTINE (what the ads promise) -->
-    <div class="week1" id="week1">
-      <h2 id="week1Title">🗓️ Your puppy's Week 1 routine</h2>
-      <p class="small" id="week1Sub">Matched to your puppy's age. Here's how Week 1 starts.</p>
+    <div class="rs" id="rsFor">
+      <h2>Is this for you?</h2>
+      <p class="forwho yes"><b>It's for you if:</b> you have a puppy up to about 6 months, and you want clear steps instead of more advice.</p>
+      <p class="forwho no"><b>It's not for you if:</b> your dog is fearful or aggressive (please talk to your vet or a qualified, positive-reinforcement trainer), or you're looking for a fix with no routine.</p>
+      <h2 class="mt">Why not just use YouTube and Reddit?</h2>
+      <p id="whyNot">There's plenty of puppy advice out there. The hard part isn't finding it. It's knowing what to do first. This plan puts it in order, one step at a time, made for your puppy's age.</p>
+    </div>
 
-      <div class="timepick" id="timePick" role="group" aria-labelledby="timeQ">
-        <h3 id="timeQ">⏰ When can you spare 10 calm minutes a day?</h3>
-        <p class="small" id="timeHint">Pick the moment that fits your life, and your routine is built around it.</p>
-        <div class="time-opts" id="timeOpts">
-          <button type="button" class="time-opt" data-t="morning" aria-pressed="false"><span aria-hidden="true">☕</span>Morning coffee</button>
-          <button type="button" class="time-opt" data-t="midday" aria-pressed="false"><span aria-hidden="true">🥪</span>Midday break</button>
-          <button type="button" class="time-opt" data-t="evening" aria-pressed="false"><span aria-hidden="true">🌙</span>Evening wind-down</button>
-        </div>
-        <p class="time-ok" id="timeOk" role="status" hidden></p>
-      </div>
-
-      <div class="rhythm card" id="rhythm"></div>
-
-      <div class="days" id="dayCards"></div>
-      <div class="locked"><span>🔒</span><div>Days 4 to 21, your <span id="lockTrack"></span> notes on every page, the Biting &amp; Nipping Guide, the Night &amp; Crate Routine, 15 troubleshooting fixes, 5 printable trackers and 7 short audio lessons are in the full plan (<span data-price="front">$29</span>, one time).</div></div>
-
-      <div class="card center res-cta2">
-        <p class="small" style="margin-bottom:12px"><span data-price="front">$29</span>, one time. No subscription. 30-day money-back guarantee.</p>
-        <a class="btn" id="ctaResult2" href="sales.html">Start your puppy's Day 1 →</a>
-        <p class="small res-more"><a id="moreResult2" href="sales.html">See my full plan first</a></p>
+    <!-- PRICE: the first time a price or a buy button shows on this page -->
+    <div class="rs" id="resPrice">
+      <div class="price-card">
+        <h2 id="priceTitle">Ready to start your puppy's first step?</h2>
+        <p class="pc-name">The 21-Day Puppy Plan</p>
+        <p class="pc-price"><span data-price="front">$29</span>, one time.</p>
+        <p class="pc-line">No subscription. No auto-renew.</p>
+        <p class="pc-line">Money-back guarantee.</p>
+        <a class="btn" id="ctaPrice" href="#">Start your puppy's plan →</a>
+        <p class="small pc-secure">Secure checkout on Hotmart.</p>
       </div>
     </div>
 
-    <!-- PROFILE DETAILS -->
-    <div class="profile" id="profileCard"></div>
-    <div class="tips" id="tipsBox"></div>
+    <div class="rs" id="rsFaq">
+      <h2>Questions</h2>
+      <details><summary>Is this for my puppy's age?</summary><p id="faqAge">It's made for puppies from about 8 weeks to 6 months, and your plan is matched to your puppy's stage.</p></details>
+      <details><summary>Why pay when there's advice on YouTube and Reddit?</summary><p>The advice is out there. The order isn't. The plan shows you what to do first, then what comes next.</p></details>
+      <details><summary>Is it a subscription?</summary><p>No. One payment of <span data-price="front">$29</span>, and no auto-renew.</p></details>
+      <details><summary>Will this fix everything?</summary><p>I won't promise a result or a date. Every puppy and every home is different. What the plan gives you is clear steps to follow, in the right order.</p></details>
+      <details><summary>Can this replace my vet or a trainer?</summary><p>No. It's general educational guidance. For health concerns, fear or aggression, talk to your vet or a qualified, positive-reinforcement trainer.</p></details>
+      <details><summary>How do I open it?</summary><p>After checkout, you get access by email. It opens in your browser on your phone, and you can add it to your Home Screen.</p></details>
+      <details><summary>What if it's not right for us?</summary><p>You're covered by the money-back guarantee. See the <a href="refund.html">Refund policy</a>.</p></details>
+    </div>
 
-    <!-- KIT EXTRAS: discreet, at the very bottom, never above the video or the CTA -->
-    <details class="extras" id="gift">
-      <summary>📎 Two pages from the kit you can keep (no purchase needed)</summary>
-      <div class="extras-body">
-        <div class="gift-item">
-          <div class="gift-ico" aria-hidden="true">📄</div>
-          <div class="gift-body">
-            <h3>The Fridge Cheat Sheet</h3>
-            <p class="small" id="giftFridgeNote">One printable page: potty rhythm by age track, a 2-minute routine checklist, biting and crate reminders. Print it at 100% on US Letter and stick it on the fridge.</p>
-            <a class="btn alt dl" id="giftDownload" href="assets/free/04-Fridge-Cheat-Sheet.pdf" download="Lantern-Pup-Fridge-Cheat-Sheet.pdf">⬇ Download the Fridge Cheat Sheet (PDF)</a>
-          </div>
-        </div>
-        <div class="gift-item">
-          <div class="gift-ico" aria-hidden="true">🎧</div>
-          <div class="gift-body">
-            <h3>Audio 01: Welcome. You're Doing Better Than You Think.</h3>
-            <p class="small">A calm, about 2-minute listen. It's the first of the 7 short audio lessons in the kit.</p>
-            <div class="player"><audio id="giftAudio" controls preload="none" src="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Your browser can't play audio here. <a href="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3">Download the MP3</a>.</audio></div>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <p class="center" style="margin-top:18px"><button class="btn ghost" id="retake">Retake the puppy check</button></p>
+    <div class="rs center" id="rsClose">
+      <p class="closing">You don't need to be a perfect owner. You need a clear next step.</p>
+      <a class="btn" id="ctaBottom" href="#">Start your puppy's plan →</a>
+      <p class="small pc-secure"><span data-price="front">$29</span>, one time. No subscription. Money-back guarantee.</p>
+      <p class="small retake"><button class="linklike" id="retake" type="button">Retake the puppy check</button></p>
+      <p class="small legal">Lantern Pup provides general educational information for puppy owners. It is not veterinary advice and does not replace a professional trainer or veterinarian. Results vary depending on your puppy, your home and your consistency. No specific outcome or time frame is guaranteed.</p>
+    </div>
   </section>
 </main>
 
-<div class="sticky res-sticky" id="resSticky" hidden><div class="p"><span data-price="front">$29</span><div class="small" style="font-weight:400">one time · no subscription</div></div><a class="btn" id="ctaSticky" href="sales.html">Start Day 1 →</a></div>
+<div class="sticky res-sticky" id="resSticky" hidden><div class="p"><span data-price="front">$29</span> · one time</div><a class="btn" id="ctaSticky" href="#">Start your puppy's plan →</a></div>
 
 <footer>
   <div class="wrap">

@@ -158,9 +158,9 @@ window.PP = {
     try { sessionStorage.setItem(this.TIME_KEY, t); } catch (e) {}
     return t;
   },
-  /* Clean a typed puppy name: letters/digits/space/apostrophe/hyphen/period only, max 20 chars. */
+  /* Clean a typed puppy name: letters/digits/space/apostrophe/hyphen/period only, max 30 chars. */
   cleanName: function (v) {
-    v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
+    v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30);
     if (v && v === v.toLowerCase()) v = v.replace(/(^|[ \-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); });
     return v;
   },
