@@ -1,7 +1,7 @@
 # The 21-Day Puppy Plan — funnel prototype (static, no build)
 Files: index.html (quiz + result) · sales.html · upsell.html · thanks.html · config.js (prices, Hotmart URLs, Pixel placeholder) · quiz-data.js (questions/profiles/Week 1 content) · app.js · sales.js · style.css
-Flow: index → quiz (5 q) → result + Week 1 preview → sales.html?answers → Hotmart checkout (bump $9 set up in Hotmart) → upsell.html ($37) → thanks.html
-Prices: edit FUNNEL.PRICE_FRONT / PRICE_BUMP / PRICE_UPSELL in config.js (currently 29 / 9 / 37; downsell PRICE_DOWNSELL 19). Static text is rendered from these.
+Flow (since 15/12/2026): index → puppy check (8–9 screens, one question each, a short reply from Hannah after each answer) → ~3 s transition → result (mirror, relief, profile, calmer evening, first step, plan, what's inside, is this for you, then the price and the buy button, FAQ, close) → Hotmart checkout US$29 (bump $9 set up in Hotmart; the US$19 downsell lives only in Hotmart, never on the site) → upsell.html ($37) → thanks.html. sales.html stays reachable as a full sales page.
+Prices: edit FUNNEL.PRICE_FRONT / PRICE_BUMP / PRICE_UPSELL in config.js (currently 29 / 9 / 37). HOTMART_DOWNSELL_URL stays empty: the site never shows the downsell.. Static text is rendered from these.
 Placeholders to fill: HOTMART_CHECKOUT_URL, HOTMART_UPSELL_ACCEPT_URL, MEMBERS_AREA_URL, SUPPORT_EMAIL, Pixel ID (commented block in config.js), legal links, testimonials (none yet).
 Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Vercel / Cloudflare Pages (just the folder; exclude screenshots-preview).
 
@@ -33,3 +33,12 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 - Sales H1: pain first, by the struggle picked in the quiz (`window.SALES_H1`), else by the ad angle, else the general H1 in sales.html. Under it: "$29 one-time · No subscription, no auto-renew · 30-day money-back guarantee".
 - New "Is this normal?" strip (4 answers) after the hero. New order: hero, Is this normal?, Sound familiar?, How it works, Tonight's reset, What's inside, app, Too tired to read?, peek (audio), Is this for you?, price, guarantee, promise, FAQ, vet, final CTA. Family line in "How it works".
 - quiz-data.js now loads in the head of index.html and sales.html (it only defines data). Test: `_build/test_copy.py`. Previous version: ../backup-antes-copy-2026-12-09/.
+
+## v7 (15/12/2026): the puppy check that sells by talking (briefing "quiz que vende conversando")
+- Quiz (quiz-data.js `QUIZ`, app.js): Q1 age (8–12 w, 12–16 w, 4–6 m, still waiting = Track A + "big day", young adult dog = Track C pace with "your dog" wording, senior dog = exit screen with no buy button), Q2 pains (tap all that fit; the ad angle's pain first), Q3 priority only with 2+ pains, Q4 depends on the main pain (bite / accident / crate / trigger), Q5 guilt, Q6 "did I make a mistake?", Q7 weekday, Q8 evenings, Q9 name (optional, 30 chars, 16 px). One `history.pushState` per question so Safari's back stays in the quiz.
+- Hannah's reply shows under the answer for 1.2 s (up to 3 s for long lines); one tap anywhere moves on. No video anywhere in the quiz or the result. No 10-minute window, no time picker.
+- Result (app.js `renderResult`, copy in `RESULT`): no price, buy button or sticky bar until the price section (#resPrice). Sticky bar only from there down (safe-area). "Go straight to the plan ↓" opens the general result at #plan.
+- Answer keys: age, stage=waiting, pains (csv), struggle, bite/accident/crate/trigger, guilt, doubt, alone, evening, name (name never in URLs). sck still "source|angle|struggle|age".
+- Events: QuizStep, Lead, PriceSeen (when the new price section shows), ClickBuy with position result_price / result_bottom / result_sticky; GA4 only: MicroReplyShown, QuizExitOlder, SkipToPlan, ResultScroll50, ResultScroll75.
+- Guarantee: "30-day money-back guarantee" everywhere (checked on Hotmart 14/12). Sales page: no downsell pop-up, no trainer/Rover price comparison, no Hannah video.
+- Tests and prints: codigo/etapa1-quiz-conversando-2026-12-15/, etapa1b-idade-e-30-dias-2026-12-15/, etapa2-vendas-garantia-2026-12-15/ in the project folder. Backup of the site before 1b/2: branch backup-antes-etapa1b-2026-12-15.
