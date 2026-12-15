@@ -7,13 +7,15 @@
    Answer keys kept from the old quiz so the sales page, the thank-you link, the app and the sck still work:
    age (8-12w | 12-16w | 16w-6m), struggle (main pain), alone (always | part | away), crate, bite. */
 window.QUIZ = {
-  age: { key:"age", title:"How old is your puppy right now?",
+  age: { key:"age", title:"How old is your dog right now?",
     opts:[ {v:"8-12w",em:"🍼",t:"8–12 weeks"}, {v:"12-16w",em:"🐶",t:"12–16 weeks"}, {v:"16w-6m",em:"🦴",t:"4–6 months"},
-           {v:"waiting",em:"📅",t:"Still waiting for the big day"}, {v:"older",em:"🐕",t:"Older than 6 months"} ],
+           {v:"waiting",em:"📅",t:"Still waiting for the big day"}, {v:"adult",em:"🐕",t:"Past the puppy stage (young adult dog)"},
+           {v:"senior",em:"🐕‍🦺",t:"Senior dog"} ],
     reply:{ "8-12w":"Brand new. This is the stage where everything feels like a lot, and it's also a good time to start.",
             "12-16w":"Right in the teething and testing stage. That explains a lot.",
             "16w-6m":"Still very much a puppy. The right steps still stick.",
-            "waiting":"Lucky you. You get to start with a plan, before the chaos." } },
+            "waiting":"Lucky you. You get to start with a plan, before the chaos.",
+            "adult":"Good. The steps are the same, at your dog's pace." } },
   pains: { key:"pains", multi:true, title:"Which of these sound like your days and nights right now?", hint:"Tap all that fit.", button:"That's me",
     opts:[ {v:"biting",em:"🦷",t:"Tiny teeth on ankles, hands and sleeves"}, {v:"potty",em:"💦",t:"Another accident on the rug I just cleaned"},
            {v:"night",em:"🌙",t:"Crying in the crate, and I'm not sleeping"}, {v:"barking",em:"🌪️",t:"Barking, zoomies, chaos after 5 p.m."} ],
@@ -60,9 +62,9 @@ window.QUIZ = {
 window.PAIN_Q = { biting:"bite", potty:"accident", night:"crate", barking:"trigger" };
 /* Name step replies; {Name} = the puppy's name */
 window.NAME_REPLY = { named:"{Name}. Great name. Let's get {Name}'s first steps lined up.", skip:"No problem. I'll just call them your puppy." };
-/* "Older than 6 months": exit screen, no buy button */
-window.EXIT_OLDER = { title:"This plan is made for puppies.",
-  text:"The 21-Day Puppy Plan is made for puppies up to about 6 months, so I don't want you to buy the wrong thing. For an older dog, your vet or a qualified, positive-reinforcement trainer is the best next step.",
+/* "Senior dog": exit screen, no buy button. A young adult dog goes on with the quiz at Track C pace (15/12). */
+window.EXIT_OLDER = { title:"This plan is made for puppies and young adult dogs.",
+  text:"The 21-Day Puppy Plan is made for puppies and young adult dogs, so I don't want you to buy the wrong thing. For a senior dog, your vet or a qualified, positive-reinforcement trainer is the best next step.",
   button:"← Back to the questions" };
 
 window.TRACKS = {
@@ -77,7 +79,12 @@ window.TRACKS = {
   "16w-6m": { name:"Track C: 16 Weeks–6 Months",
               potty:"on a schedule with longer gaps for many pups, but always after naps, meals and play",
               sleep:"Teething plus \"I'm bored\" energy is common now, so mix naps with sniffing and chew time.",
-              night:"many puppies this age can sleep through, but every puppy is different" }
+              night:"many puppies this age can sleep through, but every puppy is different" },
+  /* Young adult dog (not senior): Track C pace, same steps (Gustavo, 15/12; the app has the same option) */
+  "adult":  { name:"Past the puppy stage · Track C pace",
+              potty:"on a steady schedule, always after naps, meals and play",
+              sleep:"Young dogs still need good rest, so mix naps with sniffing and chew time.",
+              night:"many young dogs can sleep through, but every dog is different" }
 };
 
 window.PROFILES = {
@@ -212,8 +219,8 @@ window.FOLLOW_TIPS = {
 /* ---------- Result page copy (briefing 4.3 to 4.6) ----------
    {Name} = the puppy's name or "Your puppy" (start of a sentence), {name} = the name or "your puppy". */
 window.RESULT = {
-  stage: { "8-12w":"8–12 weeks", "12-16w":"12–16 weeks", "16w-6m":"4–6 months" },
-  stageOf: { "8-12w":"8–12 week", "12-16w":"12–16 week", "16w-6m":"4–6 month" },
+  stage: { "8-12w":"8–12 weeks", "12-16w":"12–16 weeks", "16w-6m":"4–6 months", "adult":"past the puppy stage" },
+  stageOf: { "8-12w":"8–12 week", "12-16w":"12–16 week", "16w-6m":"4–6 month", "adult":"young adult" },
   mirrorPain: {
     biting:  "Tiny teeth on ankles, hands and sleeves.",
     potty:   "Another accident on the rug you just cleaned.",
@@ -222,10 +229,10 @@ window.RESULT = {
   },
   painName: { biting:"biting", potty:"potty accidents", night:"crate nights", barking:"barking and zoomies" },
   scene: {
-    biting:  "It's evening. {Name} starts to get wild, and you don't flap, yell or panic. You know the next step. A toy comes out, the biting turns into a game, and the evening settles. You sit on the floor with your puppy and smile instead of sighing.",
-    potty:   "You come back inside from the walk, and there's nothing on the rug. You know why, because you know the rhythm. You stop checking the floor every few minutes, and you start enjoying your puppy again.",
-    night:   "The lights go low, the crate feels like a den, and the crying fades into quiet. Night trips are calm and boring, and you go back to bed knowing what to do. Your evenings feel lighter, and you start enjoying your puppy again.",
+    biting:  "It's evening. {Name} starts to get wild, and you don't flap, yell or panic. You know the next step. A toy comes out, the biting turns into a game, and the evening settles. You sit on the floor with {pup} and smile instead of sighing.",
+    potty:   "You come back inside from the walk, and there's nothing on the rug. You know why, because you know the rhythm. You stop checking the floor every few minutes, and you start enjoying {pup} again.",
+    night:   "The lights go low, the crate feels like a den, and the crying fades into quiet. Night trips are calm and boring, and you go back to bed knowing what to do. Your evenings feel lighter, and you start enjoying {pup} again.",
     barking: "The evening gets loud, and you don't shout back. You know what {name} is asking for, and you meet it before the noise builds. The quiet moments get noticed, and the room gets calmer.",
-    general: "It's evening, and you know the next step. No guessing, no searching for advice. You follow one small step, and the evening settles. You start enjoying your puppy again."
+    general: "It's evening, and you know the next step. No guessing, no searching for advice. You follow one small step, and the evening settles. You start enjoying {pup} again."
   }
 };

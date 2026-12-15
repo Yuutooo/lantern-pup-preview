@@ -122,7 +122,7 @@
   function pick(v) {
     if (busy) return;
     var k = seq()[step], q = Q[k];
-    if (k === "age" && v === "older") { logStep(k, v); renderExit(); return; }
+    if (k === "age" && v === "senior") { logStep(k, v); renderExit(); return; }
     if (k === "age") { if (v === "waiting") { answers.age = "8-12w"; answers.stage = "waiting"; } else { answers.age = v; delete answers.stage; } }
     else answers[k] = v;
     prune();
@@ -159,12 +159,15 @@
     document.querySelectorAll("#nameGo, #nameSkip").forEach(function (b) { b.disabled = true; });
     setBar(total());
     var N = window.NAME_REPLY;
-    reply(nm ? N.named.replace(/\{Name\}/g, nm) : N.skip, "name", finish);
+    reply(nm ? N.named.replace(/\{Name\}/g, nm) : (answers.age === "adult" ? N.skip.replace("your puppy", "your dog") : N.skip), "name", finish);
   }
 
   /* ---------- Finish: transition (about 3 s), then the result ---------- */
   function qsNoName(a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && k !== "name") o[k] = a[k]; }); return new URLSearchParams(o).toString(); }
-  function poss(nm) { return nm ? nm + "’s" : "your puppy’s"; }
+  /* Young adult dog: "your dog" where the text says "your puppy" (product name and buy button keep "puppy") */
+  var DOG = false;
+  function pupWord() { return DOG ? "your dog" : "your puppy"; }
+  function poss(nm) { return nm ? nm + "\u2019s" : pupWord() + "\u2019s"; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function finish() {
@@ -172,6 +175,7 @@
     track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age, angle: ANGLE || "none" });
     try { history.replaceState({ res: 1 }, "", "?" + withCarry(qsNoName(answers)) + "#result"); } catch (e) {}
     show("analyzing");
+    DOG = answers.age === "adult";
     var nm = answers.name || "", li = document.querySelectorAll("#buildLines li"), ready = $("buildReady");
     var txt = [
       "Putting " + poss(nm) + " evenings in order…",
@@ -193,7 +197,7 @@
     return String(s).replace(/\{(potty|sleep|night)\}/g, function (m, k) { return tr[k] || ""; });
   }
   function tok(s, nm) {
-    return String(s).replace(/\{Name\}/g, nm || "Your puppy").replace(/\{name\}/g, nm || "your puppy");
+    return String(s).replace(/\{Name\}/g, nm || cap(pupWord())).replace(/\{name\}/g, nm || pupWord()).replace(/\{pup\}/g, pupWord());
   }
   function listJoin(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 
@@ -201,7 +205,8 @@
     general = !!gen;
     a = a || {};
     current = a;
-    var nm = general ? "" : (a.name ? PP.cleanName(a.name) : ""), P = poss(nm);
+    DOG = !general && a.age === "adult";
+    var nm = general ? "" : (a.name ? PP.cleanName(a.name) : ""), P = poss(nm), young = DOG ? "young dog" : "young puppy";
     var s = general ? "" : a.struggle, pr = s && PROFILES[s], p = general ? [] : (a.pains ? String(a.pains).split(",").filter(function (x) { return PROFILES[x]; }) : (s ? [s] : []));
     var waiting = !general && a.stage === "waiting";
 
@@ -211,7 +216,7 @@
     var add = function (t) { var el = document.createElement("li"); el.textContent = t; ul.appendChild(el); };
     if (!general) {
       if (waiting) add("You’re getting ready for " + (nm || "your puppy") + ".");
-      else if (R.stage[a.age]) add((nm || "Your puppy") + " is " + R.stage[a.age] + ".");
+      else if (R.stage[a.age]) add((nm || cap(pupWord())) + " is " + R.stage[a.age] + ".");
       if (R.mirrorPain[s]) add(R.mirrorPain[s]);
       if (p.length >= 2) add("And it’s not just that one.");
       if (a.guilt === "yes" || a.guilt === "some") add("You wanted this puppy so much, and some days you feel like you’re not keeping up.");
@@ -223,8 +228,8 @@
     /* 2. relief */
     var doubtful = !general && (a.guilt === "yes" || a.guilt === "some" || a.doubt === "yes" || a.doubt === "maybe");
     $("reliefText").innerHTML = doubtful
-      ? "<b>You didn’t make a mistake.</b> You have a young puppy who needs small, simple steps, in the right order, and nobody gave you that order. It’s not a bad puppy, and you’re not a bad owner. The map was missing."
-      : "<b>You’re not behind.</b> You have a young puppy who needs small, simple steps, in the right order. With the right steps, your evenings get clearer.";
+      ? "<b>You didn’t make a mistake.</b> You have a " + young + " who needs small, simple steps, in the right order, and nobody gave you that order. It’s not a bad puppy, and you’re not a bad owner. The map was missing."
+      : "<b>You’re not behind.</b> You have a " + young + " who needs small, simple steps, in the right order. With the right steps, your evenings get clearer.";
 
     /* 3. profile */
     if (pr) {
@@ -252,8 +257,9 @@
     $("planLine").textContent = "One small step a day, for 21 days, made for " + (general || !R.stageOf[a.age] ? "your puppy’s age." : P + " " + R.stageOf[a.age] + " stage.");
     $("whyNot").textContent = "There’s plenty of puppy advice out there. The hard part isn’t finding it. It’s knowing what to do first. This plan puts it in order, one step at a time, made for " + P + " age.";
     $("priceTitle").textContent = "Ready to start " + P + " first step?";
-    $("faqAge").textContent = "It’s made for puppies from about 8 weeks to 6 months, and your plan is matched to " + P + " stage.";
-    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).textContent = "Start " + P + " plan →"; });
+    $("faqAge").textContent = "It\u2019s made for puppies from about 8 weeks, and for young adult dogs past the puppy stage (not senior). Your plan is matched to " + P + " stage.";
+    var Pbuy = nm ? P : "your puppy\u2019s";      // the buy button keeps "puppy"
+    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).textContent = "Start " + Pbuy + " plan \u2192"; });
     var q = withCarry(general ? "" : qsNoName(a));
     ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, general ? null : a, q); });
 
