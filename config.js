@@ -10,7 +10,7 @@ window.FUNNEL = {
   PRICE_DOWNSELL: 19,
 
   // Front-end offer checkout (US$29, offer azdzpyrq, confirmed by Gustavo 2026-12-13).
-  HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq",
+  HOTMART_CHECKOUT_URL: "https://pay.hotmart.com/W108780188W?off=azdzpyrq&checkoutMode=10",
   // The US$19 downsell lives only in Hotmart, after the checkout. It never shows on this site (briefing 2026-12-14).
   HOTMART_DOWNSELL_URL: "",
   // Upsell accept/decline: drawn on upsell.html by the Hotmart Sales Funnel Widget (funnel id 309414), no link here.

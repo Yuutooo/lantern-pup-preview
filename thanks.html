@@ -85,7 +85,6 @@
 <section><div class="wrap center">
   <h2 style="font-size:1.3rem">Your kit downloads and your email</h2>
   <p class="small" style="font-size:.98rem">The printable PDFs and audio lessons come in your confirmation email, with the same "Open my 21-Day Plan" button. If you don't see it in a few minutes, check Spam or Promotions.</p>
-  <p style="margin:18px 0 6px"><a class="btn alt" id="members" href="#" style="font-size:1rem">Open my kit downloads</a></p>
   <p class="small" style="margin-top:14px">Questions? Email <a id="mail" data-support href="mailto:lanternpupplan@proton.me">lanternpupplan@proton.me</a></p>
   <p class="small" style="margin-top:14px">Works for puppies and young adult dogs (not senior dogs). Every puppy learns at their own pace. General educational information, not veterinary advice.</p>
 </div></section>
@@ -150,7 +149,6 @@ try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
     if (isAndroid && !isIOS) { ios.hidden = true; and.hidden = false; if (note) note.innerHTML = "<b>On Android:</b> use the <b>⋮</b> menu, then tap <b>Install app</b> or <b>Add to Home screen</b>."; }
     else { ios.hidden = false; and.hidden = true; }
   })();
-  $("members").href = FUNNEL.MEMBERS_AREA_URL;
   $("mail").textContent = FUNNEL.SUPPORT_EMAIL; $("mail").href = "mailto:" + FUNNEL.SUPPORT_EMAIL; $("mailTop").href = "mailto:" + FUNNEL.SUPPORT_EMAIL;
   if (window.track) track("ThankYouView", { has_quiz: !!A });
 })();
