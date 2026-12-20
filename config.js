@@ -48,9 +48,12 @@ window.FUNNEL = {
 (function () {
   try {
     var u = new URL(location.href);
-    if (!u.searchParams.has("name")) return;
-    try { sessionStorage.setItem("pp_puppy_name", u.searchParams.get("name") || ""); } catch (e) {}
-    u.searchParams.delete("name");
+    var sensitive = ["name", "guilt", "doubt"];
+    if (!sensitive.some(function (key) { return u.searchParams.has(key); })) return;
+    if (u.searchParams.has("name")) {
+      try { sessionStorage.setItem("pp_puppy_name", u.searchParams.get("name") || ""); } catch (e) {}
+    }
+    sensitive.forEach(function (key) { u.searchParams.delete(key); });
     history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash);
   } catch (e) {}
 })();
@@ -222,7 +225,7 @@ window.PP = {
     return null;
   },
   /* Query string for funnel links. Never includes the puppy's name (it stays in this browser's storage). */
-  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && k !== "name") o[k] = a[k]; }); return new URLSearchParams(o).toString(); },
+  qs: function (a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && !["name","guilt","doubt"].includes(k)) o[k] = a[k]; }); return new URLSearchParams(o).toString(); },
   /* sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
      e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent. */
   sck: function (angle, a) {
@@ -237,7 +240,7 @@ window.PP = {
      + sck. The puppy's name is never sent. Hotmart's own "off" param is left as-is. */
   checkoutUrl: function (base, angle, a, extraQs) {
     var u = new URL(base, location.href);
-    var add = function (v, k) { if (!v || k === "off" || k === "name" || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
+    var add = function (v, k) { if (!v || k === "off" || ["name","guilt","doubt"].includes(k) || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
     try { new URLSearchParams(location.search).forEach(add); if (extraQs) new URLSearchParams(extraQs).forEach(add); } catch (e) {}
     if (!u.searchParams.has("sck")) u.searchParams.set("sck", this.sck(angle, a));
     return u.toString();

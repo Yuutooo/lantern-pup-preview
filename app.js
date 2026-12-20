@@ -1,12 +1,41 @@
-/* The 60-second puppy check: a quiz that sells by talking (briefing 2026-12-14).
-   One question per screen, a short reply from Hannah (your guide) after each answer, a ~3 s transition,
-   then a result page that shows no price and no buy button until the price section, near the bottom. */
+/* The 60-second puppy check and its personalized, price-first result. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var Q = window.QUIZ, R = window.RESULT;
-  var step = 0, answers = {}, current = null, general = false;
+  var step = 0, answers = {}, general = false;
+  var memoryKey = "pp_result_preferences", ttl = 30 * 86400000;
+  function clearMemory() {
+    try {
+      [memoryKey,PP.KEY].forEach(function (key) { localStorage.removeItem(key); });
+      [PP.NAME_KEY,PP.TIME_KEY,PP.ANGLE_KEY].forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch(e) {}
+  }
+  function readMemory() {
+    try {
+      var x = JSON.parse(localStorage.getItem(memoryKey));
+      if (x && Number.isFinite(x.until) && x.until > Date.now()) return x;
+      if (x) clearMemory();
+    } catch(e) {}
+    return {};
+  }
+  var memory = readMemory();
+  function remember(mode) {
+    if (mode) memory.mode = mode;
+    if (ANGLE) memory.angle = ANGLE;
+    if (!memory.until) memory.until = Date.now() + ttl;
+    try { localStorage.setItem(memoryKey, JSON.stringify(memory)); } catch(e) {}
+    $("forgetResult").hidden = false;
+  }
   var ANGLE = PP.getAngle(), ANG = ANGLE ? window.ANGLES[ANGLE] : null;   // ad angle (?a=); the headline is swapped inline in index.html
   PP.carry();                                                             // remember the ad's utm_* params
+  if (ANGLE || previousResult()) remember();
+  $("forgetResult").hidden = !memory.until;
+  $("forgetResult").onclick = function () {
+    clearMemory();
+    memory = {};
+    answers = {};
+    location.replace(location.pathname);
+  };
   function withCarry(qs) { var c = PP.carry(); return qs + (c ? (qs ? "&" : "") + c : ""); }
   function ga(n, p) { if (typeof window.trackGA === "function") window.trackGA(n, p || {}); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
@@ -17,7 +46,12 @@
   function jump(y) { var h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, y); h.style.scrollBehavior = b; }
   function show(id) {
     ["intro", "quiz", "analyzing", "result"].forEach(function (s) { $(s).style.display = (s === id ? "block" : "none"); });
-    if (id !== "result") hideSticky(true);
+    if (id !== "result") {
+      hideSticky(true);
+      if (stopReading) { stopReading(); stopReading = null; }
+      if (po) po.disconnect();
+    }
+    if (id === "intro") $("resumePlan").hidden = !previousResult();
     jump(0);
   }
 
@@ -115,6 +149,7 @@
   function unbindTap() { if (tapFn) document.removeEventListener("click", tapFn, true); tapFn = null; }
 
   function logStep(key, v) {
+    if (key === "guilt" || key === "doubt") v = "answered";
     track("QuizStep", { step: step + 1, question: key, answer: v, seconds: Math.round((Date.now() - stepT) / 1000) });
   }
   function next() { go(step + 1, true); }
@@ -163,24 +198,27 @@
   }
 
   /* ---------- Finish: transition (about 3 s), then the result ---------- */
-  function qsNoName(a) { var o = {}; Object.keys(a || {}).forEach(function (k) { if (a[k] && k !== "name") o[k] = a[k]; }); return new URLSearchParams(o).toString(); }
+
   /* Young adult dog: "your dog" where the text says "your puppy" (product name and buy button keep "puppy") */
   var DOG = false;
   function pupWord() { return DOG ? "your dog" : "your puppy"; }
   function poss(nm) { return nm ? nm + "\u2019s" : pupWord() + "\u2019s"; }
-  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
 
   function finish() {
+    delete answers.guilt; delete answers.doubt;
     PP.save(answers);
+    memory.until = Date.now() + ttl;
+    remember();
     track("Lead", { content_name: "puppy_quiz", struggle: answers.struggle, age: answers.age, angle: ANGLE || "none" });
-    try { history.replaceState({ res: 1 }, "", "?" + withCarry(qsNoName(answers)) + "#result"); } catch (e) {}
+    try { history.replaceState({ res: 1 }, "", "?" + withCarry(PP.qs(answers)) + "#result"); } catch (e) {}
     show("analyzing");
     DOG = answers.age === "adult";
     var nm = answers.name || "", li = document.querySelectorAll("#buildLines li"), ready = $("buildReady");
     var txt = [
-      "Putting " + poss(nm) + " evenings in order…",
-      "Matching your answers to the " + (R.stageOf[answers.age] || "puppy") + " stage…",
-      "Writing your first step for tonight…"
+      "Choosing a starting point for " + (nm || pupWord()) + "…",
+      "Matching the plan to your routine…",
+      "Finding your first step…"
     ];
     li.forEach(function (el, i) { el.textContent = txt[i]; el.classList.toggle("on", still); });
     ready.classList.toggle("on", still);
@@ -191,80 +229,67 @@
     setTimeout(function () { renderResult(a, false); }, 3000);
   }
 
-  /* ---------- Result ---------- */
-  function fillTrack(s, age) {
-    var tr = TRACKS[age] || TRACKS["8-12w"];
-    return String(s).replace(/\{(potty|sleep|night)\}/g, function (m, k) { return tr[k] || ""; });
-  }
-  function tok(s, nm) {
-    return String(s).replace(/\{Name\}/g, nm || cap(pupWord())).replace(/\{name\}/g, nm || pupWord()).replace(/\{pup\}/g, pupWord());
-  }
-  function listJoin(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
-
+  /* Product and price are stable. Only content below the fold can change. */
+  var stopReading = null;
+  var kit = Array.from($("fullKit").querySelectorAll("[data-kit]"));
+  var faq = Array.from($("rsFaq").querySelectorAll("details"));
   function renderResult(a, gen) {
+    if (stopReading) stopReading();
     general = !!gen;
     a = a || {};
-    current = a;
-    DOG = !general && a.age === "adult";
-    var nm = general ? "" : (a.name ? PP.cleanName(a.name) : ""), P = poss(nm), young = DOG ? "young dog" : "young puppy";
-    var s = general ? "" : a.struggle, pr = s && PROFILES[s], p = general ? [] : (a.pains ? String(a.pains).split(",").filter(function (x) { return PROFILES[x]; }) : (s ? [s] : []));
-    var waiting = !general && a.stage === "waiting";
-
-    /* 1. mirror */
-    $("resTitle").textContent = general ? "Your puppy check" : (nm ? nm + "’s puppy check is ready" : "Your puppy check is ready");
-    var ul = $("mirrorList"); ul.innerHTML = "";
-    var add = function (t) { var el = document.createElement("li"); el.textContent = t; ul.appendChild(el); };
-    if (!general) {
-      if (waiting) add("You’re getting ready for " + (nm || "your puppy") + ".");
-      else if (R.stage[a.age]) add((nm || cap(pupWord())) + " is " + R.stage[a.age] + ".");
-      if (R.mirrorPain[s]) add(R.mirrorPain[s]);
-      if (p.length >= 2) add("And it’s not just that one.");
-      if (a.guilt === "yes" || a.guilt === "some") add("You wanted this puppy so much, and some days you feel like you’re not keeping up.");
-      if (a.doubt === "yes" || a.doubt === "maybe") add("Some nights, you’ve even wondered if you made a mistake.");
-      else if (a.doubt === "tired") add("You’re exhausted.");
+    DOG = a.age === "adult";
+    var prior = Object.prototype.hasOwnProperty.call(window.ANGLES,memory.angle) && window.ANGLES[memory.angle];
+    var m = LanternOffer.match(a, (ANG || prior || {}).struggle);
+    var nm = PP.cleanName(a.name || ""), P = poss(nm);
+    var topic = m.topic;
+    $("matchLabel").textContent = m.label;
+    $("resTitle").textContent = topic.title;
+    $("matchText").textContent = m.intro;
+    $("paperTitle").textContent = topic.label;
+    var path = "assets/previews/kit-" + topic.sample;
+    $("paperThumb").src = path + "-thumb.webp";
+    $("paperSample").src = path + ".webp";
+    $("paperSample").alt = topic.label;
+    $("stepTitle").textContent = m.tip[0];
+    $("exercise").textContent = m.tip[1];
+    $("routine").textContent = m.routine;
+    $("routine").hidden = !m.routine;
+    $("rsStep").hidden = !m.primary && !m.waiting;
+    $("faqAge").textContent = "It’s made for puppies from about 8 weeks and young adult dogs. It isn’t designed for senior dogs.";
+    document.querySelectorAll("#result details").forEach(function (el) { el.open = false; });
+    var q = withCarry(general ? "" : PP.qs(a));
+    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) {
+      $(id).textContent = nm && nm.length < 15 ? "Get " + P + " plan →" : "Get the 21-Day Plan →";
+      $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, general ? null : a, q);
+    });
+    function personalize(id, preference) {
+      var mode = preference || m.defaultMode;
+      var format = mode === "paper" ? (m.primary === "potty" ? "sheet" : "paper") : mode === "app" ? "app" : "plan";
+      if (id === "plan") {
+        var lines = {
+          app:["Your next step on your phone", "Open the app for today’s step, check it off and pick up where you left off. Keep the guide to " + topic.focus + " handy for practice."],
+          paper:["A routine you can put on the fridge", "Print the daily plan and use the trackers to compare notes on " + topic.focus + ". Anyone helping at home can follow along."],
+          routine:["How the 21 days fit together", "Start with one daily step. Build a routine around " + topic.focus + ", then practice in everyday situations."]
+        };
+        $("planTitle").textContent = lines[mode][0];
+        $("planLine").textContent = lines[mode][1];
+      } else if (id === "rsInside") {
+        var priority = [m.waiting ? "start" : m.primary, preference && format, m.secondary, m.primary].concat(m.chosen,[format,"app","plan","audio"]);
+        var selected = Array.from(new Set(priority.filter(Boolean))).slice(0,3);
+        var more = $("fullKit").querySelector("ul");
+        selected.forEach(function (key) { $("highlights").appendChild(kit.find(function (li) { return li.dataset.kit === key; })); });
+        kit.forEach(function (li) { if (selected.indexOf(li.dataset.kit) === -1) more.appendChild(li); });
+      } else {
+        var first = mode === "app" ? $("accessQuestion") : faq[0];
+        $("rsFaq").appendChild(first);
+        faq.forEach(function (item) { if (item !== first) $("rsFaq").appendChild(item); });
+      }
     }
-    $("mirrorBox").hidden = general || !ul.children.length;
-
-    /* 2. relief */
-    var doubtful = !general && (a.guilt === "yes" || a.guilt === "some" || a.doubt === "yes" || a.doubt === "maybe");
-    $("reliefText").innerHTML = doubtful
-      ? "<b>You didn’t make a mistake.</b> You have a " + young + " who needs small, simple steps, in the right order, and nobody gave you that order. It’s not a bad puppy, and you’re not a bad owner. The map was missing."
-      : "<b>You’re not behind.</b> You have a " + young + " who needs small, simple steps, in the right order. With the right steps, your evenings get clearer.";
-
-    /* 3. profile */
-    if (pr) {
-      var fr = String(pr.friction || ""), m = fr.match(/^(Your biggest trap:)\s*(.*)$/);
-      $("profileCard").innerHTML = '<div class="big" aria-hidden="true">' + pr.emoji + '</div><h2 class="profile-h">' + esc(pr.name) + '</h2>' +
-        '<p class="tagline">' + esc(pr.tag) + '</p><p class="blurb">' + esc(pr.blurb) + '</p>' +
-        (fr ? '<p class="friction"><b>Your biggest trap:</b> ' + esc(m ? m[2] : fr) + '</p>' : '');
-    } else {
-      $("profileCard").innerHTML = '<div class="big" aria-hidden="true">🐾</div><p class="blurb neutral">Every puppy is different. The plan starts from your puppy’s age and what’s hardest right now.</p>';
-    }
-    var others = p.filter(function (x) { return x !== s; }).map(function (x) { return R.painName[x]; });
-    $("alsoLine").hidden = !(pr && others.length);
-    if (pr && others.length) $("alsoLine").textContent = "You also mentioned " + listJoin(others) + ". They usually ease once " + R.painName[s] + " has a routine.";
-
-    /* 4. the light (no time frame) */
-    $("sceneText").textContent = tok(general || !R.scene[s] ? R.scene.general : R.scene[s], nm);
-
-    /* 5. first step: Day 1 of the Week 1 for the main pain (general: biting) */
-    $("stepTitle").textContent = waiting ? "Here’s your first step for the big day" : "Here’s your first step for tonight";
-    var d = (WEEK1[pr ? s : "biting"] || [])[0];
-    $("firstStep").innerHTML = d ? '<span class="tag">Day 1</span><h3>' + esc(d.t) + '</h3><div class="step">' + esc(fillTrack(d.step, a.age)) + '</div>' +
-      '<p class="why"><b>Why it works:</b> ' + esc(d.why) + '</p>' : "";
-
-    /* 6-11. plan, objection, price, FAQ, close */
-    $("planLine").textContent = "One small step a day, for 21 days, made for " + (general || !R.stageOf[a.age] ? "your puppy’s age." : P + " " + R.stageOf[a.age] + " stage.");
-    $("whyNot").textContent = "There’s plenty of puppy advice out there. The hard part isn’t finding it. It’s knowing what to do first. This plan puts it in order, one step at a time, made for " + P + " age.";
-    $("priceTitle").textContent = "Ready to start " + P + " first step?";
-    $("faqAge").textContent = "It\u2019s made for puppies from about 8 weeks, and for young adult dogs past the puppy stage (not senior). Your plan is matched to " + P + " stage.";
-    var Pbuy = nm ? P : "your puppy\u2019s";      // the buy button keeps "puppy"
-    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).textContent = "Start " + Pbuy + " plan \u2192"; });
-    var q = withCarry(general ? "" : qsNoName(a));
-    ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) { $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, general ? null : a, q); });
-
+    var lastMode = ["paper","app","routine"].includes(memory.mode) ? memory.mode : "";
+    ["plan","rsInside","rsFaq"].forEach(function (id) { personalize(id,lastMode); });
     show("result");
     document.querySelectorAll(".wrap").forEach(function (w) { w.classList.add("res"); });
+    stopReading = LanternOffer.observe($("result"),personalize,remember,lastMode);
     watchResult();
   }
 
@@ -276,8 +301,8 @@
   }
   function onResultScroll() {
     if ($("result").style.display !== "block") return;
-    var top = $("resPrice").getBoundingClientRect().top, st = $("resSticky");
-    if (top < window.innerHeight * 0.85) { st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky"); }
+    var bottom = $("ctaPrice").getBoundingClientRect().bottom, st = $("resSticky");
+    if (bottom < 0 && $("ctaBottom").getBoundingClientRect().top > innerHeight) { st.hidden = false; st.classList.add("show"); document.body.classList.add("has-sticky"); }
     else hideSticky(false);
     var r = $("result").getBoundingClientRect(), h = r.height - window.innerHeight;
     if (h > 200) {
@@ -306,12 +331,12 @@
     });
   });
 
-  /* ---------- "Go straight to the plan": general result, scrolled to the plan section (no price there) ---------- */
+  /* The direct path opens at the same offer, using only the ad topic. */
   function skipToPlan(fromLink) {
     if (fromLink) ga("SkipToPlan", { angle: ANGLE || "none" });
     try { history.pushState({ res: 1, skip: 1 }, "", location.pathname + (location.search || "") + "#plan"); } catch (e) {}
     renderResult(null, true);
-    setTimeout(function () { var el = $("plan"); if (el) jump(el.getBoundingClientRect().top + window.pageYOffset - 12); }, 30);
+    jump(0);
   }
 
   /* ---------- Events ---------- */
@@ -320,6 +345,21 @@
     var nm = PP.getName(); if (nm) answers.name = nm;     // ?name= still prefills the name step
     show("quiz"); go(0, true);
   }
+  function previousResult() {
+    try {
+      if (localStorage.getItem("pp_bought") === "1") return null;
+      var last = JSON.parse(localStorage.getItem(PP.KEY));
+      return last && Object.prototype.hasOwnProperty.call(R.stage,last.age) && Object.prototype.hasOwnProperty.call(PROFILES,last.struggle) ? last : null;
+    } catch(e) { return null; }
+  }
+  $("resumePlan").onclick = function () {
+    var last = previousResult();
+    if (!last) { $("resumePlan").hidden = true; return; }
+    var data = withCarry(PP.qs(last));
+    try { history.pushState({res:1}, "", "?" + data + "#result"); } catch(e) {}
+    renderResult(last,false);
+  };
+  $("resumePlan").hidden = !previousResult();
   $("startBtn").onclick = startQuiz;
   $("skipToPlan").addEventListener("click", function (e) { e.preventDefault(); skipToPlan(true); });
   $("backBtn").onclick = function () { ga("quiz_back", { from_step: step + 1 }); history.back(); };
@@ -357,8 +397,8 @@
     var saved = PP.load();
     if (saved) {
       var u = new URLSearchParams(location.search);
-      ["pains", "guilt", "doubt", "evening", "stage", "accident", "trigger"].forEach(function (k) { if (u.get(k)) saved[k] = u.get(k); });
+      ["pains", "evening", "stage", "accident", "trigger"].forEach(function (k) { if (u.get(k)) saved[k] = u.get(k); });
     }
-    if (saved && saved.age && saved.struggle && PROFILES[saved.struggle]) renderResult(saved, false);
+    if (saved && Object.prototype.hasOwnProperty.call(R.stage,saved.age) && Object.prototype.hasOwnProperty.call(PROFILES,saved.struggle)) renderResult(saved, false);
   }
 })();
