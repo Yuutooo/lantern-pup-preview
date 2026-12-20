@@ -6,10 +6,10 @@
 <title>The 60-Second Puppy Check: Where Should Your Puppy Start?</title>
 <meta name="description" content="Tiny teeth, 2 a.m. crying, and a puppy you love? Take the 60-second puppy check and see where your puppy should start. One question at a time.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<script src="config.js"></script>
+<link rel="stylesheet" href="style.css?v=offer1">
+<script src="config.js?v=offer1"></script>
 <script src="tracking.js"></script>
-<script src="quiz-data.js"></script>
+<script src="quiz-data.js?v=offer1"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="logo"><span class="dot">🐾</span> <span data-brand>Lantern Pup</span></div><div class="small">60-second puppy check</div></div></header>
@@ -35,6 +35,7 @@
       <path d="M96 126c0 14 8 22 8 22s8-8 8-22z" fill="#ff7a8a" transform="translate(-4 -2)"/>
     </svg>
     <button class="btn" id="startBtn">Take the 60-second puppy check →</button>
+    <button class="linklike" id="resumePlan" hidden>View my previous result →</button>
     <p class="small skip-link"><a href="#plan" id="skipToPlan">Already know what you want? Go straight to the plan ↓</a></p>
     <ul class="checks" style="text-align:left;max-width:420px;margin-left:auto;margin-right:auto">
       <li>Built for puppies <b>and young adult dogs</b> (not senior)</li>
@@ -59,81 +60,63 @@
     <p class="build-ready" id="buildReady">Your puppy check is ready.</p>
   </section>
 
-  <!-- 3. RESULT: mirror, relief, profile, the light, price (first time), first step, plan, inside, for you?, FAQ, optional email, close -->
+  <!-- Price and product first. Personalize only the sections still below the viewport. -->
   <section id="result">
-    <div class="rs" id="rsMirror">
-      <span class="eyebrow">From Hannah, your guide</span>
-      <h1 class="res-h1" id="resTitle">Your puppy check</h1>
-      <div id="mirrorBox">
-        <p class="rs-lead">Here's what you told me:</p>
-        <ul class="mirror" id="mirrorList"></ul>
-      </div>
-      <p class="rs-close">Let me tell you what I see.</p>
-    </div>
-    <p class="keep">Keep scrolling ↓</p>
-
-    <div class="rs" id="rsRelief"><p class="relief" id="reliefText"></p></div>
-
-    <div class="rs" id="rsProfile"><div class="profile" id="profileCard"></div><p class="also" id="alsoLine" hidden></p></div>
-    <p class="keep">Keep scrolling ↓</p>
-
-    <div class="rs" id="rsLight">
-      <h2>Now picture a calmer evening.</h2>
-      <p class="scene" id="sceneText"></p>
-      <p class="small safe-line">This is what the right steps make possible. Every puppy is different, and I won't promise you a date.</p>
-      <p class="echo">Those calm puppies you see aren't luck. Their owners just followed the right steps.</p>
-    </div>
-
-    <!-- PRICE: after "calmer evening", before the first step (16/12, Gustavo's ask); the first time a price or a buy button shows on this page. Plan details follow below. -->
     <div class="rs" id="resPrice">
       <div class="price-card">
-        <h2 id="priceTitle">Ready to start your puppy's first step?</h2>
-        <p class="pc-name">The 21-Day Puppy Plan</p>
-        <p class="pc-price"><span data-price="front">$29</span>, one time.</p>
-        <p class="pc-line">No subscription. No auto-renew.</p>
-        <p class="pc-line">30-day money-back guarantee.</p>
-        <a class="btn" id="ctaPrice" href="#">Start your puppy's plan →</a>
-        <p class="small pc-secure">Secure checkout on Hotmart.</p>
+        <p id="matchLabel" class="eyebrow"></p>
+        <h1 id="resTitle"></h1>
+        <p id="matchText"></p>
+        <div class="offer-row">
+          <div><h2>The 21-Day Puppy Plan</h2><span>App, printable guides &amp; audio</span></div>
+          <div class="amount"><strong data-price="front">$29</strong>one time</div>
+        </div>
+        <a class="btn" id="ctaPrice" href="#">Get the 21-Day Puppy Plan →</a>
+        <p class="pc-secure">No subscription · Secure checkout on Hotmart<br>30-day money-back guarantee</p>
+      </div>
+      <div class="samples">
+        <h2>Take a look inside</h2>
+        <details data-interest="app">
+          <summary><img src="assets/app/app-today.webp" width="48" height="56" alt=""><span>On your phone<small>See a day in the app</small></span></summary>
+          <img src="assets/app/app-today.webp" alt="Example of a daily step in the app" width="480" height="1039">
+        </details>
+        <details data-interest="paper">
+          <summary><img id="paperThumb" width="48" height="56" alt=""><span>On paper<small id="paperTitle"></small></span></summary>
+          <img id="paperSample" alt="Sample printable from the plan" width="560" height="725">
+        </details>
       </div>
     </div>
-
-    <div class="rs" id="rsStep">
-      <h2 id="stepTitle">Here's your first step for tonight</h2>
-      <article class="day first-step" id="firstStep"></article>
-      <p class="rs-close">That was one step. Your plan has the rest, in the right order. Keep scrolling and I'll show you.</p>
+    <div class="rs" id="rsStep" data-interest="routine">
+      <span class="guide-label">From Hannah, your guide</span>
+      <h2 id="stepTitle"></h2>
+      <article class="day first-step" id="firstStep">
+        <p id="exercise"></p>
+        <p id="routine"></p>
+      </article>
     </div>
-    <p class="keep">Keep scrolling ↓</p>
-
     <div class="rs" id="plan">
-      <h2>The 21-Day Puppy Plan</h2>
-      <p id="planLine">One small step a day, for 21 days, made for your puppy's age.</p>
-      <ol class="how3">
-        <li>Open today's step.</li>
-        <li>Do it with your puppy.</li>
-        <li>Check it off and see what comes next.</li>
-      </ol>
-      <p class="small">21 days is how long the plan is, not a promise of results.</p>
+      <h2 id="planTitle"></h2>
+      <p id="planLine"></p>
+      <p class="small">21 days is the length of the plan. Every dog learns at their own pace.</p>
     </div>
-
     <div class="rs" id="rsInside">
-      <h2>What's inside</h2>
-      <ul class="inside">
-        <li><span aria-hidden="true">🚀</span><div><b>Quick-Start Guide:</b> your first arrival, the first night, and when to call your vet.</div></li>
-        <li><span aria-hidden="true">📅</span><div><b>The 21-Day Plan, one page a day:</b> Settle In, Build Good Habits, Real Life, with notes for your puppy's age.</div></li>
-        <li><span aria-hidden="true">🦈</span><div><b>The Biting &amp; Nipping Guide:</b> why puppies bite, what to do, and what not to do.</div></li>
-        <li><span aria-hidden="true">🌙</span><div><b>The Night &amp; Crate Routine:</b> crate setup, the evening wind-down, and what to do when they cry.</div></li>
-        <li><span aria-hidden="true">🛠️</span><div><b>Troubleshooting, "If X happens, do Y":</b> common puppy problems and what to do.</div></li>
-        <li><span aria-hidden="true">🖨️</span><div><b>Printable trackers:</b> potty, routine, biting and more.</div></li>
-        <li><span aria-hidden="true">🎧</span><div><b>Seven short audio lessons:</b> for when your hands are full, with written scripts if you'd rather read.</div></li>
-        <li><span aria-hidden="true">🧊</span><div><b>Fridge cheat sheet</b>, a <b>puppy shopping &amp; care guide</b>, and <b>printable family house rules</b>.</div></li>
-        <li><span aria-hidden="true">📄</span><div><b>US Letter and A4 versions</b> of every printable.</div></li>
-        <li><span aria-hidden="true">📱</span><div><b>The 21-Day app:</b> opens in your browser on iPhone or Android. Today's step, your days to check off, and your progress.</div></li>
-      </ul>
-      <div class="peek" aria-label="Pages from the plan">
-        <img src="assets/previews/kit-day1-plan-thumb.webp" alt="A page of the 21-Day Plan: Day 1" loading="lazy" width="560" height="725">
-        <img src="assets/previews/kit-sample-tracker-pip-thumb.webp" alt="A printable tracker from the plan" loading="lazy" width="560" height="725">
-        <img src="assets/app/app-today.webp" alt="The 21-Day app: today's step" loading="lazy" width="480" height="1039">
-      </div>
+      <h2>What’s in the kit</h2>
+      <ul class="inside" id="highlights"></ul>
+      <details id="fullKit">
+        <summary>See everything included</summary>
+        <ul class="inside">
+        <li data-kit="start"><span aria-hidden="true">🚀</span><div><b>Quick-Start Guide:</b> your first arrival, the first night, and when to call your vet.</div></li>
+        <li data-kit="plan"><span aria-hidden="true">📅</span><div><b>The 21-Day Plan, one page a day:</b> Settle In, Build Good Habits, Real Life, with notes for your puppy's age.</div></li>
+        <li data-kit="biting"><span aria-hidden="true">🦈</span><div><b>The Biting &amp; Nipping Guide:</b> why puppies bite, what to do, and what not to do.</div></li>
+        <li data-kit="night"><span aria-hidden="true">🌙</span><div><b>The Night &amp; Crate Routine:</b> crate setup, the evening wind-down, and what to do when they cry.</div></li>
+        <li data-kit="barking"><span aria-hidden="true">🛠️</span><div><b>Troubleshooting, "If X happens, do Y":</b> common puppy problems and what to do.</div></li>
+        <li data-kit="potty"><span aria-hidden="true">🖨️</span><div><b>Printable trackers:</b> potty, routine, biting and more.</div></li>
+        <li data-kit="audio"><span aria-hidden="true">🎧</span><div><b>Seven short audio lessons:</b> for when your hands are full, with written scripts if you'd rather read.</div></li>
+        <li data-kit="sheet"><span aria-hidden="true">🧊</span><div><b>Fridge cheat sheet</b>, a <b>puppy shopping &amp; care guide</b>, and <b>printable family house rules</b>.</div></li>
+        <li data-kit="paper"><span aria-hidden="true">📄</span><div><b>US Letter and A4 versions</b> of every printable.</div></li>
+        <li data-kit="app"><span aria-hidden="true">📱</span><div><b>The 21-Day app:</b> opens in your browser on iPhone or Android. Today's step, your days to check off, and your progress.</div></li>
+        </ul>
+      </details>
     </div>
 
     <div class="rs" id="rsFor">
@@ -151,7 +134,7 @@
       <details><summary>Is it a subscription?</summary><p>No. One payment of <span data-price="front">$29</span>, and no auto-renew.</p></details>
       <details><summary>Will this fix everything?</summary><p>I won't promise a result or a date. Every puppy and every home is different. What the plan gives you is clear steps to follow, in the right order.</p></details>
       <details><summary>Can this replace my vet or a trainer?</summary><p>No. It's general educational guidance. For health concerns, fear or aggression, talk to your vet or a qualified, positive-reinforcement trainer.</p></details>
-      <details><summary>How do I open it?</summary><p>Right after checkout, Hotmart sends your access by email. You download your kit (PDFs and audio lessons), and your 21-Day app opens in your browser on your phone. You can add it to your Home Screen.</p></details>
+      <details id="accessQuestion"><summary>How do I open it?</summary><p>Right after checkout, Hotmart sends your access by email. You download your kit (PDFs and audio lessons), and your 21-Day app opens in your browser on your phone. You can add it to your Home Screen.</p></details>
       <details><summary>What if it's not right for us?</summary><p>You're covered by the 30-day money-back guarantee. See the <a href="refund.html">Refund policy</a>.</p></details>
     </div>
 
@@ -179,9 +162,11 @@
     <p>© <span data-brand>Lantern Pup</span>. General educational information for puppy owners, not veterinary advice.</p>
     <p>Every puppy learns at their own pace. Results vary by puppy, home and consistency. If your puppy seems sick or in pain, contact your veterinarian.</p>
     <p><a href="privacy.html">Privacy</a> • <a href="terms.html">Terms</a> • <a href="refund.html">Refund policy</a> • <a data-support href="mailto:lanternpupplan@proton.me">Contact</a></p>
+    <button type="button" class="linklike" id="forgetResult" hidden>Forget my quiz and preview preferences</button>
   </div>
 </footer>
 
-<script src="app.js"></script>
+<script src="personalize.js?v=offer1"></script>
+<script src="app.js?v=offer1"></script>
 </body>
 </html>

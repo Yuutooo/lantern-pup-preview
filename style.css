@@ -577,3 +577,38 @@ body.ds-open{overflow:hidden}
 
 /* "10 minutes" + time picker on sales.html switched off (15/12). Delete this rule to turn them back on. */
 .off-10min{display:none!important}
+
+/* Result: keep the complete offer above the sample, even on the direct path. */
+#resumePlan:not([hidden]){display:block;margin:18px auto 0;color:#12695f;min-height:44px}
+#resumePlan[hidden],#result [hidden]{display:none}
+#result{padding-top:18px;overflow-wrap:anywhere}
+#resPrice{padding:0 0 12px}
+#resPrice .price-card{text-align:left;border:1px solid var(--line);padding:clamp(16px,4vw,26px)}
+#resPrice .eyebrow,#rsStep .guide-label{color:#10695f;letter-spacing:.055em;font-weight:800;font-size:.76rem;text-transform:uppercase}
+#resTitle{font-size:clamp(1.65rem,6vw,2.25rem);text-wrap:balance}
+#matchText{margin:10px 0 16px;line-height:1.43}
+.offer-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+.offer-row h2{font-size:1.1rem;margin:0 0 2px}
+.offer-row span,.amount{font-size:.85rem;color:var(--muted)}
+.amount{text-align:right;flex:none}
+.amount strong{display:block;font-size:2rem;line-height:1.1;color:var(--ink);letter-spacing:-.03em}
+#result .btn,#resSticky .btn,#startBtn{color:#2b201b;overflow-wrap:anywhere}
+#resPrice .pc-secure{margin-top:15px;font-size:.81rem;text-align:center;color:#595566}
+.samples{margin-top:24px}
+.samples h2,#rsInside h2{font-size:1.3rem}
+.samples details,#fullKit{padding:0;border:1px solid var(--line);background:white;border-radius:16px;overflow:hidden;margin:9px 0}
+.samples summary,#fullKit summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:12px 16px;font-weight:750;min-height:52px;list-style:none}
+.samples summary::-webkit-details-marker,#fullKit summary::-webkit-details-marker{display:none}
+.samples summary:after,#fullKit summary:after{content:"+";margin-left:auto;color:#10695f;font-size:1.4rem}
+.samples details[open] summary:after,#fullKit[open] summary:after{content:"−"}
+.samples summary img{object-fit:cover;object-position:top;border-radius:5px;border:1px solid var(--line);transform:rotate(-4deg)}
+.samples small{display:block;font-size:.87rem;font-weight:500;color:var(--muted)}
+.samples details>img{height:auto;width:100%;margin:auto;max-width:560px}
+.samples [data-interest=app]>img{max-width:345px}
+#rsStep h2{margin-top:6px}
+#routine{background:var(--teal-l);padding:12px;border-radius:12px;margin-top:14px;font-size:.94rem}
+#plan .small{margin-top:12px}
+#fullKit ul{margin:0 10px 12px}
+#result .rs{padding-bottom:10px}
+#rsFaq summary,.samples summary,#fullKit summary{outline-offset:-4px}
+@media(max-width:360px){header.top .small{font-size:.73rem}.wrap{padding:0 12px}.samples summary{padding:10px}.res-sticky .btn{font-size:.88rem}}
