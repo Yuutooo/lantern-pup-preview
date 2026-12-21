@@ -592,7 +592,9 @@ body.ds-open{overflow:hidden}
 .offer-row span,.amount{font-size:.85rem;color:var(--muted)}
 .amount{text-align:right;flex:none}
 .amount strong{display:block;font-size:2rem;line-height:1.1;color:var(--ink);letter-spacing:-.03em}
-#result .btn,#resSticky .btn,#startBtn{color:#2b201b;overflow-wrap:anywhere}
+#result .btn,#resSticky .btn,#startBtn{color:#fff;overflow-wrap:anywhere}
+#intro .hero-art{height:auto;margin:14px auto 8px}
+#forgetResult{margin-top:12px;color:#12695f;min-height:44px}
 #resPrice .pc-secure{margin-top:15px;font-size:.81rem;text-align:center;color:#595566}
 .samples{margin-top:24px}
 .samples h2,#rsInside h2{font-size:1.3rem}
