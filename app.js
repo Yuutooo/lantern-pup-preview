@@ -320,9 +320,9 @@
     if (po) po.disconnect();
     if ("IntersectionObserver" in window) {
       po = new IntersectionObserver(function (es) {
-        es.forEach(function (en) { if (en.isIntersecting && !priceSeen) { priceSeen = true; track("PriceSeen", { value: FUNNEL.PRICE_FRONT, currency: "USD", position: "result_price" }); po.disconnect(); } });
-      }, { threshold: 0.5 });
-      po.observe(document.querySelector("#resPrice .price-card"));
+        es.forEach(function (en) { if (en.isIntersecting && en.intersectionRatio >= 1 && !priceSeen) { priceSeen = true; track("PriceSeen", { value: FUNNEL.PRICE_FRONT, currency: "USD", position: "result_price" }); po.disconnect(); } });
+      }, { threshold: 1 });
+      po.observe(document.querySelector("#resPrice .amount strong"));
     }
     onResultScroll();
   }

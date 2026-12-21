@@ -87,12 +87,12 @@
 
     /* ---------- 5. Price seen + sections seen (sales page) ---------- */
     if ("IntersectionObserver" in window) {
-      var box = document.querySelector("#price .price") || document.querySelector("#price .price-box");
-      if (box) {
+      var prices = document.querySelectorAll(".hero-trust [data-price=front], #price .price");
+      if (prices.length) {
         var po = new IntersectionObserver(function (es) {
-          es.forEach(function (en) { if (en.isIntersecting) { T("PriceSeen", { value: F.PRICE_FRONT, currency: "USD" }); po.disconnect(); } });
-        }, { threshold: 0.5 });
-        po.observe(box);
+          es.some(function (en) { if (en.isIntersecting && en.intersectionRatio >= 1) { T("PriceSeen", { value: F.PRICE_FRONT, currency: "USD" }); po.disconnect(); return true; } });
+        }, { threshold: 1 });
+        prices.forEach(function (price) { po.observe(price); });
       }
       var timers = {}, seen = {};
       var so = new IntersectionObserver(function (es) {
@@ -114,7 +114,17 @@
     /* ---------- 7. Video and audio progress ---------- */
     document.querySelectorAll("video, audio").forEach(function (m) {
       var name = m.id || m.tagName.toLowerCase(), q = {};
-      m.addEventListener("play", function () { if (!q.play) { q.play = 1; G("media_play", { page: page, media: name, muted: m.muted ? "yes" : "no" }); } });
+      if (name === "hannah_intro") {
+        function checkSound() {
+          if (q.sound || m.paused || m.muted || !m.volume || m.readyState < 2) return;
+          q.sound = true;
+          G("media_sound_on", { page: page, media: name });
+        }
+        m.addEventListener("playing", checkSound);
+        m.addEventListener("volumechange", checkSound);
+        m.addEventListener("timeupdate", checkSound);
+      }
+      m.addEventListener("playing", function () { if (!q.play) { q.play = 1; G("media_play", { page: page, media: name, muted: m.muted ? "yes" : "no" }); } });
       m.addEventListener("timeupdate", function () {
         if (!m.duration || !isFinite(m.duration)) return;
         var p = m.currentTime / m.duration * 100;
