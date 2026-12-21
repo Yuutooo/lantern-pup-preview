@@ -20,7 +20,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dstr(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function cleanName(v) { v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20); if (v && v === v.toLowerCase()) v = v.replace(/(^|[ \-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); }); return v; }
+  function cleanName(v) { v = String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\u2019.\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30); if (v && v === v.toLowerCase()) v = v.replace(/(^|[ \-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); }); return v; }
   function poss(n) { return n ? n + "\u2019s" : "your dog\u2019s"; }
   var toastT;
   function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2600); }
@@ -29,7 +29,7 @@
   var UA = navigator.userAgent || "";
   var isIOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(UA);
-  var inAppName = (UA.match(/FBAN|FBAV|FB_IAB|FBIOS/) && "Facebook") || (/Instagram/i.test(UA) && "Instagram") || (/TikTok|musical_ly|BytedanceWebview/i.test(UA) && "TikTok") ||
+  var inAppName = (/WhatsApp/i.test(UA) && "WhatsApp") || (UA.match(/FBAN|FBAV|FB_IAB|FBIOS/) && "Facebook") || (/Instagram/i.test(UA) && "Instagram") || (/TikTok|Aweme|musical_ly|BytedanceWebview/i.test(UA) && "TikTok") ||
     (/Snapchat/i.test(UA) && "Snapchat") || (/Pinterest/i.test(UA) && "Pinterest") || (/LinkedInApp/i.test(UA) && "LinkedIn") || (/Twitter/i.test(UA) && "X") || (/MicroMessenger/i.test(UA) && "WeChat") ||
     (/\bLine\//i.test(UA) && "LINE") || (isAndroid && /; wv\)/.test(UA) && "this app") || (isIOS && !/Safari/.test(UA) && "this app") || "";
   var iosOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(UA);
@@ -63,6 +63,15 @@
     C: { name: "Track C \u00b7 16 weeks\u20136 months", pic: "Teen in training. More energy, more independence.", sess: "3\u20135 minutes", focus: "Impulse control, leash skills, alone time", watch: "Selective hearing: make it worth their while" }
   };
   var TIMES = { morning: ["\u2615", "morning coffee", "Open today\u2019s page while the coffee brews."], midday: ["\ud83e\udd6a", "midday break", "Do today\u2019s page on your lunch break."], evening: ["\ud83c\udf19", "evening wind-down", "Do today\u2019s page after dinner, then close it."] };
+  function timeValue(raw) {
+    var value = String(raw || "").trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(TIMES,value)) return value;
+    var m = /^([1-9]\d{0,2})(?:\s*(?:m|min|mins|minutes?))?$/.exec(value);
+    return m ? m[1] : "";
+  }
+  function timeLabel(value) {
+    return TIMES[value] ? TIMES[value][1] : value + (value === "1" ? " minute" : " minutes") + " a day";
+  }
   var FOCUS = {
     potty: { days: [2, 1], text: "Your biggest win is a boring, predictable potty rhythm: one spot, a steady clock, and a treat the second they finish outside.", guide: "troubleshoot", lesson: 2, sos: "pee" },
     biting: { days: [5, 6], text: "Needle teeth are normal. You\u2019re teaching what\u2019s okay to bite and how to pause the fun, and protecting naps does a lot of the work.", guide: "biting", lesson: 4, sos: "bite" },
@@ -71,9 +80,9 @@
   };
   var DAY2LESSON = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 6, 7: 6, 8: 7, 9: 7, 10: 7, 11: 8, 12: 8, 13: 8, 14: 8, 15: 9, 16: 9, 17: 9, 18: 9, 19: 10, 20: 10, 21: 10 };
   var LESSONS = [
-    { n: 1, t: "Welcome + Day 1: \u201cYes!\u201d Means Something Good", days: "Day 1", dur: "2:25", file: "videos/lesson-01.mp4", poster: "posters/lesson-01.jpg", d: "How the plan works, then teach the word \u201cYes!\u201d with 10 easy treats." },
-    { n: 2, t: "Potty Training, the Calm Way", days: "Days 1\u20132", dur: "2:39", file: "videos/lesson-02.mp4", poster: "posters/lesson-02.jpg", d: "A calm potty routine: same spot, one cue, a treat right away." },
-    { n: 3, t: "Name Game + The Crate Is a Happy Place", days: "Days 3\u20134", dur: "3:23", file: "videos/lesson-03.mp4", poster: "posters/lesson-03.jpg", d: "Your dog\u2019s name means good things, and the crate becomes a happy place." },
+    { n: 1, t: "Welcome + Day 1: \u201cYes!\u201d Means Something Good", days: "Day 1", d: "How the plan works, then teach the word \u201cYes!\u201d with 10 easy treats." },
+    { n: 2, t: "Potty Training, the Calm Way", days: "Days 1\u20132", d: "A calm potty routine: same spot, one cue, a treat right away." },
+    { n: 3, t: "Name Game + The Crate Is a Happy Place", days: "Days 3\u20134", d: "Your dog\u2019s name means good things, and the crate becomes a happy place." },
     { n: 4, t: "Gentle Mouths", days: "Day 5", d: "Redirect, pause and teach calm when teeth come out." },
     { n: 5, t: "Peaceful Nights and a Happy Crate", days: "Day 4 + nights", d: "A night ritual that helps everybody sleep." },
     { n: 6, t: "Happy Handling + Settle on a Mat", days: "Days 6\u20137", d: "Gentle touch, mat settle and your Week 1 review." },
@@ -83,12 +92,35 @@
     { n: 10, t: "Real Life + What Comes Next", days: "Days 19\u201321", d: "Safe outings, a pretend vet visit and your dog\u2019s big day." }
   ];
   var SOSV = [
-    { id: "pee", em: "\ud83d\udca6", t: "Pee right now", short: "Pee right now", dur: "0:51", file: "videos/sos-pee-right-now.mp4", poster: "posters/sos-pee-right-now.jpg", d: "60-second calm steps from Hannah for when your dog starts to pee inside." },
+    { id: "pee", em: "\ud83d\udca6", t: "Pee right now", short: "Pee right now", d: "Calm steps from Hannah for when your dog starts to pee inside." },
     { id: "bite", em: "\ud83e\udd88", t: "Biting right now", short: "Biting right now", d: "Calm steps for when teeth are on your hands or ankles." },
     { id: "night", em: "\ud83c\udf19", t: "Crying at 3 a.m.", short: "Crying at 3 a.m.", d: "A quiet routine for the middle of the night." }
   ];
 
-  /* ---------- plan, progress ---------- */
+
+  var BONUS = [
+    { id:"family", t:"Family house rules", d:"Get everyone using the same words.", page:"family" },
+    { id:"gear", t:"Hannah’s gear guide", d:"What each item is for and when to use it.", page:"products" }
+  ];
+  var library = Object.create(null);
+  function register(item, id, slot) {
+    var media = (C.MEDIA || {})[slot] || {};
+    item.route = id;
+    if (/^[a-z0-9_-]+\.mp4$/i.test(media.file || "")) {
+      item.file = "videos/" + media.file;
+      if (/^[a-z0-9_-]+\.(jpg|webp|png)$/i.test(media.poster || "")) item.poster = "posters/" + media.poster;
+      item.dur = media.dur || "";
+    }
+    library[id] = item;
+  }
+  LESSONS.forEach(function (item) { register(item, "lesson-" + item.n, "lesson-" + ("0" + item.n).slice(-2)); });
+  SOSV.forEach(function (item) { register(item,"sos-" + item.id,"sos-" + item.id); });
+  BONUS.forEach(function (item) { register(item,item.id,item.id); });
+  function bonusLink(id) {
+    var item = library[id];
+    return item.file ? '<a class="btn teal mt" href="#/watch/' + id + '">▶ ' + esc(item.t) + '</a>' : "";
+  }
+
   function ageObj(v) { for (var i = 0; i < AGES.length; i++) if (AGES[i].v === v) return AGES[i]; return null; }
   function probObj(v) { for (var i = 0; i < PROBS.length; i++) if (PROBS[i].v === v) return PROBS[i]; return null; }
   /* Quiz answers the app personalizes with (closed lists: anything else is ignored) */
@@ -99,25 +131,25 @@
   function tipOf(k, p) { var v = extra(k, (p || S.plan || {})[k]); return v ? src(k)[v] : null; }
   function setPlan(p) {
     var old = S.plan || {};
-    S.plan = { name: cleanName(p.name), age: p.age, problem: p.problem, time: TIMES[p.time] ? p.time : old.time || "" };
+    S.plan = { name: cleanName(p.name), age: p.age, problem: p.problem, time: timeValue(p.time) };
     EXTRA_KEYS.forEach(function (k) { var v = extra(k, p[k]) || (p[k] === undefined ? extra(k, old[k]) : ""); if (v) S.plan[k] = v; });
     save();
   }
   function planCode() {
     var p = S.plan; if (!p) return "";
     var ai = AGES.indexOf(ageObj(p.age)) + 1, pi = PROBS.indexOf(probObj(p.problem)) + 1;
-    return "LP-" + ai + pi + (p.name ? "-" + p.name : "");
+    return "LP-" + ai + pi + (p.name ? "-" + p.name : "") + (timeValue(p.time) ? ":" + p.time : "");
   }
   function parseCode(c) {
-    var m = /^\s*LP-?([1-4])([1-4])(?:-(.*))?\s*$/i.exec(c || ""); if (!m) return null;
-    return { age: AGES[+m[1] - 1].v, problem: PROBS[+m[2] - 1].v, name: cleanName(m[3] || "") };
+    var m = /^\s*LP-?([1-4])([1-4])(?:-([^:]*))?(?::([a-z0-9]+))?\s*$/i.exec(c || ""); if (!m) return null;
+    return { age: AGES[+m[1] - 1].v, problem: PROBS[+m[2] - 1].v, name: cleanName(m[3] || ""), time:timeValue(m[4]) };
   }
   /* Quiz handoff: URL params first (?name=Max&age=12-16w&struggle=biting&time=morning), then the funnel's own localStorage (same site), else manual setup. */
   function importPlan() {
     var q = new URLSearchParams(location.search), imported = false;
     var code = parseCode(q.get("code")), a = q.get("age"), p = q.get("struggle") || q.get("problem");
-    if (code) { setPlan(code); imported = true; }
-    else if (ageObj(a) && probObj(p)) { var np = { name: q.get("name"), age: a, problem: p, time: q.get("time") }; EXTRA_KEYS.forEach(function (k) { np[k] = q.get(k) || ""; }); setPlan(np); imported = true; }
+    if (ageObj(a) && probObj(p)) { var np = { name: q.get("name"), age: a, problem: p, time: q.get("time") }; EXTRA_KEYS.forEach(function (k) { np[k] = q.get(k) || ""; }); setPlan(np); imported = true; }
+    else if (code) { setPlan(code); imported = true; }
     else if (!S.plan) {
       try {
         var f = JSON.parse(lsGet("pp_answers")), nm = "";
@@ -229,7 +261,7 @@
   }
   function forBox(n, withTrack) {
     var p = S.plan || {}, d = dayData(n), tk = track(), trNote = withTrack ? d.tracks[tk] || "" : "", tips = dayTips(n), h = "";
-    var tm = p.time && TIMES[p.time] ? TIMES[p.time][0] + " Best in your " + TIMES[p.time][1] + "." : "";
+    var tm = timeValue(p.time) ? (TIMES[p.time] ? TIMES[p.time][0] + " Best in your " + TIMES[p.time][1] : "Daily practice budget: " + timeLabel(p.time)) + "." : "";
     if (!tm && !trNote && !tips.length) return "";
     h += '<div class="forbox"><b class="forh">For ' + esc(p.name || "your dog") + "</b>";
     if (tm) h += '<p class="fortime">' + esc(tm) + "</p>";
@@ -257,7 +289,6 @@
     if (d.next) h += '<div class="sect"><h3><span class="ic">\ud83c\udf1f</span>What\u2019s next?</h3><div class="rich">' + d.next + "</div></div>";
     h += '<p class="small mt">Every puppy learns at their own pace. Repeat a day if it doesn\u2019t click.</p>';
     if (les.file) h += '<a class="btn teal mt" href="#/watch/lesson-' + L + '">\u25b6 Watch Lesson ' + L + ": " + esc(les.t) + "</a>";
-    else h += '<p class="mt"><span class="pill gray">Video Lesson ' + L + " \u00b7 coming soon</span></p>";
     h += '<div class="mt">';
     if (!done) h += '<button class="btn" id="doneBtn" type="button">Mark Day ' + n + " complete \u2713</button>";
     else h += '<div class="card tint" style="margin:0"><b>Day ' + n + ' is done. Nice work!</b><p class="small">' + (n < 21 ? "Ready when you are, no rush." : "You finished the whole plan.") + "</p></div>" + (n < 21 ? '<a class="btn mt" href="#/day/' + (n + 1) + '">Go to Day ' + (n + 1) + " \u2192</a>" : '<a class="btn mt" href="#/certificate">\ud83c\udf89 Get the certificate</a>');
@@ -290,13 +321,15 @@
     h += "<li><b>Main focus, " + esc(pr.short.toLowerCase()) + ":</b> " + esc(f.text) + "</li>";
     EXTRA_KEYS.forEach(function (k) { var o = tipOf(k, p); if (o) h += "<li><b>" + o.em + " " + esc(o.t) + ":</b> " + esc(o.tip) + "</li>"; });
     if (p.time && TIMES[p.time]) h += "<li><b>" + TIMES[p.time][0] + " Your " + esc(TIMES[p.time][1]) + ":</b> " + esc(TIMES[p.time][2]) + "</li>";
+    else if (timeValue(p.time)) h += "<li><b>Your daily routine:</b> " + timeLabel(p.time) + ". Break it into short sessions and stop when your dog needs a rest.</li>";
     h += "</ul>";
     if (p.age === "adult") h += '<p class="small">Your dog is past the puppy stage, so use Track C\u2019s pace. The steps are the same, and a newly adopted dog may simply need more repeats. Skip puppy-only notes like baby teeth.</p>';
     h += '<p class="small"><b>Focus for you:</b> the 21 days stay in the same order, because each day builds on the last. The days marked \u2605 matter most for ' + esc(p.name || "your dog") + ".</p>";
     h += '<div class="chips">';
     f.days.slice().sort(function (a, b) { return a - b; }).forEach(function (dd) { h += '<a class="chip" href="#/day/' + dd + '">\u2605 Day ' + dd + "</a>"; });
     h += '<a class="chip" href="#/guide/' + f.guide + '">\ud83d\udcd8 ' + esc(guideById(f.guide).title) + "</a>";
-    h += '<a class="chip" href="#/watch/lesson-' + f.lesson + '">\u25b6 Lesson ' + f.lesson + (LESSONS[f.lesson - 1].file ? "" : " (soon)") + "</a>";
+    h += '<a class="chip" href="#/watch/lesson-' + f.lesson + '">' + (LESSONS[f.lesson - 1].file ? "▶ " : "") + 'Lesson ' + f.lesson + "</a>";
+    if (f.lesson2 && LESSONS[f.lesson2 - 1].file) h += '<a class="chip" href="#/watch/lesson-' + f.lesson2 + '">▶ Lesson ' + f.lesson2 + '</a>';
     if (f.sos) h += '<a class="chip" href="#/sos">\ud83c\udd98 SOS help</a>';
     return h + "</div></div>";
   }
@@ -336,7 +369,7 @@
   };
   function sosBar() {
     var h = '<div class="sosbar">';
-    SOSV.forEach(function (s) { h += '<a href="#/' + (s.file ? "watch/sos-" + s.id : "sos") + '" class="' + (s.file ? "" : "soon") + '"><span>' + s.em + "</span>" + esc(s.short) + (s.file ? "" : "<em>coming soon</em>") + "</a>"; });
+    SOSV.forEach(function (s) { h += '<a href="#/watch/' + s.route + '"><span>' + s.em + '</span>' + esc(s.short) + '<em>' + (s.file ? "Watch" : "Read steps") + '</em></a>'; });
     return h + "</div>";
   }
   VIEWS.day = function (n) {
@@ -358,61 +391,129 @@
     return { title: "All 21 days", tab: "today", html: h };
   };
 
+  function mediaCard(it) {
+    var label = it.n ? "Lesson " + it.n : it.page ? "Bonus" : "SOS";
+    var art = it.poster ? '<img src="' + it.poster + '" alt="" loading="lazy">' : (it.em || it.n || "▶");
+    var play = it.file ? '<div class="play"><i><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg></i></div>' : "";
+    return '<a class="lesson" href="#/watch/' + it.route + '"><div class="th' + (it.poster ? "" : " ph") + '">' + art + play +
+      '</div><div class="tx"><div class="meta"><span class="pill">' + label + " · " + (it.file ? esc(it.dur || "Video") : "Read steps") + "</span>" +
+      (it.file && S.watched[it.route] ? '<span class="pill sun">Watched</span>' : "") + "</div><b>" + esc(it.t) + '</b><span class="small">' +
+      (it.days ? esc(it.days) + " · " : "") + esc(it.d) + "</span></div></a>";
+  }
   VIEWS.lessons = function () {
-    var h = "<h1>Video lessons</h1><p class=\"small\">Hannah walks you through the plan, step by step. Lessons 1\u20133 are ready. The rest are on their way.</p>";
-    h += '<h2 class="mt2">\ud83c\udd98 SOS \u00b7 60-second help</h2>';
-    SOSV.forEach(function (s) {
-      h += (s.file ? '<a class="lesson" href="#/watch/sos-' + s.id + '"><div class="th"><img src="' + s.poster + '" alt="" loading="lazy"><div class="play"><i><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg></i></div></div>' : '<div class="lesson soon"><div class="th ph">' + s.em + "</div>") +
-        '<div class="tx"><div class="meta"><span class="pill ' + (s.file ? "brand" : "gray") + '">' + (s.file ? "SOS \u00b7 " + s.dur : "Coming soon") + "</span></div><b>" + esc(s.t) + '</b><span class="small">' + esc(s.d) + "</span></div>" + (s.file ? "</a>" : "</div>");
-    });
-    h += '<h2 class="mt2">\ud83c\udfac The 10 lessons</h2>';
-    LESSONS.forEach(function (l) {
-      var w = S.watched["lesson-" + l.n];
-      h += (l.file ? '<a class="lesson" href="#/watch/lesson-' + l.n + '"><div class="th"><img src="' + l.poster + '" alt="" loading="lazy"><div class="play"><i><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg></i></div></div>' : '<div class="lesson soon"><div class="th ph">' + l.n + "</div>") +
-        '<div class="tx"><div class="meta"><span class="pill ' + (l.file ? "" : "gray") + '">' + (l.file ? "Lesson " + l.n + " \u00b7 " + l.dur : "Lesson " + l.n + " \u00b7 Coming soon") + "</span>" + (w ? '<span class="pill sun">Watched</span>' : "") + "</div><b>" + esc(l.t) + '</b><span class="small">' + esc(l.days) + " \u00b7 " + esc(l.d) + "</span></div>" + (l.file ? "</a>" : "</div>");
-    });
-    h += '<p class="small center mt2">Lessons 4\u201310 are coming soon. Until then, every day card in the plan has the same steps in writing.</p>';
-    return { title: "Lessons", tab: "lessons", html: h };
+    var h = '<h1>Lessons</h1><p class="small">Watch Hannah’s videos or open the written steps for your day.</p>';
+    h += '<h2 class="mt2">SOS · Quick help</h2>' + SOSV.map(mediaCard).join("");
+    h += '<h2 class="mt2">The 10 lessons</h2>' + LESSONS.map(mediaCard).join("");
+    var clips = BONUS.filter(function (it) { return it.file; });
+    if (clips.length) h += '<h2 class="mt2">More from Hannah</h2>' + clips.map(mediaCard).join("");
+    return { title:"Lessons", tab:"lessons", html:h };
   };
-  VIEWS.sos = function () {
-    var v = VIEWS.lessons(); return { title: "SOS help", tab: "lessons", html: v.html, back: "#/lessons" };
-  };
+  VIEWS.sos = function () { return {title:"SOS help",tab:"lessons",back:"#/lessons",html:"<h1>Quick help</h1>" + SOSV.map(mediaCard).join("")}; };
   VIEWS.watch = function (id) {
-    var m = /^(lesson|sos)-(\w+)$/.exec(id || ""), it, kind, days = "";
-    if (m && m[1] === "lesson") it = LESSONS[+m[2] - 1], kind = "lesson";
-    else if (m) SOSV.forEach(function (s) { if (s.id === m[2]) it = s; }), kind = "sos";
+    var it = library[id];
     if (!it) return VIEWS.lessons();
     var h = "";
     if (it.file) {
-      h += '<div class="player"><video id="vid" src="' + it.file + '" controls playsinline webkit-playsinline preload="metadata" poster="' + it.poster + '" aria-label="' + esc(it.t) + '"></video></div>';
-      h += '<p class="small center mt">Tap play. Turn your sound up. The video streams, so it needs a connection.</p>';
-    } else h += '<div class="card center"><div class="bigok">\ud83c\udfac</div><h2>Coming soon</h2><p class="small">This video is on its way.</p></div>';
-    h += '<h1 class="mt">' + esc(it.t) + '</h1><p style="margin-top:6px">' + esc(it.d) + "</p>";
-    if (kind === "lesson") {
-      var ds = []; for (var d in DAY2LESSON) if (DAY2LESSON[d] === it.n || (it.n === 2 && +d === 1) || (it.n === 5 && +d === 4)) ds.push(+d);
-      ds.sort(function (a, b) { return a - b; });
-      h += '<div class="card"><h3>Practice what you watched</h3><div class="chips">' + ds.map(function (d) { return '<a class="chip" href="#/day/' + d + '">Day ' + d + "</a>"; }).join("") + "</div></div>";
-      var nx = LESSONS[it.n]; if (nx) h += '<a class="btn ghost mt" href="#/watch/lesson-' + nx.n + '">Next: Lesson ' + nx.n + (nx.file ? "" : " (coming soon)") + " \u2192</a>";
-    } else h += '<p class="small mt">Every dog is different. If something feels off with your dog\u2019s health, call your vet.</p>';
-    return { title: kind === "lesson" ? "Lesson " + it.n : "SOS help", tab: "lessons", back: "#/lessons", html: h, after: function () { var v = $("#vid"); if (v) { var mark = function () { if (S.watched[id]) return; S.watched[id] = 1; save(); toast("Lesson watched \u2713"); updateBars(); };
-      v.addEventListener("ended", mark); v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime / v.duration > 0.9) mark(); }); } } };
+      h += '<div class="player"><video id="vid" src="' + it.file + '" controls playsinline preload="metadata"' +
+        (it.poster ? ' poster="' + it.poster + '"' : "") + ' aria-label="' + esc(it.t) + '"></video></div>' +
+        '<div class="clip-error mt" id="clipError" role="status" hidden>Check your connection or use the written guide below.<button type="button" id="retryClip" class="btn ghost">Try again</button></div>';
+    }
+    h += '<h1 class="mt">' + esc(it.t) + '</h1><p class="mt">' + esc(it.d) + "</p>";
+    if (it.n) {
+      var ds = Object.keys(DAY2LESSON).map(Number).filter(function (d) {
+        return DAY2LESSON[d] === it.n || (it.n === 2 && d === 1) || (it.n === 5 && d === 4);
+      });
+      h += '<div class="card"><h3>Practice with your dog</h3><div class="chips">' + ds.map(function (d) {
+        return '<a class="chip" href="#/day/' + d + '">Day ' + d + "</a>";
+      }).join("") + "</div></div>";
+      if (!it.file) {
+        var day = dayData(ds[0]);
+        h += '<div class="card"><h3>' + esc(day.exerciseTitle) + '</h3><div class="rich">' + day.exercise + '</div></div>';
+      }
+      var nx = LESSONS[it.n];
+      if (nx) h += '<a class="btn ghost mt" href="#/watch/' + nx.route + '">Next: Lesson ' + nx.n + ' →</a>';
+    } else if (it.page) {
+      h += '<a class="btn ghost mt" href="#/' + it.page + '">Open the written guide</a>';
+    } else {
+      var guides = { pee:"troubleshoot", night:"night", bite:"biting" };
+      var tips = { pee:"Take your dog to the usual potty spot. Reward them right after they finish. Clean up calmly.", bite:"Hold still, offer a toy and praise your dog for taking it. If teeth touch skin again, pause the game.", night:"Check for a potty break first. Keep the lights low, skip play and settle back down quietly." };
+      h += '<div class="card"><h3>What to do now</h3><p>' + tips[it.id] + '</p><a class="btn ghost mt" href="#/guide/' + guides[it.id] + '">Open the guide</a></div>';
+      h += '<p class="small mt">If your dog seems unwell or in pain, call your vet.</p>';
+    }
+    return { title:it.n ? "Lesson " + it.n : it.page ? "Bonus" : "SOS help", tab:"lessons", back:"#/" + (it.page || "lessons"), html:h, after:function () {
+      var v = $("#vid"); if (!v) return;
+      var box = $("#clipError");
+      function failed() { v.parentElement.hidden = true; box.hidden = false; }
+      v.addEventListener("error",failed);
+      if (v.error) failed();
+      $("#retryClip").onclick = function () { box.hidden = true; v.parentElement.hidden = false; v.load(); };
+      function mark() { if (!S.watched[id]) { S.watched[id] = 1; save(); toast("Watched ✓"); updateBars(); } }
+      v.addEventListener("ended",mark);
+      v.addEventListener("timeupdate",function () { if (v.duration && v.currentTime / v.duration > 0.9) mark(); });
+    }};
   };
 
+  function gearCategories() {
+    var groups = {};
+    PRODUCTS.cats.forEach(function (c) { groups[c.id] = c; });
+    var food = groups.food, gear = groups.gear;
+    function group(id, title, emoji, intro, items) {
+      return {id:id,title:title,emoji:emoji,intro:intro,items:items,tips:[]};
+    }
+    function bowl(it) { return /\bbowl/i.test(it.name); }
+    function chew(it) { return /KONG|chew toy/i.test(it.name); }
+    return [
+      Object.assign({},food,{title:"Food",items:food.items.filter(function (it) { return !bowl(it); })}),
+      groups.treats,
+      group("bowls","Bowls","🥣","Pick a size and shape that suit your dog.",food.items.filter(bowl).concat([
+        {name:"Collapsible travel bowl",age:"All ages",for:"Water breaks on walks and day trips.",why:"Look for a stable base and a bowl that opens easily and rinses clean."}
+      ])),
+      group("chews","Chew toys","🦷","Choose the right size, supervise play and replace worn toys.",gear.items.filter(chew)),
+      Object.assign({},gear,{items:[
+        {name:"Training treat pouch",age:"All ages",for:"Keeping rewards handy while you practice.",why:"A washable pouch you can open with one hand makes it easier to reward the right moment."}
+      ].concat(gear.items.filter(function (it) { return !chew(it); }))}),
+      groups.cleanup
+    ];
+  }
+  function amazonLink(it) {
+    var value = (C.AMAZON_LINKS || {})[it.name];
+    if (!value) return "";
+    try {
+      var url = new URL(value);
+      return url.protocol === "https:" && /^(www\.)?(amazon\.com|amzn\.to)$/.test(url.hostname) && !url.username && !url.password ? url.href : "";
+    } catch (e) { return ""; }
+  }
   VIEWS.products = function (cat) {
-    var a = ageObj(S.plan.age), isAdult = S.plan.age === "adult";
-    var h = "<h1>Product picks</h1><p style=\"margin-top:6px\">" + esc(PRODUCTS.opening) + " " + esc(PRODUCTS.blurb) + '</p><div class="card sun" style="box-shadow:none"><b>\ud83c\udfac Hannah\u2019s product tour</b><p class="small">A short video on what each product is for. Coming soon.</p></div>';
-    h += '<div class="cats">' + PRODUCTS.cats.map(function (c) { return '<a class="chip" href="#/products/' + c.id + '">' + c.emoji + " " + esc(c.title) + "</a>"; }).join("") + "</div>";
-    PRODUCTS.cats.forEach(function (c) {
-      h += '<section id="cat-' + c.id + '"><h2 class="mt2">' + c.emoji + " " + esc(c.title) + '</h2><p class="small">' + esc(c.intro) + "</p>";
+    var adult = S.plan.age === "adult", categories = gearCategories();
+    var sponsored = categories.some(function (c) { return c.items.some(amazonLink); });
+    var h = '<h1>Recommended Gear</h1><p class="mt">Everyday picks for puppies and young adult dogs. Start with what fits your routine.</p>' + bonusLink("gear");
+    h += '<p class="small mt">' + (sponsored ? "As an Amazon Associate I earn from qualifying purchases." : esc(PRODUCTS.note)) + '</p>';
+    h += '<nav class="gear-nav" aria-label="Gear categories">' + categories.map(function (c) {
+      return '<a class="chip" href="#/products/' + c.id + '"' + (cat === c.id ? ' aria-current="location"' : "") + '>' + c.emoji + ' ' + esc(c.title) + '</a>';
+    }).join("") + "</nav>";
+    categories.forEach(function (c) {
+      h += '<section class="gear-section" id="cat-' + c.id + '"><h2 class="mt2">' + c.emoji + " " + esc(c.title) + '</h2><p class="small">' + esc(c.intro) + "</p>";
       c.items.forEach(function (it) {
-        var fit = it.age === "All ages" || (isAdult ? it.age !== "Puppy" : it.age !== "Past the puppy stage");
-        h += '<div class="card prod"><div class="meta"><span class="pill ' + (it.age === "All ages" ? "" : "sun") + '">' + esc(it.age) + "</span>" + (fit ? ' <span class="pill gray">Fits your dog</span>' : "") + "</div><h3 style=\"margin-top:8px\">" + esc(it.name) + '</h3><div class="for"><b>What it\u2019s for</b>' + esc(it.for) + '</div><p class="why">' + esc(it.why) + '</p><a class="lnk" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">View on ' + esc(it.retailer) + " \u2197</a></div>";
+        var affiliate = amazonLink(it);
+        var url = affiliate || it.url;
+        var fit = it.age === "All ages" || (adult ? it.age !== "Puppy" : it.age !== "Past the puppy stage");
+        h += '<div class="card prod"><div class="meta"><span class="pill">' + esc(it.age === "All ages" ? "Puppies & young dogs" : it.age) + '</span>' +
+          (fit ? ' <span class="pill gray">Age match</span>' : "") + '</div><h3 style="margin-top:8px">' + esc(it.name) + '</h3><div class="for"><b>What it’s for</b>' + esc(it.for) + '</div><p class="why">' + esc(it.why) + '</p>';
+        if (url) h += '<a class="lnk" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer' + (affiliate ? " sponsored" : "") + '">View on ' + (affiliate ? "Amazon" : esc(it.retailer)) + " ↗</a>";
+        h += "</div>";
       });
-      h += '<details><summary>Tips for ' + esc(c.title.toLowerCase()) + '</summary><div class="rich"><ul>' + c.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (c.adult ? '<p class="small" style="margin-top:8px">' + esc(c.adult) + "</p>" : "") + (c.vet ? '<p class="small" style="margin-top:8px">' + esc(c.vet) + "</p>" : "") + "</div></details></section>";
+      if (c.tips.length) {
+      h += '<details><summary>Tips for ' + esc(c.title.toLowerCase()) + '</summary><div class="rich"><ul>' + c.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (c.adult ? '<p class="small" style="margin-top:8px">' + esc(c.adult) + "</p>" : "") + (c.vet ? '<p class="small" style="margin-top:8px">' + esc(c.vet) + "</p>" : "") + "</div></details>";
+      }
+      h += "</section>";
     });
-    h += '<p class="small mt2">' + esc(PRODUCTS.note) + " " + esc(PRODUCTS.disclaimer) + "</p>";
-    return { title: "Products", tab: "products", html: h, after: function () { if (cat) { var el = $("#cat-" + cat); if (el) setTimeout(function () { el.scrollIntoView(); window.scrollBy(0, -64); }, 30); } } };
+    h += '<p class="small mt2">' + esc(PRODUCTS.disclaimer) + '</p>';
+    return {title:"Recommended Gear",tab:"products",html:h,after:function () {
+      var target = cat && document.getElementById("cat-" + cat);
+      if (target) target.scrollIntoView();
+    }};
   };
+  VIEWS.gear = VIEWS.products;
 
   /* ---------- guides, family, certificate, more ---------- */
   function guideById(id) { for (var i = 0; i < CONTENT.guides.length; i++) if (CONTENT.guides[i].id === id) return CONTENT.guides[i]; return CONTENT.guides[2]; }
@@ -435,8 +536,8 @@
   };
   VIEWS.family = function () {
     var h = '<h1>\ud83d\udc6a Family bonus</h1><p style="margin-top:6px">Same words, same rules, from everyone in the house. That\u2019s what helps a dog learn.</p>' +
-      '<div class="card"><h3>Our House Rules for ' + esc(S.plan.name || "the dog") + '</h3><div class="rich"><ul><li>Pick your house words together (Yes!, Go potty, Come, Sit, Down, Leave it, Trade).</li><li>Five simple rules for everyone.</li><li>A short \u201cwe never\u2026\u201d list.</li></ul></div><a class="btn mt" href="bonus/house-rules.pdf" target="_blank" rel="noopener">Open the house rules (PDF)</a><p class="small mt">Print it, fill it in together and put it on the fridge. On iPhone, tap Share in the PDF viewer to print or save it.</p></div>' +
-      '<div class="card sun" style="box-shadow:none"><b>\ud83c\udfac Family video from Hannah</b><p class="small">A short video for the whole household. Coming soon.</p></div>';
+      '<div class="card"><h3>Our House Rules for ' + esc(S.plan.name || "the dog") + '</h3><div class="rich"><ul><li>Pick your house words together (Yes!, Go potty, Come, Sit, Down, Leave it, Trade, Okay!).</li><li>Five simple rules for everyone.</li><li>A short \u201cwe never\u2026\u201d list.</li></ul></div><a class="btn mt" href="bonus/house-rules.pdf" target="_blank" rel="noopener">Open the house rules (PDF)</a><p class="small mt">Print it, fill it in together and put it on the fridge. On iPhone, tap Share in the PDF viewer to print or save it.</p></div>' +
+      bonusLink("family");
     return { title: "Family bonus", tab: "more", back: "#/more", html: h };
   };
   function certImage(name, dateText) {
@@ -489,6 +590,7 @@
     function it(href, em, t, s) { return '<li><a href="' + href + '"><span class="em">' + em + "</span><span>" + t + (s ? "<small>" + s + "</small>" : "") + '</span><span class="go">\u203a</span></a></li>'; }
     var h = '<h1>More</h1><ul class="menu">' +
       it("#/days", "\ud83d\uddd3\ufe0f", "All 21 days", nDone() + " of 21 done") +
+      it("#/products", "🎒", "Recommended Gear", "Food, rewards, bowls and walking essentials") +
       it("#/family", "\ud83d\udc6a", "Family bonus", "House rules sheet") +
       it("#/guides", "\ud83d\udcd8", "Quick guides", "Biting, night and crate, 15 common problems") +
       it("#/certificate", "\ud83c\udf93", "Certificate", S.done[21] ? "Ready. Make yours" : "Unlocks when Day 21 is done") +
@@ -496,7 +598,8 @@
       "</ul>" +
       '<div class="card"><h3>My plan</h3><p>' + esc(p.name || "Your dog") + " \u00b7 " + esc(a.t) + " \u00b7 " + esc(pr.short) + '</p><a class="btn ghost mt" href="#/setup">Change my plan</a><p class="small mt">Plan code: <span class="code">' + esc(planCode()) + '</span></p></div>' +
       '<div class="card"><h3>Reset</h3><p class="small">Clears your check-offs and streak on this phone. Your plan stays.</p><button class="btn ghost mt" id="reset" type="button">Reset my progress</button></div>' +
-      '<p class="small center mt2">Lantern Pup \u00b7 The 21-Day Puppy Plan \u00b7 v' + esc(C.VERSION) + '<br>General educational information, not veterinary advice.</p>';
+      '<p class="small center mt2">Lantern Pup \u00b7 The 21-Day Puppy Plan \u00b7 v' + esc(C.VERSION) + '<br>General educational information, not veterinary advice.</p>' +
+      (C.SUPPORT_EMAIL ? '<p class="center"><a class="linkbtn" href="mailto:' + esc(C.SUPPORT_EMAIL) + '">Contact support</a></p>' : "");
     return { title: "More", tab: "more", html: h, after: function () {
       $("#reset").addEventListener("click", function () { if (confirm("Reset all your check-offs and your streak on this phone?")) { S.done = {}; S.checks = {}; S.repeats = {}; S.activity = []; S.best = 0; S.current = 1; save(); toast("Progress reset"); render(); } });
     } };
@@ -507,9 +610,13 @@
     var p = S.plan || {}, editing = !!S.plan, sel = { age: p.age || "", problem: p.problem || "" };
     var h = "<h1>" + (editing ? "Your plan" : "Let\u2019s set up your plan") + '</h1><p class="small">Takes 20 seconds. You can change it any time.</p>';
     if (S.imported && !editing) h += "";
-    h += '<label class="f" for="sName">Your dog\u2019s name</label><input type="text" id="sName" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="For example, Max" value="' + esc(p.name || "") + '">';
+    h += '<label class="f" for="sName">Your dog\u2019s name</label><input type="text" id="sName" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="For example, Max" value="' + esc(p.name || "") + '">';
     h += '<fieldset><legend>How old is your dog?</legend><div class="opts" id="sAge">' + AGES.map(function (a) { return '<button type="button" class="opt" data-v="' + a.v + '" aria-pressed="' + (a.v === sel.age) + '"><span class="em">' + a.em + "</span><span>" + a.t + "<small>" + a.s + "</small></span></button>"; }).join("") + "</div></fieldset>";
     h += '<fieldset><legend>What\u2019s making you the most tired right now?</legend><div class="opts" id="sProb">' + PROBS.map(function (x) { return '<button type="button" class="opt" data-v="' + x.v + '" aria-pressed="' + (x.v === sel.problem) + '"><span class="em">' + x.em + "</span><span>" + x.t + "</span></button>"; }).join("") + "</div></fieldset>";
+    h += '<label class="f" for="sTime">Daily practice time (optional)</label><select id="sTime"><option value="">No preference</option>' +
+      Array.from(new Set(["5","10","15","20","30","morning","midday","evening",timeValue(p.time)])).filter(Boolean).map(function (t) {
+        return '<option value="' + t + '"' + (p.time === t ? " selected" : "") + ">" + esc(timeLabel(t)) + "</option>";
+      }).join("") + "</select>";
     h += '<p class="small mt">Works for puppies and for dogs past the puppy stage (not senior). Same steps, at your dog\u2019s pace.</p><p class="small" id="err" style="color:#c0392b;margin-top:8px" role="alert"></p><button class="btn mt" id="sGo" type="button">' + (editing ? "Save my plan" : "Set up my plan \u2192") + "</button>";
     if (!editing) h += '<details><summary>I have a plan code</summary><div class="rich" style="padding-bottom:14px"><p class="small">Did the quiz or set up the app in your browser? Paste the code from the \u201cAdd to Home Screen\u201d page.</p><input type="text" id="sCode" placeholder="LP-23-Max" autocomplete="off" autocapitalize="characters"><button class="btn ghost mt" id="sCodeGo" type="button">Use this code</button></div></details>';
     return { title: editing ? "My plan" : "Set up", tab: editing ? "more" : null, back: editing ? "#/more" : null, noTabs: !editing, html: h, after: function () {
@@ -517,13 +624,16 @@
       pick("#sAge", "age"); pick("#sProb", "problem");
       $("#sGo").addEventListener("click", function () {
         if (!sel.age || !sel.problem) { $("#err").textContent = "Please pick your dog\u2019s age and the main challenge."; return; }
-        setPlan({ name: $("#sName").value, age: sel.age, problem: sel.problem, time: p.time }); toast(editing ? "Plan saved" : "Your plan is ready \ud83d\udc3e"); go("#/today");
+        setPlan({ name: $("#sName").value, age: sel.age, problem: sel.problem, time: $("#sTime").value }); toast(editing ? "Plan saved" : "Your plan is ready \ud83d\udc3e"); go("#/today");
       });
       var cg = $("#sCodeGo"); if (cg) cg.addEventListener("click", function () { var c = parseCode($("#sCode").value); if (!c) { $("#err").textContent = "That code doesn\u2019t look right. It looks like LP-23-Max."; return; } setPlan(c); toast("Plan loaded \ud83d\udc3e"); go("#/today"); });
     } };
   };
 
   /* ---------- install ---------- */
+  function safariNotice() {
+    return '<div class="card tint safari-note"><strong>If you don\'t see \'Add to Home Screen\', tap \'Open in Safari\' first</strong><p class="small">In Instagram, Facebook, TikTok, WhatsApp or another app, check the share menu or the three dots. You can also copy your plan link and paste it into Safari.</p></div>';
+  }
   function step(n, ico, txt, sm) { return '<li class="step"><span class="n">' + n + '</span><span class="ico">' + ico + "</span><p>" + txt + (sm ? "<small>" + sm + "</small>" : "") + "</p></li>"; }
   var installTab = null;
   VIEWS.install = function () {
@@ -534,6 +644,7 @@
       return { title: "Install", tab: S.plan ? "more" : null, noTabs: !S.plan, back: back, html: h };
     }
     h += '<h1 class="center">Put Lantern Pup on your Home Screen</h1><p class="center small" style="margin-top:6px">Optional, and takes about 10 seconds. It opens like a real app: one tap, full screen, and your plan works offline. No App Store needed. You can also keep using it right here in the browser.</p>';
+    if (os === "ios") h += safariNotice();
     if (inAppBanner) {
       var m = inAppName === "this app" ? "this app\u2019s browser" : inAppName ? inAppName + "\u2019s browser" : (isIOS ? "a browser that" : "a browser that");
       h += '<div class="card rose"><h2>\u26a0\ufe0f First, open this page in ' + (isIOS ? "Safari" : "Chrome") + '</h2><p>' + (inAppName ? "You\u2019re inside " + esc(m) + ", which" : "This browser") + " can\u2019t reliably add apps to your Home Screen.</p><ul class=\"steps\">" +
@@ -548,7 +659,7 @@
         step(2, IC.plus, "Scroll down and tap <b>Add to Home Screen</b>", "You may need to scroll the menu.") +
         step(3, IC.add, "Tap <b>Add</b> at the top right", "If you see \u201cOpen as Web App\u201d, leave it on.") +
         step(4, IC.home, "Open <b>Lantern Pup</b> from your Home Screen", "Look for the little puppy icon.") + "</ol>";
-      h += '<div class="card sun"><h3>\ud83e\udded No \u201cAdd to Home Screen\u201d in the menu?</h3><p class="small">If the Share menu shows <b>\u201cOpen in Safari\u201d</b> and not \u201cAdd to Home Screen\u201d, you\u2019re in a built-in browser (an app, an email, a chat or a Safari view). Tap <b>Open in Safari</b> first, then do the steps again. Or copy the link and paste it into Safari.</p><button class="btn ghost mt" id="copyLink2" type="button">Copy link for Safari</button></div>';
+      if (!inAppBanner) h += '<button class="btn ghost mt" id="copyLink2" type="button">Copy link for Safari</button>';
       if (iosOtherBrowser) h += '<p class="small center mt">You\u2019re using another browser on iPhone. <b>Safari</b> works most reliably for this.</p>';
     } else {
       if (deferredPrompt) h += '<button class="btn mt" id="installNow" type="button">\ud83d\udcf2 Install the app</button><p class="small center mt">or follow the steps below</p>';
@@ -573,6 +684,8 @@
     var h = '<div class="guide" id="installGuide"><div class="center">' + PAW + "</div>";
     h += '<h1 class="center">Add Lantern Pup to your Home Screen</h1>';
     h += '<p class="center guide-lead">Your daily plans and Hannah\u2019s lessons, one tap away.</p>';
+    if (S.plan) h += '<p class="center mt"><b>' + esc(S.plan.name || "Your dog") + ' · ' + esc(ageObj(S.plan.age).t) + ' · ' + esc(probObj(S.plan.problem).short) + '</b>' + (timeValue(S.plan.time) ? '<br>' + esc(timeLabel(S.plan.time)) : "") + "</p>";
+    if (isIOS || (!isAndroid && installTab !== "android")) h += safariNotice();
     if (inAppBanner) {
       var m = inAppName === "this app" ? "this app\u2019s browser" : inAppName ? inAppName + "\u2019s browser" : "this browser";
       h += '<div class="card rose"><h2>First, open this in ' + (isIOS ? "Safari" : "Chrome") + "</h2><p>" +

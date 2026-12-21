@@ -114,6 +114,9 @@
       '<div class="slide"><h2 class="qtitle">What\'s your puppy\'s name?</h2>' +
       '<div class="namebox"><label class="sr" for="puppyName">Puppy’s name</label>' +
       '<input id="puppyName" type="text" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="' + esc(nm) + '">' +
+      '<label for="dailyTime" style="display:block;margin:16px 0 6px;font-weight:700">Daily practice time (optional)</label>' +
+      '<select id="dailyTime" style="width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)"><option value="">I’m not sure yet</option>' +
+      ["5","10","15","20","30"].map(function (t) { return '<option value="' + t + '"' + (answers.time === t ? " selected" : "") + '>' + t + ' minutes a day</option>'; }).join("") + '</select>' +
       '<button class="btn" id="nameGo" type="button">Continue</button>' +
       '<p class="center"><button class="linklike skip" id="nameSkip" type="button">Skip</button></p></div>' +
       '<div class="micro-slot" id="microSlot"></div></div>';
@@ -189,6 +192,8 @@
     if (busy) return;
     var nm = PP.setName(skip ? "" : ($("puppyName") ? $("puppyName").value : ""));
     if (nm) answers.name = nm; else delete answers.name;
+    var dailyTime = PP.setTime(skip ? "" : $("dailyTime").value);
+    if (dailyTime) answers.time = dailyTime; else delete answers.time;
     logStep("name", nm ? "given" : "skipped");
     try { $("puppyName").blur(); } catch (e) {}
     document.querySelectorAll("#nameGo, #nameSkip").forEach(function (b) { b.disabled = true; });

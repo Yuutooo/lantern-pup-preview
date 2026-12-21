@@ -146,17 +146,23 @@ window.PP = {
     midday: { label: "Midday break", emoji: "\uD83E\uDD6A", tip: "Do today\u2019s page on your lunch break." },
     evening: { label: "Evening wind-down", emoji: "\uD83C\uDF19", tip: "Do today\u2019s page after dinner, then close it." }
   },
+  cleanTime: function (v) {
+    v = String(v || "").trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(this.TIMES, v)) return v;
+    var m = /^([1-9]\d{0,2})(?:\s*(?:m|min|mins|minutes?))?$/.exec(v);
+    return m ? m[1] : "";
+  },
   getTime: function () {
-    var T = this.TIMES, p = new URLSearchParams(location.search);
-    if (p.has("time")) return T[p.get("time")] ? p.get("time") : "";
-    try { var s = sessionStorage.getItem(this.TIME_KEY); if (s && T[s]) return s; } catch (e) {}
-    try { var a = JSON.parse(localStorage.getItem(this.KEY)); if (a && a.time && T[a.time]) return a.time; } catch (e) {}
+    var p = new URLSearchParams(location.search);
+    if (p.has("time")) return this.cleanTime(p.get("time"));
+    try { var s = this.cleanTime(sessionStorage.getItem(this.TIME_KEY)); if (s) return s; } catch (e) {}
+    try { var a = JSON.parse(localStorage.getItem(this.KEY)); return this.cleanTime(a && a.time); } catch (e) {}
     return "";
   },
   setTime: function (t) {
-    if (!this.TIMES[t]) return "";
-    try { sessionStorage.setItem(this.TIME_KEY, t); } catch (e) {}
-    return t;
+    var value = this.cleanTime(t);
+    try { if (value) sessionStorage.setItem(this.TIME_KEY, value); else sessionStorage.removeItem(this.TIME_KEY); } catch (e) {}
+    return value;
   },
   /* Clean a typed puppy name: letters/digits/space/apostrophe/hyphen/period only, max 30 chars. */
   cleanName: function (v) {

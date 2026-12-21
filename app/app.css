@@ -115,7 +115,6 @@ fieldset{border:0;margin-top:18px}legend{font-weight:800;margin-bottom:8px}
 .sosbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .sosbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #ffd3d8;border-radius:14px;padding:10px 4px;font-weight:800;font-size:.78rem;line-height:1.15}
 .sosbar a span{font-size:1.4rem}
-.sosbar a.soon{opacity:.62;border-style:dashed}
 .sosbar a em{font-style:normal;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 
 /* day grid */
@@ -138,7 +137,6 @@ fieldset{border:0;margin-top:18px}legend{font-weight:800;margin-bottom:8px}
 .lesson .th.ph{display:grid;place-items:center;font-family:Outfit;font-weight:800;font-size:1.6rem;color:#b9a88e;aspect-ratio:auto;min-height:92px}
 .lesson .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .lesson .tx b{font-family:Outfit;line-height:1.2}
-.lesson.soon{opacity:.72;background:#fffdf9;border-style:dashed;box-shadow:none}
 .lesson .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .player{background:#000;border-radius:18px;overflow:hidden;margin:0 auto;max-width:360px;box-shadow:var(--shadow)}
 .player video{width:100%;max-height:72vh;max-height:72dvh;background:#000;aspect-ratio:9/16;object-fit:contain}
@@ -313,3 +311,20 @@ details .stats{margin-top:6px}
 .yourplan .yp-prof{margin:0 0 8px}
 .yp-list{margin:8px 0 10px;padding-left:18px}
 .yp-list li{margin:6px 0}
+#sTime{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);font:inherit}
+.safari-note strong{display:block;margin-bottom:6px}
+#view,.lesson .tx,.hello>div:last-child{min-width:0;overflow-wrap:anywhere}
+.lesson .th.ph{background:var(--teal-l);color:var(--teal-d)}
+.lesson .th img{position:absolute;inset:0}
+.gear-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gear-nav a{font-size:.85rem}
+.gear-nav .chip[aria-current]{background:var(--teal-l);color:var(--teal-d)}
+.gear-section{scroll-margin-top:74px}
+.gear-section h2{display:flex;gap:9px;align-items:center}
+.gear-section .prod h3{font-size:1.08rem}
+.gear-section .prod .lnk{color:var(--teal-d);padding:8px 0}
+.lesson .th{align-self:center}
+.player video{display:block}
+.sosbar a{justify-content:center}
+#view .clip-error{background:#fff;padding:14px;border-radius:12px}
+#view .clip-error button{margin-top:10px}

@@ -23,7 +23,7 @@
 .ty-copy{margin-top:12px}
 @media (min-width:760px){.ty-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
 </style>
-<script src="config.js"></script>
+<script src="config.js?v=plan-time"></script>
 <script src="tracking.js"></script></head>
 <body>
 <header class="top"><div class="wrap"><div class="logo"><span class="dot">🐾</span> <span data-brand>Lantern Pup</span></div><a class="small" id="mailTop" href="#">Need help?</a></div></header>
@@ -41,11 +41,13 @@
   <div class="card ty-pick" id="tyPick" hidden>
     <h3>Tell us about your dog (20 seconds)</h3>
     <p class="small">We couldn't find your quiz answers on this device. Pick these and the button above builds your plan.</p>
-    <label for="pName">Your dog's name (optional)</label><input id="pName" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="For example, Max">
+    <label for="pName">Your dog's name (optional)</label><input id="pName" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="For example, Max">
     <label for="pAge">How old is your dog?</label>
     <select id="pAge"><option value="">Choose…</option><option value="8-12w">8–12 weeks</option><option value="12-16w">12–16 weeks</option><option value="16w-6m">16 weeks – 6 months</option><option value="adult">Past the puppy stage (young adult dog, not senior)</option></select>
     <label for="pStruggle">What's making you the most tired?</label>
     <select id="pStruggle"><option value="">Choose…</option><option value="potty">Pee and poop in the house</option><option value="biting">Biting &amp; nipping</option><option value="night">Crying at night or in the crate</option><option value="barking">Barking, zoomies &amp; chaos</option></select>
+    <label for="pTime">Daily practice time (optional)</label>
+    <select id="pTime"><option value="">No preference</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select>
   </div>
 </div></section>
 
@@ -130,9 +132,9 @@ try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
   if (!A) {
     var upd = function () {
       var age = $("pAge").value, st = $("pStruggle").value;
-      A = (AGES[age] && STR[st]) ? { name: PP.cleanName($("pName").value), age: age, struggle: st, time: "" } : null; refresh();
+      A = (AGES[age] && STR[st]) ? { name: PP.cleanName($("pName").value), age: age, struggle: st, time: PP.cleanTime($("pTime").value) } : null; refresh();
     };
-    ["pName", "pAge", "pStruggle"].forEach(function (id) { $(id).addEventListener("input", upd); $(id).addEventListener("change", upd); });
+    ["pName", "pAge", "pStruggle", "pTime"].forEach(function (id) { $(id).addEventListener("input", upd); $(id).addEventListener("change", upd); });
   }
   refresh();
   $("copyLink").addEventListener("click", function () {
