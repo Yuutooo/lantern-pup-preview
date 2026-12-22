@@ -60,11 +60,14 @@
   function seq() {
     var s = ["age", "pains"], p = pains();
     if (p.length >= 2) s.push("struggle");
+    if (answers.stage === "waiting") return s.concat(["alone", "name"]);   // no puppy at home yet: skip the "right now" questions
     var k = answers.struggle && window.PAIN_Q[answers.struggle];
     s.push(k || "q4");
-    return s.concat(["guilt", "doubt", "alone", "evening", "name"]);
+    return s.concat(["doubt", "alone", "name"]);
   }
-  function total() { return answers.pains ? seq().length : 9; }    // 8 on the short path, 9 with the priority question
+  function total() { return answers.pains ? seq().length : (answers.stage === "waiting" ? 5 : 7); }
+  /* The question as shown: someone still waiting for the puppy gets the "waiting" texts */
+  function view(k) { var q = Q[k]; return answers.stage === "waiting" && q.waiting ? Object.assign({}, q, q.waiting) : q; }
   function prune() {
     var p = pains();
     if (p.length === 1) answers.struggle = p[0];
@@ -89,7 +92,7 @@
     $("backBtn").hidden = false;
     setBar(i);
     if (k === "name") return renderName();
-    var q = Q[k], opts = q.opts, h = '<div class="slide"><h2 class="qtitle">' + esc(q.title) + '</h2>';
+    var q = view(k), opts = Q[k].opts, texts = answers.stage === "waiting" ? Q.pains.waiting.texts : {}, h = '<div class="slide"><h2 class="qtitle">' + esc(q.title) + '</h2>';
     if (q.hint) h += '<p class="qhint">' + esc(q.hint) + '</p>';
     if (k === "struggle") { var p = pains(); opts = Q.pains.opts.filter(function (o) { return p.indexOf(o.v) >= 0; }); }
     if (k === "pains" && ANG && ANG.struggle) {   // the ad's pain goes first
@@ -100,7 +103,7 @@
     opts.forEach(function (o) {
       var on = sel.indexOf(o.v) >= 0;
       h += '<button type="button" class="opt' + (on ? ' sel' : '') + '" data-v="' + o.v + '"' + (q.multi ? ' aria-pressed="' + on + '"' : '') + '>' +
-           '<span class="em" aria-hidden="true">' + o.em + '</span><span>' + esc(o.t) + '</span>' + (q.multi ? '<span class="tick" aria-hidden="true"></span>' : '') + '</button>';
+           '<span class="em" aria-hidden="true">' + o.em + '</span><span>' + esc((k === "pains" || k === "struggle") && texts[o.v] || o.t) + '</span>' + (q.multi ? '<span class="tick" aria-hidden="true"></span>' : '') + '</button>';
     });
     h += '</div>';
     if (q.multi) h += '<button type="button" class="btn multi-go" id="multiGo"' + (sel.length ? '' : ' disabled') + '>' + esc(q.button) + '</button>';
@@ -111,7 +114,7 @@
   function renderName() {
     var nm = answers.name || PP.getName() || "";
     $("qbody").innerHTML =
-      '<div class="slide"><h2 class="qtitle">What\'s your puppy\'s name?</h2>' +
+      '<div class="slide"><h2 class="qtitle">What\'s your ' + (answers.age === "adult" ? "dog" : "puppy") + '\'s name?</h2>' +
       '<div class="namebox"><label class="sr" for="puppyName">Puppy’s name</label>' +
       '<input id="puppyName" type="text" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="' + esc(nm) + '">' +
       '<label for="dailyTime" style="display:block;margin:16px 0 6px;font-weight:700">Daily practice time (optional)</label>' +
@@ -159,7 +162,7 @@
 
   function pick(v) {
     if (busy) return;
-    var k = seq()[step], q = Q[k];
+    var k = seq()[step], q = view(k);
     if (k === "age" && v === "senior") { logStep(k, v); renderExit(); return; }
     if (k === "age") { if (v === "waiting") { answers.age = "8-12w"; answers.stage = "waiting"; } else { answers.age = v; delete answers.stage; } }
     else answers[k] = v;
@@ -186,7 +189,8 @@
     logStep("pains", p.join("+"));
     document.querySelectorAll("#qbody .opt, #multiGo").forEach(function (b) { b.disabled = true; });
     setBar(step + 1);
-    reply(p.length === 1 ? Q.pains.replyOne : Q.pains.replyMany, "pains", next);
+    var q = view("pains");
+    reply(p.length === 1 ? q.replyOne : q.replyMany, "pains", next);
   }
   function submitName(skip) {
     if (busy) return;
@@ -248,14 +252,12 @@
     var nm = PP.cleanName(a.name || ""), P = poss(nm);
     var topic = m.topic;
     $("matchLabel").textContent = m.label;
-    $("resTitle").textContent = topic.title;
+    $("resTitle").textContent = m.title;
     $("matchText").textContent = m.intro;
     $("emailTitle").textContent = "Hear from us about " + P + " first steps";
-    $("paperTitle").textContent = topic.label;
-    var path = "assets/previews/kit-" + topic.sample;
-    $("paperThumb").src = path + "-thumb.webp";
-    $("paperSample").src = path + ".webp";
-    $("paperSample").alt = topic.label;
+    $("pageSample").src = "assets/previews/kit-" + topic.sample + ".webp";
+    $("pageSample").alt = topic.label;
+    $("pageLabel").textContent = topic.label;
     $("stepTitle").textContent = m.tip[0];
     $("exercise").textContent = m.tip[1];
     $("routine").textContent = m.routine;
@@ -336,6 +338,16 @@
       track("ClickBuy", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: ANGLE || "none", position: b[1] });
     });
   });
+
+  /* Real page from the kit: tap to read it larger */
+  var zoom = $("pageZoom");
+  $("pageOpen").addEventListener("click", function () {
+    $("pageZoomImg").src = $("pageSample").src; $("pageZoomImg").alt = $("pageSample").alt;
+    ga("PageSampleOpen", { content_name: $("pageLabel").textContent });
+    if (zoom.showModal) { zoom.showModal(); zoom.scrollTop = 0; } else window.open($("pageSample").src);
+  });
+  zoom.addEventListener("click", function (e) { if (e.target === zoom || e.target.closest("button")) zoom.close(); });
+  $("resultAudio").addEventListener("play", function () { track("PlaySampleAudio", { position: "result" }); }, { once: true });
 
   /* The direct path opens at the same offer, using only the ad topic. */
   function skipToPlan(fromLink) {

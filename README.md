@@ -47,3 +47,12 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 - The optional Brevo form (`#rsEmail`) moved from below the FAQ to right after the price card, with the puppy's name in the title. It never blocks the result or the checkout.
 - The copy only says "stay in touch" until an automated email is running in Brevo. Don't promise a specific email here before that automation is on.
 - Previous version: branch `backup/antes-email-resultado-2026-12-22`.
+
+## v8 (22/12/2026): result page and shorter quiz (Gustavo: "tudo que der para melhorar, melhore")
+- Backup of the site before this change: branch `backup/antes-melhorias-conversao-2026-12-22` (33b21df).
+- Result: price, buy button and guarantee come first and fit on the first phone screen. Then the e-mail box, Hannah's video, and open samples (`.samples`): a real kit page matched to the main pain (`topic.sample` in personalize.js, tap to zoom), audio 01 and three app screens. Title and text are built in `LanternOffer.match` from the ticked answers only; "You told us" never shows for someone who skipped the quiz.
+- "Still waiting for the big day" has its own texts (`waiting` in quiz-data.js), skips the "right now" questions, and gets "Be ready before [Name] comes home."
+- Quiz: 7 screens at most (was 9). Guilt was merged into doubt; "evening" is switched off. Both are still in quiz-data.js.
+- Video: `assets/video/hannah-intro-v2.mp4` (5.6 MB, was 11.8). The old app screens ("Coming soon", "Ask Hannah") and the Rescue Cards, which are a paid add-on, were replaced by the current app and by pages that are in the $29 kit. Same voice and captions. The old file is kept but unused.
+- App screenshots `app-today`, `app-lessons`, `app-player` re-shot from the current app.
+- New GA4 event: `PageSampleOpen`. `PlaySampleAudio` now also fires on the result (position "result").
