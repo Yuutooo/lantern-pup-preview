@@ -34,8 +34,8 @@ window.FUNNEL = {
   // OPTIONAL Google Analytics 4 measurement ID ("G-..."). Leave "" to load nothing.
   GA4_MEASUREMENT_ID: "G-R8GEV4WDLY",
 
-  // Meta Pixel for the Lantern Pup funnel.
-  META_PIXEL_ID: "2248801016065579",
+  // Meta Pixel ID (numbers only). Leave "" until Gustavo creates the Pixel: nothing loads while empty.
+  META_PIXEL_ID: "",   // off at Gustavo's ask (15/12). To turn it back on: "2248801016065579"
 
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
@@ -95,7 +95,7 @@ window.FUNNEL = {
      custom:   QuizStart, QuizStep, ClickBuy, PriceSeen, SalesScroll50, UpsellView, ...
    InitiateCheckout and Purchase come ONLY from Hotmart's own Pixel + Conversions API
    (checkout and sale), so this site never sends them.
-   No email matching from this site.
+   Advanced matching uses only the e-mail the visitor typed in the quiz (Meta hashes it).
    ---------------------------------------------------------- */
 (function () {
   var id = (window.FUNNEL && typeof window.FUNNEL.META_PIXEL_ID === "string") ? window.FUNNEL.META_PIXEL_ID.trim() : "";
@@ -105,7 +105,9 @@ window.FUNNEL = {
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  window.fbq("init", id);
+  var em = "";
+  try { var l = JSON.parse(localStorage.getItem("pp_leads") || "[]"); if (l.length && l[l.length - 1].email) em = String(l[l.length - 1].email).trim().toLowerCase(); } catch (e) {}
+  window.fbq("init", id, em ? { em: em } : {});
   window.fbq("track", "PageView");
   window.__metaPixelId = id;
 })();
@@ -125,8 +127,12 @@ window.track = function (eventName, params) {
 window.trackGA = function (eventName, params) {
   if (typeof window.gtag === "function") { window.gtag("event", eventName, params || {}); }
 };
-/* Keep the quiz hook without sending email to Meta. */
-window.setTrackingEmail = function () {};
+/* Advanced matching after the visitor types their e-mail (quiz result screen). */
+window.setTrackingEmail = function (email) {
+  email = String(email || "").trim().toLowerCase();
+  if (!email || typeof window.fbq !== "function" || !window.__metaPixelId) return;
+  window.fbq("init", window.__metaPixelId, { em: email });
+};
 
 /* Shared helpers for quiz answers + optional puppy name (URL params, localStorage, sessionStorage) */
 window.PP = {
