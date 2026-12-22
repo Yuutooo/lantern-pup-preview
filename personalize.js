@@ -6,7 +6,7 @@ window.LanternOffer = (function () {
     potty: {
       title:"A steadier potty routine", focus:"potty breaks", extra:"a printable potty log",
       product:"Use the potty log to spot patterns and plan the next trip outside.",
-      field:"accident", sample:"sample-tracker-pip", label:"See a sample tracker",
+      field:"accident", sample:"fixes-potty", label:"What to do when there’s an accident", noun:"potty routine", told:"the accidents",
       tips:{
         inside:["Back inside, then a puddle?", "If the trip outside was quiet, stay close together indoors and try the same spot again in 10–15 minutes. Reward your dog right there after they go."],
         unwatched:["Find the gap in your routine", "Write down what you were doing just before the last accident. Plan a potty break before that activity next time."],
@@ -17,7 +17,7 @@ window.LanternOffer = (function () {
     biting: {
       title:"A plan for playful biting", focus:"nipping during play", extra:"the Biting & Nipping Guide",
       product:"The Biting & Nipping Guide shows you what to do the moment teeth touch skin.",
-      field:"bite", sample:"day1-plan", label:"See a sample daily plan",
+      field:"bite", sample:"biting-guide", label:"The Biting & Nipping Guide", noun:"biting", told:"the biting",
       tips:{
         evening:["Get ahead of the evening rush", "Before the usual burst of biting, switch from lively play to a quiet rest break. Have a toy ready for the next game."],
         play:["Give those teeth a new target", "When teeth touch skin, hold your hands still. Offer a toy at floor level and praise your dog for grabbing it."],
@@ -28,7 +28,7 @@ window.LanternOffer = (function () {
     night: {
       title:"A calmer bedtime routine", focus:"settling at bedtime", extra:"the Night & Crate Routine",
       product:"The Night & Crate Routine walks you through bedtime and those middle-of-the-night wake-ups.",
-      field:"crate", sample:"fridge-cheat-sheet", label:"See the fridge cheat sheet",
+      field:"crate", sample:"night-routine", label:"The Night & Crate Routine", noun:"nights", told:"the crying at night",
       tips:{
         bedroom:["Keep nighttime trips quiet", "Leave the crate nearby. If your dog wakes up needing a potty trip, keep the lights low and return quietly afterward."],
         other:["Try settling closer together", "Try placing the crate near your bed. Once your dog settles comfortably, move it toward the usual spot in small stages."],
@@ -37,9 +37,9 @@ window.LanternOffer = (function () {
       }
     },
     barking: {
-      title:"A plan for the noisy moments", focus:"barking and zoomies", extra:"a guide to everyday troubleshooting",
+      title:"A plan for the noisy moments", focus:"barking and zoomies", extra:"the Troubleshooting guide",
       product:"Use the troubleshooting guide to connect what happens before the barking with what you can try next.",
-      field:"trigger", sample:"fridge-cheat-sheet", label:"See the fridge cheat sheet",
+      field:"trigger", sample:"fixes-barking", label:"What to do about barking, and more", noun:"noisy moments", told:"the barking",
       tips:{
         alone:["Start with a tiny separation", "Practice stepping out of sight briefly and returning while your dog is still relaxed. If being alone causes distress, ask a qualified trainer for help."],
         energy:["Try a quiet search game", "Before the usual noisy stretch, hide a few pieces of kibble on a towel. Supervise while your dog sniffs them out."],
@@ -48,7 +48,7 @@ window.LanternOffer = (function () {
       }
     }
   };
-  var base = { title:"One clear step a day", focus:"daily routines", product:"Follow a daily step on your phone, print the guides or listen to a short lesson.", sample:"day1-plan", label:"See a sample daily plan" };
+  var base = { title:"One clear step a day", focus:"daily routines", product:"Follow a daily step on your phone, print the guides or listen to a short lesson.", sample:"day1-plan", label:"Day 1 of the plan" };
   var household = {
     always:"Choose who will handle this today so everyone uses the same cues.",
     part:"When you hand off care, leave a quick note about what worked.",
@@ -60,6 +60,12 @@ window.LanternOffer = (function () {
     "16w-6m":"Practice in a familiar place before adding distractions.",
     adult:"Build on a routine your dog already knows."
   };
+  function list(a) { return a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1]; }
+  // "your dog" in the tips: first the name, then "your puppy" (or "your dog" for a young adult)
+  function call(text, name, pup) {
+    var first = true;
+    return text.replace(/your dog/g, function () { var w = first && name ? name : pup; first = false; return w; });
+  }
   function own(o,k) { return Object.prototype.hasOwnProperty.call(o,k) ? o[k] : null; }
   function match(a, origin) {
     var ad = own(topics, origin) ? origin : "";
@@ -69,16 +75,33 @@ window.LanternOffer = (function () {
     var t = topics[primary] || base, waiting = a.stage === "waiting";
     var tip = t.tips && own(t.tips, a[t.field]);
     var context = waiting ? "Before your puppy arrives" : (own(RESULT.stage,a.age) || "Your starting point");
-    var label = a.name ? PP.cleanName(a.name) : "";
-    var extra = secondary ? " The kit also includes " + topics[secondary].extra + "." : "";
+    var label = a.name ? PP.cleanName(a.name) : "", short = label && label.length < 15 ? label : "";
+    var pup = a.age === "adult" ? "your dog" : "your puppy", who = short || pup;
+    // Only what the person ticked goes after "You told us". An ad topic alone never does.
+    var told = topics[a.struggle] ? [a.struggle].concat(chosen) : [];
+    var title = waiting ? "Be ready before " + (short || "your puppy") + " comes home."
+      : t.noun ? "Let’s start with " + who + "’s " + t.noun + "." : t.title;
+    var stage = (own(RESULT.stage,a.age) || "").replace("–","\u2060–\u2060").replace(/ (?=\w+$)/,"\u00a0");
+    var notes = a.age === "adult" ? ", at a pace for dogs past the puppy stage." : stage ? ", with notes for " + stage + " on every daily page." : ".";
+    var intro;
+    if (waiting) {
+      intro = "Your plan starts with the first 24 hours: what to set up, the first arrival and the first night." +
+        (told.length ? " For later, there’s " + list(told.slice(0,2).map(function (k) { return topics[k].extra; })) + "." : "");
+    } else if (told.length) {
+      intro = (told.length === 1 ? "You told us about " + topics[told[0]].told + "."
+        : "You picked " + topics[told[0]].told + " to fix first, and told us about " + list(told.slice(1).map(function (k) { return topics[k].told; })) + " too.") +
+        " Your plan has " + list(told.slice(0,2).map(function (k) { return topics[k].extra; })) + notes;
+    } else {
+      intro = t.product + (secondary ? " The kit also includes " + topics[secondary].extra + "." : "");
+    }
     var routine = [waiting ? "" : own(pace,a.age), own(household,a.alone)].filter(Boolean).join(" ");
     if (waiting) tip = ["Get ready for day one", "Pick a quiet sleeping spot and a potty spot before your puppy arrives. Agree on who will handle the first trip outside."];
     return {
       primary:primary, secondary:secondary, chosen:chosen, waiting:waiting, topic:t,
       label:(label ? label + " · " : "") + context,
-      intro:t.product + extra,
-      tip:tip || ["Choose one small change", "Start with one part of your daily routine. Write down what happens today, then use that note to plan tomorrow."],
-      routine:routine, defaultMode:primary === "potty" ? "paper" : "routine"
+      title:title, intro:intro,
+      tip:tip ? [tip[0], call(tip[1], short, pup)] : ["Choose one small change", "Start with one part of your daily routine. Write down what happens today, then use that note to plan tomorrow."],
+      routine:call(routine, "", pup), defaultMode:primary === "potty" ? "paper" : "routine"
     };
   }
 

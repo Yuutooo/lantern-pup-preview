@@ -3,7 +3,9 @@
 /* ---------- The puppy check (briefing "quiz que vende conversando", 2026-12-14) ----------
    One question per screen. After each answer a short reply from Hannah, your guide.
    Order: age, pains (tap all that fit), [priority, only with 2+ pains], one question for the main pain,
-   guilt, doubt, weekday, evenings, name. 8 screens on the short path, 9 on the long one.
+   doubt, weekday, name. 6 screens on the short path, 7 on the long one (22/12: guilt merged into doubt, evenings off).
+   "Still waiting for the big day": age, pains, [priority], weekday, name, with the texts in each "waiting" block.
+   "guilt" and "evening" stay here but are switched off: put them back in seq() in app.js to use them.
    Answer keys kept from the old quiz so the sales page, the thank-you link, the app and the sck still work:
    age (8-12w | 12-16w | 16w-6m), struggle (main pain), alone (always | part | away), crate, bite. */
 window.QUIZ = {
@@ -20,10 +22,14 @@ window.QUIZ = {
     opts:[ {v:"biting",em:"🦷",t:"Tiny teeth on ankles, hands and sleeves"}, {v:"potty",em:"💦",t:"Another accident on the rug I just cleaned"},
            {v:"night",em:"🌙",t:"Crying in the crate, and I'm not sleeping"}, {v:"barking",em:"🌪️",t:"Barking, zoomies, chaos after 5 p.m."} ],
     replyOne:"That one wears you down, I know.",
-    replyMany:"That's a lot at once. No wonder you're tired. We'll sort it one step at a time." },
+    replyMany:"That's a lot at once. No wonder you're tired. We'll sort it one step at a time.",
+    waiting:{ title:"What would you like to be ready for?", button:"Continue",
+      texts:{ biting:"Tiny teeth on hands and ankles", potty:"Accidents on the rug", night:"Crying in the crate at night", barking:"Barking and evening zoomies" },
+      replyOne:"Good one to prepare for.", replyMany:"Good list. You'll have a step ready for each one." } },
   struggle: { key:"struggle", title:"If you could fix just one thing first, which would it be?",
     /* options = the pains ticked in the question before, same texts */
-    replyAll:"Good. We start there, and the rest gets easier once that one settles." },
+    replyAll:"Good. We start there, and the rest gets easier once that one settles.",
+    waiting:{ title:"Which one matters most to you?", replyAll:"Good. We'll keep that one in front." } },
   bite: { key:"bite", title:"When are the teeth the worst?",
     opts:[ {v:"evening",em:"🌆",t:"Evenings, after 5 p.m."}, {v:"play",em:"🧸",t:"When I'm playing with them"},
            {v:"guests",em:"👋",t:"When guests or kids are around"}, {v:"allday",em:"☀️",t:"All day long"} ],
@@ -45,14 +51,14 @@ window.QUIZ = {
     reply:{ yes:"That guilt only shows how much you care. It doesn't mean you're doing it wrong. Usually, the right steps are just missing.",
             some:"That guilt only shows how much you care. It doesn't mean you're doing it wrong. Usually, the right steps are just missing.",
             no:"Good. A clear plan is exactly what we'll line up." } },
-  doubt: { key:"doubt", title:"Some nights, have you wondered: did I make a mistake?",
-    opts:[ {v:"yes",em:"🌙",t:"Yes, more than once"}, {v:"maybe",em:"🤔",t:"Maybe once or twice"}, {v:"tired",em:"😴",t:"No, but I'm exhausted"},
+  doubt: { key:"doubt", title:"Some nights, do you wonder if you're getting this wrong?",
+    opts:[ {v:"yes",em:"🌙",t:"Yes, more than once"}, {v:"maybe",em:"🌧️",t:"Sometimes, on the hard days"}, {v:"tired",em:"😴",t:"No, but I'm exhausted"},
            {v:"fine",em:"🌱",t:"No, we're doing well. I just want a plan."} ],
-    reply:{ yes:"You didn't make a mistake. Wondering that at 2 a.m. is a very human thing. You just need clear steps and a calmer evening.",
-            maybe:"You didn't make a mistake. Wondering that at 2 a.m. is a very human thing. You just need clear steps and a calmer evening.",
+    reply:{ yes:"That worry only shows how much you care. You're not doing it wrong. You just need clear steps.",
+            maybe:"That worry only shows how much you care. You're not doing it wrong. You just need clear steps.",
             fine:"Great. Let’s build on what’s already working.",
             tired:"Exhausted is fair. Let's lighten the load." } },
-  alone: { key:"alone", title:"What does a normal weekday look like?",
+  alone: { key:"alone", title:"What does a normal weekday look like?", waiting:{ title:"What will a normal weekday look like?" },
     opts:[ {v:"always",em:"👨‍👩‍👧",t:"Someone's home most of the day"}, {v:"part",em:"⏰",t:"We're home part of the day"}, {v:"away",em:"💼",t:"Puppy is alone for long stretches"} ],
     reply:{ always:"Great, you can follow the rhythm closely.", part:"Okay, we'll plan around the gaps.",
             away:"Thanks for telling me. I'll keep your puppy's day around those stretches in mind." } },

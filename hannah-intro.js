@@ -7,7 +7,7 @@
     if (started || document.hidden) return;
     video.muted = true;
     video.loop = true;
-    if (!video.src) video.src = "assets/video/hannah-intro.mp4";
+    if (!video.src) video.src = "assets/video/hannah-intro-v2.mp4";
     video.play().catch(function () { /* The sound button also starts playback. */ });
   }
   var observer = new IntersectionObserver(function (entries) {
@@ -23,7 +23,7 @@
   sound.addEventListener("click", function () {
     started = true;
     observer.disconnect();
-    if (!video.src) video.src = "assets/video/hannah-intro.mp4";
+    if (!video.src) video.src = "assets/video/hannah-intro-v2.mp4";
     video.loop = false;
     video.muted = false;
     video.currentTime = 0;
