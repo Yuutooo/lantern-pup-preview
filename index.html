@@ -6,10 +6,10 @@
 <title>The 60-Second Puppy Check: Where Should Your Puppy Start?</title>
 <meta name="description" content="Tiny teeth, 2 a.m. crying, and a puppy you love? Take the 60-second puppy check and see where your puppy should start. One question at a time.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=hannah4">
+<link rel="stylesheet" href="style.css?v=result2">
 <script src="config.js?v=plan-time"></script>
 <script src="tracking.js?v=visibility1"></script>
-<script src="quiz-data.js?v=offer1"></script>
+<script src="quiz-data.js?v=quiz7"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="logo"><span class="dot">🐾</span> <span data-brand>Lantern Pup</span></div><div class="small">60-second puppy check</div></div></header>
@@ -69,19 +69,13 @@
         <p id="matchLabel" class="eyebrow"></p>
         <h1 id="resTitle"></h1>
         <p id="matchText"></p>
-        <div class="hannah-film">
-          <video id="hannah_intro" autoplay muted playsinline preload="metadata" poster="assets/video/hannah-intro.jpg" width="720" height="1280" aria-label="Hannah introduces the puppy kit"></video>
-          <button type="button">
-            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" stroke-linejoin="round" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9a4 4 0 010 6M19 5a10 10 0 010 14"/></svg>
-            <span>Tap for sound</span>
-          </button>
-        </div>
         <div class="offer-row">
           <div><h2>The 21-Day Puppy Plan</h2><span>App, video lessons, printable guides &amp; audio</span></div>
           <div class="amount"><strong data-price="front">$29</strong>one time</div>
         </div>
         <a class="btn" id="ctaPrice" href="#">Get the 21-Day Puppy Plan →</a>
-        <p class="pc-secure">No subscription · Secure checkout on Hotmart<br>30-day money-back guarantee</p>
+        <p class="pc-guarantee"><b>Try it for 30 days.</b> Not for you? Email us and get your <span data-price="front">$29</span> back.</p>
+        <p class="pc-secure">One payment, no subscription.<br>Card, PayPal or Apple Pay.</p>
       </div>
       <!-- OPTIONAL e-mail: Brevo form "Lantern Pup quiz" (list "Your first list"), right after the buy button. Never required: result and checkout work without it. No API key here. -->
       <div class="email-box" id="rsEmail">
@@ -89,15 +83,36 @@
         <p class="small">Optional. Leave your email if you'd like us to stay in touch. You don't need it to see your plan or to start.</p>
         <iframe title="Email form" loading="lazy" width="540" height="305" src="https://f351c55b.sibforms.com/v2/serve/MUIFANFRQ80fRLP8_O7x2my34dfIJqPox3NOxo4fyom3yX0wy2NYimXTWH7fLPEO9k2EhJ6VO1gRTM6z3g_q3DLiC6jcMYR8dAxco0Ilh1p9XBcfz8KbcYSzqFNlli_CrcAs0Za9648TOXdH9YYOzYoWhGxa0yRgTAzAPpO42MDkF9zhpg5DTjvIwKf1rru_hFrRcSWl4jGBdWTtEA==" frameborder="0" scrolling="auto" allowfullscreen style="display: block;margin-left: auto;margin-right: auto;max-width: 100%;"></iframe>
       </div>
+      <div class="hannah-film">
+        <video id="hannah_intro" autoplay muted playsinline preload="metadata" poster="assets/video/hannah-intro.jpg" width="720" height="1280" aria-label="Hannah introduces the puppy kit"></video>
+        <button type="button">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" stroke-linejoin="round" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9a4 4 0 010 6M19 5a10 10 0 010 14"/></svg>
+          <span>Tap for sound</span>
+        </button>
+      </div>
       <div class="samples">
         <h2>Take a look inside</h2>
+        <button type="button" class="page-sample" id="pageOpen">
+          <span class="page-crop"><img id="pageSample" alt="" width="965" height="1285" loading="lazy"></span>
+          <span class="page-cap"><b id="pageLabel"></b><small>A real page from the kit. Tap to read it.</small></span>
+        </button>
+        <div class="audio-sample">
+          <b>Hands full? Listen instead.</b>
+          <small>The first of seven short audio lessons (1:56)</small>
+          <audio id="resultAudio" controls preload="none" src="assets/free/01-Welcome-Youre-Doing-Better-Than-You-Think.mp3"></audio>
+        </div>
+        <div class="app-strip">
+          <figure><img src="assets/app/app-today.webp?v=2" width="480" height="1039" loading="lazy" alt="Today screen in the app with the step for Day 1"><figcaption>Today’s step</figcaption></figure>
+          <figure><img src="assets/app/app-player.webp?v=2" width="480" height="1039" loading="lazy" alt="A video lesson with Hannah in the app"><figcaption>10 video lessons</figcaption></figure>
+          <figure><img src="assets/app/app-certificate.webp" width="480" height="1039" loading="lazy" alt="Certificate for finishing the 21 days"><figcaption>Day 21</figcaption></figure>
+        </div>
         <details data-interest="app">
-          <summary><img src="assets/app/app-today.webp" width="48" height="56" alt=""><span>On your phone<small>See a day in the app</small></span></summary>
-          <img src="assets/app/app-today.webp" alt="Example of a daily step in the app" width="480" height="1039">
+          <summary><img src="assets/app/app-today.webp?v=2" width="48" height="56" alt=""><span>On your phone<small>See a day in the app, larger</small></span></summary>
+          <img src="assets/app/app-today.webp?v=2" alt="Example of a daily step in the app" width="480" height="1039" loading="lazy">
         </details>
         <details data-interest="paper">
-          <summary><img id="paperThumb" width="48" height="56" alt=""><span>On paper<small id="paperTitle"></small></span></summary>
-          <img id="paperSample" alt="Sample printable from the plan" width="560" height="725">
+          <summary><img src="assets/previews/kit-day1-plan-thumb.webp" width="48" height="56" alt=""><span>On paper<small>See Day 1 of the plan</small></span></summary>
+          <img src="assets/previews/kit-day1-plan.webp" alt="Day 1 page of the 21-Day Puppy Plan" width="1105" height="1430" loading="lazy">
         </details>
       </div>
     </div>
@@ -139,12 +154,15 @@
       <p class="forwho yes"><b>It's for you if:</b> you have a puppy, or a young adult dog (not senior), and you want clear steps instead of more advice.</p>
       <h2 class="mt">Why pay when I can just Google it or watch YouTube?</h2>
       <p id="whyNot">There's plenty of puppy advice out there. The hard part isn't finding it. It's knowing what to do first. This plan puts it in order, one step at a time, made for your puppy's age.</p>
+      <p class="mt-s">Many dog training apps charge every week or month. This is <span data-price="front">$29</span>, once.</p>
+      <h2 class="mt">Rewards only. No punishment.</h2>
+      <p>Every step uses kind, reward-based training. That's the approach the <a href="https://avsab.org/resources/position-statements/" target="_blank" rel="noopener">American Veterinary Society of Animal Behavior</a> recommends for all dog training. <span class="small">They aren't affiliated with Lantern Pup.</span></p>
     </div>
 
     <div class="rs" id="rsFaq">
       <h2>Questions</h2>
       <details><summary>Is this for my puppy's age?</summary><p id="faqAge">It's made for puppies from about 8 weeks, and for young adult dogs past the puppy stage (not senior). Your plan is matched to your puppy's stage.</p></details>
-      <details><summary>Why pay for advice I can find on Google or YouTube?</summary><p>The advice is out there. The order isn't. The plan shows you what to do first, then what comes next.</p></details>
+      <details><summary>How do I pay?</summary><p>By card, PayPal or Apple Pay, in U.S. dollars. Hotmart, a payment company, processes the order. Sales tax may be added where the law requires it.</p></details>
       <details><summary>Is it a subscription?</summary><p>No. One payment of <span data-price="front">$29</span>, and no auto-renew.</p></details>
       <details><summary>Will this fix everything?</summary><p>I won't promise a result or a date. Every puppy and every home is different. What the plan gives you is clear steps to follow, in the right order.</p></details>
       <details><summary>Can this replace my vet or a trainer?</summary><p>No. It's general educational guidance. For health concerns, fear or aggression, talk to your vet or a qualified, positive-reinforcement trainer.</p></details>
@@ -160,6 +178,7 @@
       <p class="small legal">Lantern Pup provides general educational information for puppy owners. It is not veterinary advice and does not replace a professional trainer or veterinarian. Results vary depending on your puppy, your home and your consistency. No specific outcome or time frame is guaranteed.</p>
     </div>
   </section>
+  <dialog id="pageZoom" class="page-zoom" aria-label="Page from the kit"><button type="button">Close ✕</button><img id="pageZoomImg" alt="" width="965" height="1285"></dialog>
 </main>
 
 <div class="sticky res-sticky" id="resSticky" hidden><div class="p"><span data-price="front">$29</span> · one time</div><a class="btn" id="ctaSticky" href="#">Start your puppy's plan →</a></div>
@@ -173,8 +192,8 @@
   </div>
 </footer>
 
-<script src="personalize.js?v=offer1"></script>
-<script src="app.js?v=visibility1"></script>
-<script src="hannah-intro.js?v=4"></script>
+<script src="personalize.js?v=result2"></script>
+<script src="app.js?v=result2"></script>
+<script src="hannah-intro.js?v=5"></script>
 </body>
 </html>
