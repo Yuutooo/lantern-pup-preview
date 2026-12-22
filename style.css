@@ -596,6 +596,9 @@ body.ds-open{overflow:hidden}
 #intro .hero-art{height:auto;margin:14px auto 8px}
 #forgetResult{margin-top:12px;color:#12695f;min-height:44px}
 #resPrice .pc-secure{margin-top:15px;font-size:.81rem;text-align:center;color:#595566}
+.email-box{margin-top:18px;padding:18px 16px;border:1px solid var(--line);border-radius:20px;background:var(--teal-l);text-align:center}
+.email-box h2{font-size:1.2rem;margin-bottom:6px;text-wrap:balance}
+.email-box iframe{margin-top:12px;background:#fff;border-radius:12px}
 .samples{margin-top:24px}
 .samples h2,#rsInside h2{font-size:1.3rem}
 .samples details,#fullKit{padding:0;border:1px solid var(--line);background:white;border-radius:16px;overflow:hidden;margin:9px 0}
