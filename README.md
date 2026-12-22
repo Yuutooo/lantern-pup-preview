@@ -42,3 +42,8 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 - Events: QuizStep, Lead, PriceSeen (when the new price section shows), ClickBuy with position result_price / result_bottom / result_sticky; GA4 only: MicroReplyShown, QuizExitOlder, SkipToPlan, ResultScroll50, ResultScroll75.
 - Guarantee: "30-day money-back guarantee" everywhere (checked on Hotmart 14/12). Sales page: no downsell pop-up, no trainer/Rover price comparison, no Hannah video.
 - Tests and prints: codigo/etapa1-quiz-conversando-2026-12-15/, etapa1b-idade-e-30-dias-2026-12-15/, etapa2-vendas-garantia-2026-12-15/ in the project folder. Backup of the site before 1b/2: branch backup-antes-etapa1b-2026-12-15.
+
+## v8 (22/12/2026): email form right after the buy button
+- The optional Brevo form (`#rsEmail`) moved from below the FAQ to right after the price card, with the puppy's name in the title. It never blocks the result or the checkout.
+- The copy only says "stay in touch" until an automated email is running in Brevo. Don't promise a specific email here before that automation is on.
+- Previous version: branch `backup/antes-email-resultado-2026-12-22`.

@@ -250,6 +250,7 @@
     $("matchLabel").textContent = m.label;
     $("resTitle").textContent = topic.title;
     $("matchText").textContent = m.intro;
+    $("emailTitle").textContent = "Hear from us about " + P + " first steps";
     $("paperTitle").textContent = topic.label;
     var path = "assets/previews/kit-" + topic.sample;
     $("paperThumb").src = path + "-thumb.webp";
