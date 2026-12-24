@@ -38,7 +38,6 @@
   var inAppBanner = needsSafari || (isAndroid && !!inAppName);
   function isStandaloneNow() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
   function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
-  function wantsGuide() { return !isStandalone() && !S.guideOff; }
   function cleanSearch() { if (location.search && window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.hash); }
   var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; if (cur === "install" || cur === "start") render(); else updateBars(); });
@@ -158,7 +157,7 @@
       } catch (e) {}
     }
     if (imported) S.imported = true;
-    if (!wantsGuide()) cleanSearch();
+    if (!inAppBanner) cleanSearch();
     save();
   }
   function track() { var a = S.plan && ageObj(S.plan.age); return a ? a.tr : "C"; }
@@ -188,7 +187,6 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
   }
-  function installTrigger() { return !!(S.watched["lesson-1"] || S.done[1] || (S.checks[1] && S.checks[1].some(Boolean))); }
   function updateBars() {
     var ib = $("#inappBar"), nb = $("#instBar"); if (!ib || !nb) return;
     var standalone = isStandalone(), route = cur;
@@ -197,7 +195,7 @@
     if (showIn) ib.innerHTML = '<div class="tx"><b>\ud83d\udcf2 To install, open this in ' + (isIOS ? "Safari" : "Chrome") + '</b><span>' +
       (isIOS ? 'Tap <b>\u2022\u2022\u2022</b> or <b>Share</b>, then <b>\u201cOpen in Safari\u201d</b>.' : 'Tap <b>\u22ee</b>, then <b>\u201cOpen in Chrome\u201d</b>.') +
       '</span></div><div class="bb"><button type="button" data-act="copy">Copy link</button><button type="button" data-act="how">How?</button><button type="button" class="x" data-act="x" aria-label="Dismiss">\u2715</button></div>';
-    var showNudge = !standalone && !inAppBanner && !S.nudgeOff && installTrigger() && route !== "install" && route !== "setup" && route !== "watch" && route !== "start";
+    var showNudge = !standalone && !inAppBanner && !S.nudgeOff && route !== "install" && route !== "setup" && route !== "watch" && route !== "start";
     nb.hidden = !showNudge;
     if (showNudge) nb.innerHTML = '<div class="tx"><b>\ud83d\udcf2 Add this app to your Home Screen</b><span>One tap to open, full screen, works offline.</span></div><div class="bb">' +
       (deferredPrompt ? '<button type="button" class="go" data-act="install">Install</button>' : '<button type="button" class="go" data-act="how">Show me how</button>') + '<button type="button" data-act="later">Not now</button></div>';
@@ -737,7 +735,7 @@
     var r = parse(), name = r[0], arg = r[1];
     if (!VIEWS[name]) name = "today";
     if (!S.plan && name !== "setup" && name !== "install" && name !== "start") name = "setup";
-    if (wantsGuide() && name !== "install") name = "start";
+    if (name === "start") name = S.plan ? "today" : "setup";
     cur = name;
     var v = VIEWS[name](arg); curArgs = [arg];
     var main = $("#view"); main.innerHTML = v.html;

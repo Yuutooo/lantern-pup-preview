@@ -7,7 +7,7 @@ window.LP_CONFIG = {
 
   ASK_HANNAH_API_URL: "",
   UPSELL_URL: "../upsell.html",
-  SUPPORT_EMAIL: "lanternpupplan@proton.me",
+  SUPPORT_EMAIL: "support@lanternpup.com",
 
   // Map a product name to a verified Amazon link. Leave empty until approved.
   AMAZON_LINKS: {},
