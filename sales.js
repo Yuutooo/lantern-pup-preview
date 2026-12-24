@@ -158,6 +158,7 @@
 
   document.querySelectorAll("a.cta").forEach(function (el) {
     el.setAttribute("href", checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL));
+    PP.bindPlan(el, a);
     el.addEventListener("click", function () {
       markCheckout();
       track(BUY_EVENT, { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: angle || "none" });

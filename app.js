@@ -269,6 +269,7 @@
     ["ctaPrice", "ctaBottom", "ctaSticky"].forEach(function (id) {
       $(id).textContent = nm && nm.length < 15 ? "Get " + P + " plan →" : "Get the 21-Day Plan →";
       $(id).href = PP.checkoutUrl(FUNNEL.HOTMART_CHECKOUT_URL, ANGLE, general ? null : a, q);
+      PP.bindPlan($(id), general ? null : a);
     });
     function personalize(id, preference) {
       var mode = preference || m.defaultMode;

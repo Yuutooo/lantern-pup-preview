@@ -267,3 +267,35 @@ document.addEventListener("DOMContentLoaded", function () {
     if (el.tagName === "A") el.setAttribute("href", "mailto:" + FUNNEL.SUPPORT_EMAIL);
   });
 });
+
+// Registered only for the checkout buttons on quiz and sales pages.
+PP.bindPlan = function (el, answers) {
+  el.lpAnswers = answers;
+  if (el.lpBound) return;
+  el.lpBound = true;
+  el.addEventListener("click", function (event) {
+    var a = el.lpAnswers;
+    if (!a || !a.age || !a.struggle || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+    if (el.lpPending) {event.preventDefault();return;}
+    try {
+      if (new URL(el.href).hostname !== "pay.hotmart.com") return;
+      var data = {name: PP.getName() || a.name || "", time: a.time || PP.getTime() || ""};
+      ["age","struggle","alone","home","size","crate","bite","spot","hours"].forEach(function(k){if(a[k]) data[k]=a[k];});
+      var request = fetch("/api/plan", {method:"POST",credentials:"omit",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    } catch (_) {return;}
+    event.preventDefault();
+    el.lpPending = true;
+    var finish = function (code) {
+      if (!el.lpPending) return;
+      el.lpPending=false;
+      var u=new URL(el.href);
+      if (typeof code==="string" && /^[a-f0-9]{24}$/.test(code)) {
+        ["name","age","struggle","time","alone","home","size","crate","bite","spot","hours"].forEach(function(k){u.searchParams.delete(k);});
+        u.searchParams.set("xcod",code);
+      }
+      location.assign(u.href);
+    };
+    var timer=setTimeout(function(){finish(null);},1400);
+    request.then(function(r){return r.ok?r.json():null;}).then(function(r){clearTimeout(timer);finish(r && r.code);},function(){clearTimeout(timer);finish(null);});
+  });
+};
