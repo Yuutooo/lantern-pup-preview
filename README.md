@@ -45,7 +45,7 @@ Local preview: `python3 -m http.server 8080` in this folder. Deploy later to Ver
 
 ## v8 (22/12/2026): email form right after the buy button
 - The optional Brevo form (`#rsEmail`) moved from below the FAQ to right after the price card, with the puppy's name in the title. It never blocks the result or the checkout.
-- The copy only says "stay in touch" until an automated email is running in Brevo. Don't promise a specific email here before that automation is on.
+- The copy promises the "first step for tonight" plus two follow-ups, sent by the Brevo automation on the list "Your first list". If that automation is turned off, go back to the "stay in touch" copy.
 - Previous version: branch `backup/antes-email-resultado-2026-12-22`.
 
 ## v8 (22/12/2026): result page and shorter quiz (Gustavo: "tudo que der para melhorar, melhore")
