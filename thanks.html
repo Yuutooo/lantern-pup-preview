@@ -32,9 +32,9 @@
 <section class="ty-hero center"><div class="wrap">
   <div style="font-size:3.4rem" aria-hidden="true">🎉</div>
   <h1 id="tyTitle">You're in! Your plan is ready.</h1>
-  <p class="lead" id="tyLead">Your 21-Day app is ready. Add it to your Home Screen so your daily plans and Hannah's lessons are one tap away. It works on iPhone and Android, with no App Store download.</p>
+  <p class="lead" id="tyLead">We recommend the Lantern Pup app. It keeps your daily activities, Hannah’s video lessons, PDFs and audio in one place. Open it in your phone’s browser and add it to your Home Screen whenever you’re ready.</p>
   <a class="btn ty-big" id="openApp" href="app/">Open my 21-Day Plan</a>
-  <p class="ty-sub small" id="tyHint">One tap, and your plan is built for you.</p>
+  <p class="ty-sub small" id="tyHint">Use the private access code from your purchase email.</p>
   <div class="ty-note">
     <b>Check your email for your access code.</b>
     The Lantern Pup email may land in Gmail’s <b>Promotions</b> tab. If you don’t see it in your inbox, check Promotions and Spam.
@@ -129,8 +129,8 @@ try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
     if (A) {
       var n = A.name; $("tyTitle").textContent = n ? "You're in! " + n + "'s plan is ready." : "You're in! Your plan is ready.";
       $("tyMade").hidden = false; $("tyMade").textContent = "Built from your quiz: " + (n ? n + " \u00b7 " : "") + AGE_T[A.age] + " \u00b7 " + STR_T[A.struggle];
-      $("tyHint").textContent = "One tap, and your plan is already built for you.";
-    } else { $("tyMade").hidden = true; $("tyHint").textContent = "Tap the button, or pick your dog's details below to build the plan in one tap."; }
+      $("tyHint").textContent = "Use the private access code from your purchase email.";
+    } else { $("tyMade").hidden = true; $("tyHint").textContent = "Use the private access code from your purchase email. You can add your dog’s details below."; }
   }
   A = fromQuiz();
   $("tyPick").hidden = !!A;
