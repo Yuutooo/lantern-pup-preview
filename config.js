@@ -235,10 +235,15 @@ window.PP = {
   /* sck for Hotmart reports: "source|angle|struggle|age", max 30 chars, no underscore (Hotmart limit).
      e.g. "fb|nights|night|12-16w". Missing parts are "-". The puppy's name is never sent. */
   sck: function (angle, a) {
-    var src = "", p = new URLSearchParams(location.search);
-    try { src = p.get("utm_source") || (JSON.parse(sessionStorage.getItem(this.UTM_KEY) || "{}") || {}).utm_source || ""; } catch (e) {}
+    var campaign = new URLSearchParams(this.carry());
+    var src = campaign.get("utm_source") || "";
+    var creative = campaign.get("utm_content");
     src = String(src).toLowerCase();
     src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
+    // Keep the full creative name visible in Hotmart’s SCK report.
+    if (src === "fb" && (creative === "hannah-avatar" || creative === "hannah-sem-avatar")) {
+      return [src, creative].join("|");
+    }
     var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
     return [src, clean(angle), clean(a && a.struggle), clean(a && a.age)].join("|").slice(0, 30);
   },
@@ -248,6 +253,10 @@ window.PP = {
     var u = new URL(base, location.href);
     var add = function (v, k) { if (!v || k === "off" || ["name","guilt","doubt"].includes(k) || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
     try { new URLSearchParams(location.search).forEach(add); if (extraQs) new URLSearchParams(extraQs).forEach(add); } catch (e) {}
+    // Recover campaign parameters if the visitor continued to a URL without UTMs.
+    new URLSearchParams(this.carry()).forEach(function (v, k) {
+      if (k.indexOf("utm_") === 0) add(v, k);
+    });
     if (!u.searchParams.has("sck")) u.searchParams.set("sck", this.sck(angle, a));
     return u.toString();
   }
