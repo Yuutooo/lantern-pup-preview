@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Your kit library | Lantern Pup</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  [hidden] { display: none !important; }
+  main { max-width: 740px; margin: auto; padding: 32px 20px 56px; }
+  h1 { margin: 1.25rem 0 .55rem; } h2 { margin-bottom: .45rem; }
+  .intro { color: var(--muted, #615d6b); max-width: 45ch; }
+  .library, .entry { margin-top: 1rem; }
+  .entry { padding: 14px 0; border-top: 1px solid var(--line, #e8ddcf); }
+  .entry p { margin: 0 0 .55rem; }
+  .formats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formats a { padding: 8px 12px; border-radius: 9px; background: #e1f4ef; color: #145e55; font-weight: 750; }
+  form { margin-top: 1.4rem; display: grid; gap: .65rem; max-width: 420px; }
+  input { min-width: 0; width: 100%; padding: 13px; border: 1px solid #ac9e92; border-radius: 8px; font: inherit; font-size: 16px; }
+  audio { width: 100%; max-width: 420px; }
+  .status { min-height: 1.5em; margin: 1rem 0; }
+  .support { margin-top: 1.4rem; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/" aria-label="Lantern Pup home"><strong>🐾 Lantern Pup</strong></a>
+  <h1>Your kit library</h1>
+  <p class="intro">Open individual PDFs and play your audio lessons right here in your browser.</p>
+  <form id="access" hidden>
+    <label for="code"><strong>Access code from your purchase email</strong></label>
+    <input id="code" required maxlength="63" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="btn" type="submit">Open my kit</button>
+  </form>
+  <p id="status" class="status" role="status" aria-live="polite">Checking access…</p>
+  <div id="materials"></div>
+  <p class="support">Looking for your daily activities and videos? <a href="/app/">Open the Lantern Pup app</a>.</p>
+  <p class="support">Need help finding your code? <a href="mailto:support@lanternpup.com">Email Lantern Pup support</a>.</p>
+</main>
+<script>
+  const form = document.querySelector('#access');
+  const input = document.querySelector('#code');
+  const status = document.querySelector('#status');
+  const materials = document.querySelector('#materials');
+
+  function text(tag, content) {
+    const element = document.createElement(tag);
+    element.textContent = content;
+    return element;
+  }
+
+  function mediaUrl(path, extension) {
+    const candidate = new RegExp('^kit/[a-z0-9_-]+\\.' + extension + '$', 'i');
+    return typeof path === 'string' && candidate.test(path) ? '/app/' + path : null;
+  }
+
+  function renderKit(sections) {
+    materials.replaceChildren();
+    for (const section of sections) {
+      const card = document.createElement('section');
+      card.className = 'card library';
+      card.append(text('h2', section.title));
+      for (const pdf of section.pdfs || []) {
+        const entry = document.createElement('div');
+        entry.className = 'entry';
+        const label = text('strong', pdf.t);
+        const title = document.createElement('p');
+        title.append(label);
+        entry.append(title);
+        const formats = document.createElement('div');
+        formats.className = 'formats';
+        for (const [path, name] of [[pdf.letter, 'US Letter'], [pdf.a4, 'A4'], [pdf.file, 'Open PDF']]) {
+          const url = mediaUrl(path, 'pdf');
+          if (!url) continue;
+          const link = text('a', name);
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.setAttribute('aria-label', pdf.t + ' — ' + name);
+          formats.append(link);
+        }
+        entry.append(formats);
+        card.append(entry);
+      }
+      if (section.audio?.length) {
+        card.append(text('h3', section.audioTitle || 'Audio'));
+        for (const track of section.audio) {
+          const url = mediaUrl(track.file, 'mp3');
+          if (!url) continue;
+          const entry = document.createElement('div');
+          entry.className = 'entry';
+          const player = document.createElement('audio');
+          player.controls = true;
+          player.preload = 'none';
+          player.src = url;
+          player.setAttribute('aria-label', track.t);
+          entry.append(text('p', track.t), player);
+          card.append(entry);
+        }
+      }
+      materials.append(card);
+    }
+  }
+
+  async function loadKit() {
+    const response = await fetch('/app/', { cache: 'no-store', credentials: 'same-origin' });
+    if (response.status === 401 || response.status === 403) return false;
+    if (!response.ok) throw new Error('Could not load the kit');
+    // The existing app embeds the server-authorized kit list after code validation.
+    // Parse the JSON without executing any scripts or using purchase data from the URL.
+    const documentCopy = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const assignment = [...documentCopy.querySelectorAll('script:not([src])')]
+      .map(node => node.textContent.trim())
+      .find(source => source.startsWith('window.LP_BUYER='));
+    if (!assignment) return false;
+    const buyer = JSON.parse(assignment.slice('window.LP_BUYER='.length).replace(/;$/, ''));
+    if (!Array.isArray(buyer.kits)) throw new Error('Missing kit list');
+    form.hidden = true;
+    renderKit(buyer.kits);
+    status.textContent = buyer.kits.length ? '' : 'There are no materials for this code. Please contact support.';
+    return true;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Opening your kit…';
+    try {
+      const response = await fetch('/app/unlock', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: input.value.trim() })
+      });
+      if (response.status === 401) {
+        status.textContent = 'That code didn’t match. Copy the full code from your purchase email and try again.';
+        return;
+      }
+      if (!response.ok || !await loadKit()) throw new Error('Could not open the kit');
+      input.value = '';
+    } catch {
+      status.textContent = 'We couldn’t open your kit right now. Try again or contact support.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  loadKit().then(open => {
+    if (open) return;
+    form.hidden = false;
+    status.textContent = '';
+  }).catch(() => {
+    form.hidden = false;
+    status.textContent = 'We couldn’t check your access. Enter your code to try again.';
+  });
+</script>
+</body>
+</html>
