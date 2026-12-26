@@ -254,7 +254,8 @@
     $("matchLabel").textContent = m.label;
     $("resTitle").textContent = m.title;
     $("matchText").textContent = m.intro;
-    $("emailTitle").textContent = "Hear from us about " + P + " first steps";
+    $("emailTitle").textContent = m.waiting ? "Get your first step before puppy comes home" : "Get " + P + " first step for tonight by email";
+    $("emailText").textContent = m.waiting ? "One small thing to set up this evening" : "One small thing to try this evening";
     $("pageSample").src = "assets/previews/kit-" + topic.sample + ".webp";
     $("pageSample").alt = topic.label;
     $("pageLabel").textContent = topic.label;
