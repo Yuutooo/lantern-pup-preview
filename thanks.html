@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>You're in! Open your 21-Day Plan: Lantern Pup</title><meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="install-demo.css">
+<link rel="stylesheet" href="style.css">
 <style>
 .ty-hero{padding:34px 0 10px}
 .ty-big{font-size:1.25rem;padding:20px 22px;margin-top:18px}
@@ -21,6 +21,8 @@
 .ty-steps small{display:block;color:var(--muted);font-size:.85rem}
 .ty-note{background:#fff3d1;border:1px solid #f6e2a7;border-radius:14px;padding:12px 14px;margin-top:14px;text-align:left;font-size:.93rem}
 .ty-copy{margin-top:12px}
+.ty-video{display:block;width:min(100%,270px);aspect-ratio:9/16;margin:16px auto 0;border-radius:18px;background:#19273b}
+.ty-video-help{margin-top:10px}
 @media (min-width:760px){.ty-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
 </style>
 <script src="config.js?v=plan-time"></script>
@@ -68,17 +70,10 @@
     <div class="card center" id="tyInstall">
       <h3>Put it on your Home Screen</h3>
       <p class="small" id="tyInstallLead">Your daily plans and Hannah's lessons, one tap away.</p>
-      <div class="dm" role="img" aria-label="Animation of the three taps: Share, then Add to Home Screen, then Add"><div class="dm-phone">
-        <div class="dm-scene dm-a"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-bar"><i>‹</i><i>›</i><span class="dm-url">lanternpup.com</span><b class="dm-share"><svg viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H6.5A1.5 1.5 0 005 11.5v8A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5v-8A1.5 1.5 0 0017.5 10H16"/><path d="M12 15V3M8 6.5L12 3l4 3.5"/></svg></b><i>•••</i></div><span class="dm-tap t1"></span></div>
-        <div class="dm-scene dm-b"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim"></div><div class="dm-sheet"><div class="dm-grab"></div><div class="dm-row">Copy <em>⧉</em></div><div class="dm-row">Add to Bookmarks <em>🔖</em></div><div class="dm-row hl">Add to Home Screen <em>➕</em></div><div class="dm-row">Find on Page <em>🔍</em></div></div><span class="dm-tap t2"></span></div>
-        <div class="dm-scene dm-c"><div class="dm-page"><div class="dm-h">🐾 Lantern Pup</div><div class="dm-blk o"></div><div class="dm-blk"></div><div class="dm-blk s"></div></div><div class="dm-dim hard"></div><div class="dm-dlg"><div class="dm-dtop"><span>Cancel</span><b>Add to Home Screen</b><span class="dm-addb">Add</span></div><div class="dm-dbody"><img src="app/icons/icon-192.png" alt="" width="46" height="46"><div><small>Name</small><div class="dm-name">Lantern Pup</div></div></div></div><span class="dm-tap t3"></span></div>
-        <div class="dm-scene dm-d"><div class="dm-home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="dm-app"><img src="app/icons/icon-192.png" alt="" width="48" height="48"><small>Lantern Pup</small></div></div><div class="dm-done">✅ Done!</div></div>
-      </div><ol class="dm-chips"><li><b>1</b> Share</li><li><b>2</b> Add to Home Screen</li><li><b>3</b> Add</li></ol></div>
-      <ol class="ty-steps" id="tyIosSteps">
-        <li><div><b>Tap Share</b><small>The square with an arrow in Safari. Don't see it? Tap ••• first.</small></div></li>
-        <li><div><b>Tap "Add to Home Screen"</b><small>Scroll the menu if you need to.</small></div></li>
-        <li><div><b>Tap "Add"</b><small>Top right. Then open the puppy icon on your Home Screen.</small></div></li>
-      </ol>
+      <div id="tyIosGuide">
+        <video class="ty-video" controls playsinline preload="none" poster="/iphone/cover.jpg" src="/iphone/iphone.mp4" aria-label="Real iPhone recording showing how to add Lantern Pup to the Home Screen"></video>
+        <p class="small ty-video-help">1 min · Follow the orange outlines. No sound needed. <a href="/iphone/">Open the iPhone guide and written steps</a>.</p>
+      </div>
       <ol class="ty-steps" id="tyAndSteps" hidden>
         <li><div><b>Tap the ⋮ menu</b><small>Top right of Chrome.</small></div></li>
         <li><div><b>Tap "Install app" or "Add to Home screen"</b><small>Then tap Install.</small></div></li>
@@ -151,7 +146,7 @@ try { localStorage.setItem("pp_bought", "1"); } catch (e) {}
     var ua = navigator.userAgent || "";
     var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var isAndroid = /Android/i.test(ua);
-    var ios = $("tyIosSteps"), and = $("tyAndSteps"), note = $("tyInAppNote");
+    var ios = $("tyIosGuide"), and = $("tyAndSteps"), note = $("tyInAppNote");
     if (!ios || !and) return;
     if (isAndroid && !isIOS) { ios.hidden = true; and.hidden = false; if (note) note.innerHTML = "<b>On Android:</b> use the <b>⋮</b> menu, then tap <b>Install app</b> or <b>Add to Home screen</b>."; }
     else { ios.hidden = false; and.hidden = true; }
