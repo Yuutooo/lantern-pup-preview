@@ -5,7 +5,7 @@ window.FUNNEL = {
   BRAND: "Lantern Pup",
   DOMAIN: "lanternpup.com",
   PRICE_FRONT: 29,
-  PRICE_BUMP: 7,
+  PRICE_BUMP: 9,
   PRICE_UPSELL: 37,
   PRICE_DOWNSELL: 19,
 
