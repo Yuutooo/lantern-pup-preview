@@ -97,24 +97,31 @@ function sendFunnelPixel(method, name, params) {
   try {
     if (id) window.fbq(method, name, params, {eventID:id});
     else window.fbq(method, name, params);
-  } catch (_) { return; }
+  } catch (_) { /* Keep eligible delivery independent of an SDK exception. */ }
   if (!id) return;
   var payload = {id:id, name:name, path:location.pathname};
   if (name === "ViewContent" || name === "ClickBuy") payload.value=params.value;
-  var checks = 0;
+  try {
+    var creative = new URLSearchParams(location.search).get("utm_content");
+    if (!creative) creative=JSON.parse(sessionStorage.getItem("pp_utm")||"{}").utm_content;
+    if (creative === "hannah-53s" || creative === "sem-hannah-25s") payload.creative = creative;
+  } catch (_) {}
+  var checks = 0, sent = false;
   function deliver() {
     try {
-      if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
-      if (!/(^|;\s*)_fbp=fb\./.test(document.cookie)) {
+      if (sent || window.LP_CAPI_ENABLED === false || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+      if (!/(^|;\s*)_fb[pc]=fb\./.test(document.cookie)) {
         if (++checks < 4) setTimeout(deliver, 250 * checks);
         return;
       }
+      sent = true;
       fetch("/api/funnel-event", {method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(payload),keepalive:true,credentials:"same-origin",referrerPolicy:"no-referrer",redirect:"error"}).catch(function(){});
     } catch (_) {}
   }
-  if (window.lpPixelLoaded) deliver();
-  else window.addEventListener("lp:pixel-ready", deliver, {once:true});
+  // Existing first-party identifiers allow delivery before the SDK finishes.
+  // New visitors wait briefly for a cookie. Never manufacture tracking IDs.
+  deliver();
 }
 
 /* ----------------------------------------------------------
@@ -132,7 +139,6 @@ function sendFunnelPixel(method, name, params) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-  t.onload=function(){window.lpPixelLoaded=true;window.dispatchEvent(new Event("lp:pixel-ready"));};
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
   var em = "";
@@ -147,7 +153,7 @@ var META_STANDARD = { PageView: 1, ViewContent: 1, Lead: 1, CompleteRegistration
 /* track(): same event name to the Meta Pixel (when on) and GA4 (when on). */
 window.track = function (eventName, params) {
   params = params || {};
-  if (typeof window.fbq === "function") {
+  if (window.__metaPixelId || typeof window.fbq === "function") {
     sendFunnelPixel(META_STANDARD[eventName] ? "track" : "trackCustom", eventName, params);
   }
   if (typeof window.gtag === "function") { window.gtag("event", eventName, params); }
