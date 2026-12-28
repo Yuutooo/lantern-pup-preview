@@ -35,7 +35,7 @@ window.FUNNEL = {
   GA4_MEASUREMENT_ID: "G-R8GEV4WDLY",
 
   // Meta Pixel ID (numbers only). Leave "" until Gustavo creates the Pixel: nothing loads while empty.
-  META_PIXEL_ID: "2248801016065579",   // off at Gustavo's ask (15/12). To turn it back on: "2248801016065579"
+  META_PIXEL_ID: "2248801016065579",
 
   // Free gift files (served from this folder; no purchase needed)
   FREE_FRIDGE_PDF: "assets/free/04-Fridge-Cheat-Sheet.pdf",
@@ -88,10 +88,34 @@ window.FUNNEL = {
   window.gtag("config", id);
 })();
 
+function sendFunnelPixel(method, name, params) {
+  var mirror = window.LP_CAPI_ENABLED === true && location.origin === "https://lanternpup.com" &&
+    ["/","/index.html","/sales.html","/upsell.html","/thanks.html"].includes(location.pathname) &&
+    ["PageView","ViewContent","Lead","QuizStart","ClickBuy"].includes(name) &&
+    !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && window.crypto && typeof crypto.randomUUID === "function";
+  var id = mirror ? crypto.randomUUID() : "";
+  try {
+    if (id) window.fbq(method, name, params, {eventID:id});
+    else window.fbq(method, name, params);
+  } catch (_) { return; }
+  if (!id) return;
+  var payload = {id:id, name:name, path:location.pathname};
+  if (name === "ViewContent" || name === "ClickBuy") payload.value=params.value;
+  function deliver() {
+    try {
+      if (!/(^|;\s*)_fbp=fb\./.test(document.cookie) || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+      fetch("/api/funnel-event", {method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload),keepalive:true,credentials:"same-origin",referrerPolicy:"no-referrer",redirect:"error"}).catch(function(){});
+    } catch (_) {}
+  }
+  if (window.lpPixelLoaded) deliver();
+  else window.addEventListener("lp:pixel-ready", deliver, {once:true});
+}
+
 /* ----------------------------------------------------------
    META PIXEL — loads ONLY when FUNNEL.META_PIXEL_ID is set.
    Events from this site (see the event map):
-     standard: PageView (every page), Lead (quiz finished), ViewContent (sales page)
+     standard: PageView (every page), Lead (quiz finished), ViewContent (quiz result and sales page)
      custom:   QuizStart, QuizStep, ClickBuy, PriceSeen, SalesScroll50, UpsellView, ...
    InitiateCheckout and Purchase come ONLY from Hotmart's own Pixel + Conversions API
    (checkout and sale), so this site never sends them.
@@ -103,12 +127,13 @@ window.FUNNEL = {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.onload=function(){window.lpPixelLoaded=true;window.dispatchEvent(new Event("lp:pixel-ready"));};
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
   var em = "";
   try { var l = JSON.parse(localStorage.getItem("pp_leads") || "[]"); if (l.length && l[l.length - 1].email) em = String(l[l.length - 1].email).trim().toLowerCase(); } catch (e) {}
   window.fbq("init", id, em ? { em: em } : {});
-  window.fbq("track", "PageView");
+  sendFunnelPixel("track", "PageView", {});
   window.__metaPixelId = id;
 })();
 
@@ -118,7 +143,7 @@ var META_STANDARD = { PageView: 1, ViewContent: 1, Lead: 1, CompleteRegistration
 window.track = function (eventName, params) {
   params = params || {};
   if (typeof window.fbq === "function") {
-    window.fbq(META_STANDARD[eventName] ? "track" : "trackCustom", eventName, params);
+    sendFunnelPixel(META_STANDARD[eventName] ? "track" : "trackCustom", eventName, params);
   }
   if (typeof window.gtag === "function") { window.gtag("event", eventName, params); }
   if (typeof window.fbq !== "function" && window.console) { console.debug("[pixel placeholder]", eventName, params); }
@@ -198,7 +223,10 @@ window.PP = {
   carry: function () {
     var o = new URLSearchParams(), u = {};
     try { u = JSON.parse(sessionStorage.getItem(this.UTM_KEY) || "{}") || {}; } catch (e) { u = {}; }
-    new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_[a-z_]{1,20}$/.test(k) && v) u[k] = v.slice(0, 100); });
+    // Start a fresh set of tags on each new campaign landing.
+    var incoming = new URLSearchParams(location.search);
+    if (incoming.has("utm_source") || incoming.has("utm_campaign") || incoming.has("utm_content") || incoming.has("fbclid")) u = {};
+    incoming.forEach(function (v, k) { if (/^utm_[a-z_]{1,20}$/.test(k) && v) u[k] = v.slice(0, 100); });
     try { sessionStorage.setItem(this.UTM_KEY, JSON.stringify(u)); } catch (e) {}
     var a = this.getAngle(); if (a) o.set("a", a);
     Object.keys(u).forEach(function (k) { o.set(k, u[k]); });
@@ -241,7 +269,7 @@ window.PP = {
     src = String(src).toLowerCase();
     src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
     // Keep the full creative name visible in Hotmart’s SCK report.
-    if (src === "fb" && (creative === "hannah-avatar" || creative === "hannah-sem-avatar")) {
+    if (src === "fb" && (creative === "hannah-avatar" || creative === "hannah-sem-avatar" || creative === "hannah-53s" || creative === "sem-hannah-25s")) {
       return [src, creative].join("|");
     }
     var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
@@ -251,7 +279,7 @@ window.PP = {
      + sck. The puppy's name is never sent. Hotmart's own "off" param is left as-is. */
   checkoutUrl: function (base, angle, a, extraQs) {
     var u = new URL(base, location.href);
-    var add = function (v, k) { if (!v || k === "off" || ["name","guilt","doubt"].includes(k) || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
+    var add = function (v, k) { if (!v || (k === "fbclid" && (navigator.globalPrivacyControl || navigator.doNotTrack === "1")) || k === "off" || ["name","guilt","doubt"].includes(k) || k === "sck") return; if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
     try { new URLSearchParams(location.search).forEach(add); if (extraQs) new URLSearchParams(extraQs).forEach(add); } catch (e) {}
     // Recover campaign parameters if the visitor continued to a URL without UTMs.
     new URLSearchParams(this.carry()).forEach(function (v, k) {
