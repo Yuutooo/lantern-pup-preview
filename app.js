@@ -347,7 +347,8 @@
   window.addEventListener("resize", onResultScroll);
 
   [["ctaPrice", "result_price"], ["ctaBottom", "result_bottom"], ["ctaSticky", "result_sticky"]].forEach(function (b) {
-    $(b[0]).addEventListener("click", function () {
+    $(b[0]).addEventListener("click", function (e) {
+      if (e.defaultPrevented || this.lpPending || this.hostname !== "pay.hotmart.com") return;
       track("ClickBuy", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", angle: ANGLE || "none", position: b[1] });
     });
   });
