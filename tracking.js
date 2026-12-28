@@ -18,32 +18,38 @@
   }
 
   /* ---------- 1. Ad click id (fbclid -> _fbc), kept 7 days ---------- */
-  var FBC_KEY = "pp_fbclid", WEEK = 7 * 864e5;
-  try {
-    var fbclid = new URLSearchParams(location.search).get("fbclid");
-    if (fbclid && /^[\w\-.]{10,500}$/.test(fbclid)) {
-      localStorage.setItem(FBC_KEY, JSON.stringify({ v: fbclid, t: Date.now() }));
-      if (!/(^|; )_fbc=/.test(document.cookie)) {
-        document.cookie = "_fbc=fb.1." + Date.now() + "." + fbclid + "; path=/; max-age=" + (90 * 86400) + "; SameSite=Lax";
-      }
-    }
-  } catch (e) {}
-  window.PP = window.PP || {};
-  window.PP.fbclid = function () {
+  var FBC_KEY = "pp_fbclid", WEEK = 7 * 864e5, clickId = "";
+  var incoming = new URLSearchParams(location.search);
+  var current = incoming.get("fbclid");
+  var valid = function (v) { return typeof v === "string" && /^[\w.-]{10,500}$/.test(v); };
+  var optOut = navigator.globalPrivacyControl || navigator.doNotTrack === "1";
+  var newCampaign = incoming.has("utm_source") || incoming.has("utm_content") || incoming.has("utm_campaign");
+  if (!optOut && valid(current)) {
+    clickId = current;
+    try { localStorage.setItem(FBC_KEY, JSON.stringify({v:current,t:Date.now(),creative:incoming.get("utm_content") || ""})); } catch (_) {}
+  } else if (!optOut && !incoming.has("fbclid")) {
     try {
-      var s = JSON.parse(localStorage.getItem(FBC_KEY) || "null");
-      if (s && s.v && Date.now() - s.t < WEEK) return s.v;
-    } catch (e) {}
-    return "";
-  };
+      var saved = JSON.parse(localStorage.getItem(FBC_KEY) || "null");
+      if (saved && valid(saved.v) && Date.now() >= saved.t && Date.now() - saved.t < WEEK &&
+          (!newCampaign || (saved.creative && saved.creative === incoming.get("utm_content") &&
+            /^(meta|facebook|instagram|fb|ig)$/i.test(incoming.get("utm_source") || "") && location.hash === "#result"))) clickId = saved.v;
+      else if (newCampaign) localStorage.removeItem(FBC_KEY);
+    } catch (_) {}
+  }
+  // Let the Meta Pixel manage its own first-party cookies.
+  window.PP = window.PP || {};
+  window.PP.fbclid = function () { return clickId; };
   // Hotmart links: add fbclid at click time (does not touch how the page builds the link).
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href*="pay.hotmart.com"]') : null;
     if (!a) return;
-    var id = window.PP.fbclid(); if (!id) return;
+    var id = window.PP.fbclid();
     try {
       var u = new URL(a.href);
-      if (!u.searchParams.has("fbclid")) { u.searchParams.set("fbclid", id); a.href = u.toString(); }
+      if (u.origin !== "https://pay.hotmart.com") return;
+      if (id) u.searchParams.set("fbclid", id);
+      else u.searchParams.delete("fbclid");
+      a.href = u.toString();
     } catch (err) {}
   }, true);
 
