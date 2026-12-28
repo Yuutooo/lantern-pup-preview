@@ -44,9 +44,21 @@
 
   /* scroll without the page's smooth scrolling (and without the "instant" value older Safari rejects) */
   function jump(y) { var h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, y); h.style.scrollBehavior = b; }
+  // One offer impression per transition, including resume, #plan and #result.
+  var offerTracked = false;
+  function trackVisibleOffer() {
+    if (offerTracked || document.hidden || $("result").style.display !== "block") return;
+    offerTracked = true;
+    try {
+      track("ViewContent", { value: FUNNEL.PRICE_FRONT, currency: "USD", content_name: "21-Day Puppy Plan", content_type: "product", angle: ANGLE || "none" });
+    } catch (err) { console.warn("Offer tracking unavailable"); }
+  }
+  document.addEventListener("visibilitychange", trackVisibleOffer);
   function show(id) {
     ["intro", "quiz", "analyzing", "result"].forEach(function (s) { $(s).style.display = (s === id ? "block" : "none"); });
-    if (id !== "result") {
+    if (id === "result") trackVisibleOffer();
+    else {
+      offerTracked = false;
       hideSticky(true);
       if (stopReading) { stopReading(); stopReading = null; }
       if (po) po.disconnect();
