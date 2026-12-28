@@ -89,7 +89,7 @@ window.FUNNEL = {
 })();
 
 function sendFunnelPixel(method, name, params) {
-  var mirror = window.LP_CAPI_ENABLED === true && location.origin === "https://lanternpup.com" &&
+  var mirror = window.LP_CAPI_ENABLED !== false && location.origin === "https://lanternpup.com" &&
     ["/","/index.html","/sales.html","/upsell.html","/thanks.html"].includes(location.pathname) &&
     ["PageView","ViewContent","Lead","QuizStart","ClickBuy"].includes(name) &&
     !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && window.crypto && typeof crypto.randomUUID === "function";
@@ -101,9 +101,14 @@ function sendFunnelPixel(method, name, params) {
   if (!id) return;
   var payload = {id:id, name:name, path:location.pathname};
   if (name === "ViewContent" || name === "ClickBuy") payload.value=params.value;
+  var checks = 0;
   function deliver() {
     try {
-      if (!/(^|;\s*)_fbp=fb\./.test(document.cookie) || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+      if (!/(^|;\s*)_fbp=fb\./.test(document.cookie)) {
+        if (++checks < 4) setTimeout(deliver, 250 * checks);
+        return;
+      }
       fetch("/api/funnel-event", {method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(payload),keepalive:true,credentials:"same-origin",referrerPolicy:"no-referrer",redirect:"error"}).catch(function(){});
     } catch (_) {}
