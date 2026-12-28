@@ -88,6 +88,11 @@ window.FUNNEL = {
   window.gtag("config", id);
 })();
 
+// Only these exact labels may be sent to the first-party event counter.
+function isFunnelCreative(value) {
+  return ["hannah-53s", "sem-hannah-25s", "c1-hannah", "c2-app", "c3-tapete"].includes(value);
+}
+
 function sendFunnelPixel(method, name, params) {
   var mirror = window.LP_CAPI_ENABLED !== false && location.origin === "https://lanternpup.com" &&
     ["/","/index.html","/sales.html","/upsell.html","/thanks.html"].includes(location.pathname) &&
@@ -104,7 +109,7 @@ function sendFunnelPixel(method, name, params) {
   try {
     var creative = new URLSearchParams(location.search).get("utm_content");
     if (!creative) creative=JSON.parse(sessionStorage.getItem("pp_utm")||"{}").utm_content;
-    if (creative === "hannah-53s" || creative === "sem-hannah-25s") payload.creative = creative;
+    if (isFunnelCreative(creative)) payload.creative = creative;
   } catch (_) {}
   var checks = 0, sent = false;
   function deliver() {
@@ -280,7 +285,7 @@ window.PP = {
     src = String(src).toLowerCase();
     src = /^(fb|facebook|meta)/.test(src) ? "fb" : /^(ig|insta)/.test(src) ? "ig" : src.replace(/[^a-z0-9]/g, "").slice(0, 3) || "org";
     // Keep the full creative name visible in Hotmart’s SCK report.
-    if (src === "fb" && (creative === "hannah-avatar" || creative === "hannah-sem-avatar" || creative === "hannah-53s" || creative === "sem-hannah-25s")) {
+    if (src === "fb" && (isFunnelCreative(creative) || creative === "hannah-avatar" || creative === "hannah-sem-avatar")) {
       return [src, creative].join("|");
     }
     var clean = function (v) { return String(v || "").replace(/[^a-zA-Z0-9-]/g, "") || "-"; };
@@ -347,3 +352,4 @@ PP.bindPlan = function (el, answers) {
     request.then(function(r){return r.ok?r.json():null;}).then(function(r){clearTimeout(timer);finish(r && r.code);},function(){clearTimeout(timer);finish(null);});
   });
 };
+
